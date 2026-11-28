@@ -96,8 +96,14 @@ public final class MidiToScore {
             throw new IllegalArgumentException("Choose at least one part to import");
         }
 
-        Fraction length = roundedUpToMeasure(lastEnd, times);
+        List<Fraction> measureStarts = measureStarts(lastEnd, times, options.pickup());
+        Fraction lastStart = measureStarts.getLast();
+        boolean onlyUpbeat = options.pickup().isPositive() && measureStarts.size() == 1;
+        Fraction length = onlyUpbeat ? options.pickup() : lastStart.plus(measureLength(lastStart, times));
         Score.Builder score = Score.builder(raw.trackName(0).filter(MidiToScore::isTitle).orElse(fileTitle));
+        if (options.pickup().isPositive()) {
+            score.measureStarts(measureStarts);
+        }
         parts.forEach(score::part);
         times.forEach((at, time) -> inside(at, length, () -> score.timeSignature(at, time)));
         keys.forEach((at, key) -> inside(at, length, () -> score.key(at, key)));
@@ -147,13 +153,24 @@ public final class MidiToScore {
         return added.number();
     }
 
-    private static Fraction roundedUpToMeasure(Fraction end, TreeMap<Fraction, TimeSignature> times) {
-        Fraction at = Fraction.ZERO;
-        while (at.compareTo(end) < 0) {
-            Map.Entry<Fraction, TimeSignature> time = times.floorEntry(at);
-            at = at.plus((time == null ? TimeSignature.COMMON_TIME : time.getValue()).measureLength());
+    // Bars run back to back from the end of the upbeat (or from the start without one) past the last note.
+    private static List<Fraction> measureStarts(Fraction lastEnd, TreeMap<Fraction, TimeSignature> times, Fraction pickup) {
+        if (pickup.compareTo(measureLength(Fraction.ZERO, times)) >= 0) {
+            throw new IllegalArgumentException("The upbeat must be shorter than the first bar ("
+                    + measureLength(Fraction.ZERO, times) + "): " + pickup);
         }
-        return at.isZero() ? TimeSignature.COMMON_TIME.measureLength() : at;
+        List<Fraction> starts = new ArrayList<>(List.of(Fraction.ZERO));
+        Fraction at = pickup.isPositive() ? pickup : measureLength(Fraction.ZERO, times);
+        while (at.compareTo(lastEnd) < 0) {
+            starts.add(at);
+            at = at.plus(measureLength(at, times));
+        }
+        return starts;
+    }
+
+    private static Fraction measureLength(Fraction at, TreeMap<Fraction, TimeSignature> times) {
+        Map.Entry<Fraction, TimeSignature> time = times.floorEntry(at);
+        return (time == null ? TimeSignature.COMMON_TIME : time.getValue()).measureLength();
     }
 
     private static void inside(Fraction at, Fraction length, Runnable add) {

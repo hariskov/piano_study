@@ -86,6 +86,7 @@ Tempo is set the same way everywhere (random mode and songs).
 | MID-5 | **Hand splitting** for piano parts (General MIDI pianos, or parts without an instrument, as MIDI's default is the piano): if the piano tracks look like left and right hand, they MUST be joined into one part with two staves. Otherwise the notes MUST be split by pitch at a split point the user can set (default: middle C, MIDI note 60). Piano tracks look like hands when every one of them names a hand and both hands are named (right/left, RH/LH, treble/bass, upper/lower, or LilyPond's voice tracks "up:", "upII:", "down:", …), or when they are the file's only two parts and lie at least 5 semitones apart on average. A first track named "control track" (LilyPond's default) is not used as the title; the file name is. |
 | MID-6 | Before saving, the import screen MUST show the parts found (name, instrument, number of notes, range) and let the user include or exclude each one, and change the hand-split settings. |
 | MID-7 | The conversion MUST be repeatable: the same file with the same settings always produces the same MusicXML. |
+| MID-8 | A MIDI file can't mark an **upbeat** (pickup), so the import screen MUST let the user set one (in half beats, shorter than a bar); the bars then start after it, and the upbeat is written as a short first bar. |
 
 ### 2.3 PDF import (v2)
 

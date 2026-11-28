@@ -170,6 +170,22 @@ describe("LibraryScreen", () => {
     );
   });
 
+  it("starts the bars after an upbeat", async () => {
+    const fake = midiBackend();
+    show(fake, vi.fn(async () => "/home/me/Sonatina.mid"));
+    await screen.findByText(/No songs yet/);
+    fireEvent.click(screen.getByRole("button", { name: "Import…" }));
+    await screen.findByRole("row", { name: /Flute/ });
+
+    const upbeat = screen.getByLabelText("Upbeat") as HTMLSelectElement;
+    expect([...upbeat.options].map((option) => option.textContent)).toEqual(["None", "½ beat", "1 beat", "1½ beats", "2 beats", "2½ beats"]);
+    fireEvent.change(upbeat, { target: { value: "1/4" } });
+    await waitFor(() => expect(fake.callsOf("library.preview").at(-1)).toEqual(expect.objectContaining({ pickup: "1/4" })));
+    fireEvent.click(screen.getByRole("button", { name: "Import 2 parts" }));
+
+    await waitFor(() => expect(fake.callsOf("library.import")[0]).toEqual(expect.objectContaining({ pickup: "1/4" })));
+  });
+
   it("cancels a MIDI import", async () => {
     const fake = midiBackend();
     show(fake, vi.fn(async () => "/home/me/Sonatina.mid"));

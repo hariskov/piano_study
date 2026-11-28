@@ -44,7 +44,8 @@ public final class LibraryMethods {
     public record SongList(List<SongSummary> songs) {
     }
 
-    public record ImportParams(String path, Integer grid, Boolean triplets, String splitPoint, List<String> exclude) {
+    public record ImportParams(String path, Integer grid, Boolean triplets, String splitPoint, List<String> exclude,
+                               String pickup) {
     }
 
     public record SongId(String id) {
@@ -171,7 +172,26 @@ public final class LibraryMethods {
         if (params.exclude() != null) {
             options = options.withExcludedParts(Set.copyOf(params.exclude()));
         }
+        if (params.pickup() != null) {
+            options = options.withPickup(wholeNotes(params.pickup()));
+        }
         return options;
+    }
+
+    // A length in whole notes, as "1/8" or "0".
+    private static Fraction wholeNotes(String text) {
+        String[] parts = text.strip().split("/");
+        try {
+            if (parts.length == 1) {
+                return Fraction.of(Long.parseLong(parts[0]), 1);
+            }
+            if (parts.length == 2) {
+                return Fraction.of(Long.parseLong(parts[0].strip()), Long.parseLong(parts[1].strip()));
+            }
+        } catch (NumberFormatException e) {
+            // Reported below.
+        }
+        throw new IllegalArgumentException("pickup must be a length in whole notes such as \"1/8\": " + text);
     }
 
     private static SongDetails details(SongLibrary library, String id) {

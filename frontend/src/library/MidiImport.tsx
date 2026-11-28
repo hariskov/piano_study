@@ -13,9 +13,27 @@ interface MidiOptions {
   grid: number;
   triplets: boolean;
   splitPoint: string;
+  pickup?: string;
 }
 
 const DEFAULT_OPTIONS: MidiOptions = { grid: 16, triplets: false, splitPoint: "C4" };
+
+function gcd(a: number, b: number): number {
+  return b === 0 ? a : gcd(b, a % b);
+}
+
+// Upbeats in half beats of the time signature, up to just under a bar, as lengths in whole notes ("1/8").
+export function upbeats(timeSignature: string): { value: string; label: string }[] {
+  const [beats, beatUnit] = timeSignature.split("/").map(Number);
+  const choices = [{ value: "", label: "None" }];
+  for (let halves = 1; halves < beats * 2; halves++) {
+    const divisor = gcd(halves, beatUnit * 2);
+    const whole = Math.floor(halves / 2);
+    const label = `${whole > 0 ? whole : ""}${halves % 2 === 1 ? "½" : ""} ${halves <= 2 ? "beat" : "beats"}`;
+    choices.push({ value: `${halves / divisor}/${(beatUnit * 2) / divisor}`, label });
+  }
+  return choices;
+}
 
 export function isMidiFile(path: string): boolean {
   return /\.midi?$/i.test(path);
@@ -89,6 +107,18 @@ export function MidiImport({ path, onImported, onCancel }: Props) {
           <input type="checkbox" aria-label="Triplets" checked={options.triplets} onChange={(event) => change({ triplets: event.target.checked })} />
           Triplets
         </label>
+        {preview && (
+          <label className="field inline">
+            <span>Upbeat</span>
+            <select aria-label="Upbeat" value={options.pickup ?? ""} onChange={(event) => change({ pickup: event.target.value || undefined })}>
+              {upbeats(preview.timeSignature).map((choice) => (
+                <option key={choice.value} value={choice.value}>
+                  {choice.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="field inline">
           <span>Split hands at</span>
           <input aria-label="Split hands at" value={options.splitPoint} onChange={(event) => change({ splitPoint: event.target.value })} />
