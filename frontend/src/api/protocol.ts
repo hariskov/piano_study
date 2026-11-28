@@ -47,6 +47,7 @@ export interface ImportParams {
   triplets?: boolean;
   splitPoint?: string;
   exclude?: string[];
+  pickup?: string;
 }
 
 export interface ImportPart {

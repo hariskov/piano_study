@@ -105,6 +105,17 @@ class LibraryApiTest {
     }
 
     @Test
+    void startsTheBarsAfterAnUpbeat() throws IOException {
+        Path midi = Files.write(folder.resolve("tune.mid"), midiFile());
+
+        JsonNode preview = call("library.preview", "{\"path\":\"" + midi + "\",\"pickup\":\"1/8\"}").get("result");
+
+        assertThat(preview.get("measureCount").asInt()).isEqualTo(2);
+        assertThat(call("library.preview", "{\"path\":\"" + midi + "\",\"pickup\":\"1\"}").at("/error/code").asInt())
+                .isEqualTo(-32602);
+    }
+
+    @Test
     void importsOnlyThePartsNotLeftOut() throws IOException {
         Path midi = Files.write(folder.resolve("tune.mid"), midiFile());
 
