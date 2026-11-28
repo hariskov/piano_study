@@ -39,6 +39,8 @@ frontend/target/bundle/piano-player-0.1.0-x86_64.sh
 
 It is a shell script with the app packed inside. The first start unpacks it (about 64 MB) into `~/.cache/piano-player/app/` and removes older unpacked builds; later starts run it from there. It contains its own Java runtime; the target machine needs only GJS and WebKitGTK 6.0, which most desktops already have.
 
+To put it in your applications menu with its icon, run it once with `--install` (from where you keep the file; the menu entry points there). `--uninstall` removes the menu entry, the icon and the unpacked copy, and keeps your songs and settings.
+
 End-to-end smoke test. It runs inside the real app window with the real backend and a fresh settings and library folder. It needs a display and the same GJS and WebKitGTK packages as `bin/ui`:
 
 ```

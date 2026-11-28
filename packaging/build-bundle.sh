@@ -21,7 +21,8 @@ fail() {
 
 rm -rf "$out"
 mkdir -p "$app"
-cp "$frontend/shell/piano-player" "$frontend/shell/piano-player.js" "$frontend/shell/backendCare.js" "$app/"
+cp "$frontend/shell/piano-player" "$frontend/shell/piano-player.js" "$frontend/shell/backendCare.js" \
+    "$root/packaging/piano-player.svg" "$app/"
 cp -a "$frontend/dist/renderer" "$app/renderer"
 cp -a "$runtime" "$app/backend"
 
@@ -43,6 +44,25 @@ if [ ! -x "$dir/piano-player" ]; then
     mv "$tmp/piano-player" "$dir"
     rmdir "$tmp"
 fi
+self="$(readlink -f "$0")"
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+entry="$data/applications/bg.petarh.piano.Player.desktop"
+icon="$data/icons/hicolor/scalable/apps/bg.petarh.piano.Player.svg"
+case "${1:-}" in
+--install)
+    mkdir -p "${entry%/*}" "${icon%/*}"
+    cp "$dir/piano-player.svg" "$icon"
+    printf '%s\n' "[Desktop Entry]" "Type=Application" "Name=Piano Player" \
+        "Comment=Practise the piano with a MIDI keyboard" "Exec=\"$self\"" "Icon=bg.petarh.piano.Player" \
+        "Categories=Education;Music;" "Keywords=piano;midi;music;practice;" "Terminal=false" > "$entry"
+    echo "Piano Player is in your applications menu now (run with --uninstall to remove it)."
+    exit 0 ;;
+--uninstall)
+    rm -f "$entry" "$icon"
+    rm -rf "$cache"
+    echo "Removed Piano Player's menu entry, icon and unpacked copy. Your songs and settings are kept."
+    exit 0 ;;
+esac
 exec "$dir/piano-player" "$@"
 RUN
 )"
