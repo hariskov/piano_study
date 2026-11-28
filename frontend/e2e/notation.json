@@ -1,0 +1,72 @@
+{
+  "melody": {
+    "vf-measure": 2,
+    "vf-stavebarline": 2,
+    "vf-clef": 1,
+    "vf-keysignature": 0,
+    "vf-timesignature": 1,
+    "vf-stavenote": 6,
+    "vf-notehead": 6,
+    "vf-stem": 4,
+    "vf-beam": 1,
+    "vf-modifiers": 2,
+    "paths": 28,
+    "texts": 3
+  },
+  "piano": {
+    "vf-measure": 2,
+    "vf-stavebarline": 2,
+    "vf-clef": 2,
+    "vf-keysignature": 2,
+    "vf-timesignature": 2,
+    "vf-stavenote": 3,
+    "vf-notehead": 4,
+    "vf-stem": 3,
+    "vf-beam": 0,
+    "vf-modifiers": 1,
+    "paths": 28,
+    "texts": 1
+  },
+  "ties-and-triplets": {
+    "vf-measure": 2,
+    "vf-stavebarline": 2,
+    "vf-clef": 1,
+    "vf-keysignature": 0,
+    "vf-timesignature": 1,
+    "vf-stavenote": 5,
+    "vf-notehead": 5,
+    "vf-stem": 5,
+    "vf-beam": 1,
+    "vf-modifiers": 0,
+    "paths": 26,
+    "texts": 1
+  },
+  "changes": {
+    "vf-measure": 4,
+    "vf-stavebarline": 3,
+    "vf-clef": 2,
+    "vf-keysignature": 3,
+    "vf-timesignature": 3,
+    "vf-stavenote": 3,
+    "vf-notehead": 3,
+    "vf-stem": 2,
+    "vf-beam": 0,
+    "vf-modifiers": 1,
+    "paths": 40,
+    "texts": 4
+  },
+  "bach-minuet-from-midi": {
+    "vf-measure": 64,
+    "vf-stavebarline": 64,
+    "vf-clef": 30,
+    "vf-keysignature": 30,
+    "vf-timesignature": 2,
+    "vf-stavenote": 205,
+    "vf-notehead": 209,
+    "vf-stem": 200,
+    "vf-beam": 42,
+    "vf-modifiers": 19,
+    "paths": 915,
+    "texts": 19
+  }
+}
