@@ -2,7 +2,7 @@
 
 Piano learning desktop app: Java 25 backend (Maven multi-module) and a React + TypeScript UI in a WebKitGTK window (`frontend/shell/piano-player.js`, run with GJS). Linux only.
 
-Docs: `docs/01-vision.md`, `docs/02-specification.md`, `docs/03-architecture-plan.md`, `docs/04-phases.md`, `docs/05-api.md` (backend API reference).
+Docs: `docs/user-guide.md` (for the people using the app; keep it in step with the UI), `docs/01-vision.md`, `docs/02-specification.md`, `docs/03-architecture-plan.md`, `docs/04-phases.md`, `docs/05-api.md` (backend API reference).
 
 ## Build
 

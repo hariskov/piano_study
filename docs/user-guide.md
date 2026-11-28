@@ -1,0 +1,67 @@
+# Piano Player: user guide
+
+Piano Player helps a child (or anyone) learn the piano with a digital piano connected to a Linux computer. It shows what to play, listens to the keys, and says how it went. Every button has a picture, so children who can't read yet can find their way.
+
+## 1. Getting started
+
+**What you need**
+- A Linux computer with GJS and WebKitGTK 6.0. Most desktops have them; on openSUSE: `sudo zypper in gjs typelib-1_0-WebKit-6_0`.
+- A digital piano with a USB or MIDI connection. Without one, you can play the on-screen keyboard with the mouse or the computer keys.
+- Optional, for nicer sound from the computer: `sudo zypper in fluid-soundfont-gm`.
+
+**Install**
+1. Put `piano-player-<version>-x86_64.sh` where you want to keep it (for example `~/Applications`).
+2. Run it once with `--install`: `./piano-player-0.1.0-x86_64.sh --install`. Piano Player now appears in your applications menu with its icon.
+3. Start it from the menu. The first start takes a few seconds longer while it unpacks.
+
+To remove it, run the file with `--uninstall`. Songs and settings are kept.
+
+## 2. Devices (the piano keyboard picture)
+
+- **Piano (input):** connect the piano by USB and choose it. Press a few keys: they light up on the screen. If it isn't listed, plug it in and press **Rescan**.
+- **Sound and metronome (output):** where the metronome, the accompaniment and the instrument sounds play. Choose **Gervill** for the computer's speakers, or your piano.
+- **Keyboard size:** choose your piano's number of keys, or press **Detect from the piano** (the magic wand) and press its lowest and highest key.
+- **Latency offset:** leave it at 0. Only raise it if, in Tempo mode, notes played exactly on the beat are graded late.
+- **Sound:** choose an **Instrument** (grand piano, organ, guitar, trumpet, strings, space sounds…) and press **Try it** (the speaker). Tick **Play my keys through the output** to hear the keys in that instrument. A digital piano still plays its own sound too; turn its volume down to hear only the chosen instrument.
+
+## 3. Practice (the note picture): random notes and chords
+
+1. Choose **Random notes** (one note) or **Chords** (stacked notes).
+2. Pick the **Hands** and the **Level**. Level 1 moves in small steps and is the best place to start.
+3. **Wait** mode waits for the right key: best for beginners. **Tempo** mode keeps going with the metronome.
+4. **Display:** notes on the staff (like real sheet music) or note lanes (coloured blocks with note names).
+5. Press the green **Start** (▶).
+
+While playing, the keyboard at the bottom shows which key to press. The **Pause** (orange) and **Stop** (red) buttons are at the top. At the end, the results show how many were right, with **Practise again** (the green circular arrow).
+
+## 4. Songs (the books picture)
+
+- **Import…** (the folder with a plus) adds a song: a MIDI file (`.mid`) or MusicXML (`.musicxml`, `.mxl`). Free classics: see section 6.
+- For a MIDI file, an import screen first shows the parts: untick the ones you don't want (for example the drums or a flute). If the piece starts with an **upbeat** (a few notes before the first full bar, like Für Elise), choose it, so the bar lines are right.
+- Click a song to see it, **Show sheet music** to see its notes, and **Practise** (▶) to play it:
+  - **Part** and **Hands:** a child usually starts with the right hand only.
+  - **Tempo:** start slowly (50–70 %) and speed up later.
+  - **Play the other parts** lets the computer play along; **Play the other hand** plays the hand your child isn't playing; the **volume** slider sets how loud.
+  - **Bars** and **Play it … times** practise one short part again and again.
+- After a song, the results compare with the last time and name the bars with the most mistakes. Earlier sessions are listed under the song.
+
+## 5. Tips for practising with a young child
+
+- Keep sessions short: 5–10 minutes is plenty at four years old.
+- Start with **Random notes**, **Level 1**, **Right hand**, **Wait** mode and **Note lanes**; switch to **Notes on the staff** once the note names are familiar.
+- Turn on **Play my keys through the output** with a fun instrument (the space sounds are popular) to make free play on the Devices screen a reward.
+- For songs, practise a few bars at a time at a slow tempo, with **Play the other hand** on.
+
+## 6. Free music
+
+These sites have free, public-domain classics that work with Piano Player:
+- **Mutopia Project** (mutopiaproject.org): MIDI files of Bach, Mozart, Beethoven, Chopin, Schumann's *Album for the Young*, and more. Good first pieces: Bach's *Minuet in G*, Schumann's *Melody*, Tchaikovsky's *Old French Song*.
+- **piano-midi.de**: classical piano pieces as MIDI.
+- **MuseScore.com**: many pieces as MusicXML (licences vary).
+
+## 7. When something goes wrong
+
+- **The piano isn't listed:** check the cable, then press **Rescan** on the Devices screen.
+- **No sound:** choose an output on the Devices screen and press **Try it**. Check the computer's volume.
+- **"The music engine stopped":** Piano Player restarts its engine on its own and says so; a session in progress ends. If it keeps happening, close and restart Piano Player. The details are in `~/.local/state/piano-player/backend.log`.
+- **A converted MIDI song looks odd:** try a different **Snap notes to** value (1/8 for simple pieces) or set the upbeat, then import again.
