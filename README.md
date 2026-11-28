@@ -2,6 +2,8 @@
 
 Desktop piano learning app for Linux: connect a digital piano over USB MIDI, practise random notes, chords and songs, and get instant feedback on every key press.
 
+**Using the app:** see the [user guide](docs/user-guide.md).
+
 See [`docs/`](docs) for the vision, specification, architecture and development phases.
 
 ## Build
