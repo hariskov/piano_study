@@ -1,9 +1,12 @@
 import { configure, fireEvent, screen, waitFor } from "@testing-library/dom";
 import { log, runAll, screenshot, test } from "./runner";
+import expectedNotation from "./notation.json";
 
 declare const SONG_FILE: string;
 declare const MIDI_FILE: string;
 declare const LARGE_SCORE: string;
+declare const GOLDEN_SCORES: string;
+declare const GOLDEN_MIDI: string;
 
 configure({ asyncUtilTimeout: 10_000 });
 
@@ -233,9 +236,9 @@ function nextFrame(): Promise<void> {
   return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 }
 
-// Moving the cursor once repainted the whole 3,000-note score, up to a second per step; the sheet now has its own
-// compositing layer. The time runs from the key press until the frame after the next target is shown. WebKit draws a
-// window that isn't on screen once a second, so then only the time until the page changes is checked.
+// Moving the cursor once repainted the whole 3,000-note score, up to a second per note; the sheet now has its own
+// compositing layer, which this checks. Frame times depend on whether the window is on screen and in front (WebKit
+// slows hidden or covered windows to a frame a second), so they are printed but only the page's own time is checked.
 test("practises a large score smoothly", async () => {
   window.backend!.chooseSongFile = async () => LARGE_SCORE;
   await click("button", "Library");
@@ -248,7 +251,11 @@ test("practises a large score smoothly", async () => {
   await click("button", "Start");
   await expectSheetMusic();
 
+  const sheet = screen.getByLabelText("Sheet music").querySelector("svg")!;
+  if (getComputedStyle(sheet).willChange !== "transform") throw new Error("the sheet music has no compositing layer of its own");
+
   const steps: number[] = [];
+  const frames: number[] = [];
   for (let step = 0; step < LARGE_SCORE_STEPS; step++) {
     const shown = await waitForTarget();
     const start = performance.now();
@@ -256,17 +263,63 @@ test("practises a large score smoothly", async () => {
     await waitFor(() => {
       if (nowPlaying() === shown) throw new Error("target did not move on");
     });
-    if (document.visibilityState === "visible") {
-      await nextFrame();
-    }
     steps.push(performance.now() - start);
+    await nextFrame();
+    frames.push(performance.now() - start);
   }
-  const until = document.visibilityState === "visible" ? "next frame" : "page change (window not visible)";
-  steps.sort((a, b) => a - b);
-  const p95 = steps[Math.floor(steps.length * 0.95)];
-  log(`    large score, press to ${until}: median ${steps[steps.length / 2].toFixed(1)} ms, 95th percentile ${p95.toFixed(1)} ms`);
-  if (p95 > STEP_BUDGET_MS) throw new Error(`95th percentile ${p95.toFixed(1)} ms is over ${STEP_BUDGET_MS} ms`);
+  const percentile = (times: number[], share: number) => [...times].sort((a, b) => a - b)[Math.floor(times.length * share)];
+  log(`    large score, press to next note on the page: median ${percentile(steps, 0.5).toFixed(1)} ms, 95th percentile ${percentile(steps, 0.95).toFixed(1)} ms`);
+  log(`    (to the next frame: median ${percentile(frames, 0.5).toFixed(1)} ms, 95th percentile ${percentile(frames, 0.95).toFixed(1)} ms)`);
+  if (percentile(steps, 0.95) > STEP_BUDGET_MS) throw new Error(`95th percentile over ${STEP_BUDGET_MS} ms`);
   await click("button", "Stop");
+});
+
+const NOTATION_PARTS = [
+  "vf-measure", "vf-stavebarline", "vf-clef", "vf-keysignature", "vf-timesignature", "vf-stavenote", "vf-notehead",
+  "vf-stem", "vf-beam", "vf-modifiers",
+];
+
+function drawnNotation(): Record<string, number> {
+  const sheet = screen.getByLabelText("Sheet music");
+  const counts = Object.fromEntries(NOTATION_PARTS.map((part) => [part, sheet.querySelectorAll(`.${part}`).length]));
+  // Ties, slurs and tuplet numbers have no class of their own, so all paths and texts are counted too.
+  return { ...counts, paths: sheet.querySelectorAll("svg path").length, texts: sheet.querySelectorAll("svg text").length };
+}
+
+async function importAndDraw(file: string, title: RegExp, midi: boolean): Promise<Record<string, number>> {
+  window.backend!.chooseSongFile = async () => file;
+  await click("button", "Library");
+  await click("button", "Import…");
+  if (midi) {
+    await click("button", "Import 1 part");
+  }
+  await screen.findByText(new RegExp(`Imported "${title.source}`, "i"));
+  await screen.findByRole("heading", { name: title });
+  await click("button", "Show sheet music");
+  await expectSheetMusic();
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  return drawnNotation();
+}
+
+// Counts of what OSMD draws for known scores (note heads, stems, beams, and all paths and texts for ties and tuplets): a change to the import,
+// the MusicXML writer or the drawing shows up here. After checking a change by eye, paste the printed counts into
+// e2e/notation.json.
+test("draws known scores as before", async () => {
+  const scores: [string, string, RegExp, boolean][] = [
+    ["melody", `${GOLDEN_SCORES}/melody.musicxml`, /Simple Melody/, false],
+    ["piano", `${GOLDEN_SCORES}/piano.musicxml`, /Two Hands/, false],
+    ["ties-and-triplets", `${GOLDEN_SCORES}/ties-and-triplets.musicxml`, /ties-and-triplets/, false],
+    ["changes", `${GOLDEN_SCORES}/changes.musicxml`, /changes/, false],
+    ["bach-minuet-from-midi", GOLDEN_MIDI, /Menuet in G/, true],
+  ];
+  const drawn: Record<string, Record<string, number>> = {};
+  for (const [name, file, title, midi] of scores) {
+    drawn[name] = await importAndDraw(file, title, midi);
+  }
+  if (JSON.stringify(drawn) !== JSON.stringify(expectedNotation)) {
+    log(JSON.stringify(drawn, null, 2));
+    throw new Error("the drawn notation differs from e2e/notation.json; the counts drawn now are printed above");
+  }
 });
 
 void runAll();
