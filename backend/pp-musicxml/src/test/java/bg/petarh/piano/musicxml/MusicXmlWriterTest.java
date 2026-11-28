@@ -115,6 +115,26 @@ class MusicXmlWriterTest {
     }
 
     @Test
+    void marksEachTripletGroupSoItIsDrawnWithItsThree() {
+        Fraction third = Fraction.of(1, 12);
+        Score score = Score.builder("Triplets").length(Fraction.of(1, 2))
+                .timeSignature(Fraction.ZERO, TimeSignature.parse("2/4"))
+                .part(new Part("P1", "Flute", 1, List.of(
+                        note("C5", Fraction.ZERO, third, 1, 1),
+                        note("D5", third, third, 1, 1),
+                        note("E5", third.plus(third), third, 1, 1),
+                        note("F5", Fraction.of(1, 4), third, 1, 1),
+                        note("G5", Fraction.of(1, 3), Fraction.of(1, 6), 1, 1))))
+                .build();
+
+        String xml = write(score);
+
+        assertThat(xml.split("<tuplet type=\"start\"", -1)).hasSize(3);
+        assertThat(xml.split("<tuplet type=\"stop\"", -1)).hasSize(3);
+        assertSameScore(roundTrip(score), score);
+    }
+
+    @Test
     void givesAStaffWithNothingToPlayInAMeasureAWholeMeasureRest() {
         Score score = Score.builder("Piano").length(Fraction.whole(1))
                 .part(new Part("P1", "Piano", 2, List.of(note("E5", Fraction.ZERO, Fraction.whole(1), 1, 1))))

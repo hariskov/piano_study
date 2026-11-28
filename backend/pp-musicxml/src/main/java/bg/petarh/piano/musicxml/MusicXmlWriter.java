@@ -18,6 +18,8 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -212,28 +214,100 @@ public final class MusicXmlWriter {
         xml.close("note");
     }
 
-    private void writeLane(XmlBuilder xml, Lane lane, List<Piece> pieces, Fraction start, Fraction end, long divisions,
-                           boolean withStaff) {
-        Map<Fraction, List<Piece>> chords = pieces.stream().collect(Collectors.groupingBy(Piece::start, TreeMap::new,
-                Collectors.toList()));
-        Fraction cursor = start;
-        for (Map.Entry<Fraction, List<Piece>> chord : chords.entrySet()) {
-            if (chord.getKey().compareTo(cursor) > 0) {
-                rest(xml, lane, chord.getKey().minus(cursor), divisions, withStaff);
-            }
-            List<Piece> notes = chord.getValue().stream().sorted(Comparator.comparing(piece -> piece.note().pitch()))
-                    .toList();
-            for (int index = 0; index < notes.size(); index++) {
-                note(xml, lane, notes.get(index), index > 0, divisions, withStaff);
-            }
-            cursor = chord.getKey().plus(notes.getFirst().duration());
-        }
-        if (end.compareTo(cursor) > 0) {
-            rest(xml, lane, end.minus(cursor), divisions, withStaff);
+    private sealed interface Event {
+        Fraction duration();
+    }
+
+    private record Rest(Fraction duration) implements Event {
+    }
+
+    private record Chord(List<Piece> notes) implements Event {
+        @Override
+        public Fraction duration() {
+            return notes.getFirst().duration();
         }
     }
 
-    private void note(XmlBuilder xml, Lane lane, Piece piece, boolean chord, long divisions, boolean withStaff) {
+    private void writeLane(XmlBuilder xml, Lane lane, List<Piece> pieces, Fraction start, Fraction end, long divisions,
+                           boolean withStaff) {
+        List<Event> events = events(pieces, start, end);
+        Set<Integer> tupletStarts = new HashSet<>();
+        Set<Integer> tupletStops = new HashSet<>();
+        markTriplets(events, tupletStarts, tupletStops);
+        for (int index = 0; index < events.size(); index++) {
+            Tuplet tuplet = new Tuplet(tupletStarts.contains(index), tupletStops.contains(index));
+            switch (events.get(index)) {
+                case Rest rest -> rest(xml, lane, rest.duration(), divisions, withStaff, tuplet);
+                case Chord chord -> {
+                    for (int note = 0; note < chord.notes().size(); note++) {
+                        note(xml, lane, chord.notes().get(note), note > 0, divisions, withStaff,
+                                note == 0 ? tuplet : Tuplet.NONE);
+                    }
+                }
+            }
+        }
+    }
+
+    private static List<Event> events(List<Piece> pieces, Fraction start, Fraction end) {
+        Map<Fraction, List<Piece>> chords = pieces.stream().collect(Collectors.groupingBy(Piece::start, TreeMap::new,
+                Collectors.toList()));
+        List<Event> events = new ArrayList<>();
+        Fraction cursor = start;
+        for (Map.Entry<Fraction, List<Piece>> chord : chords.entrySet()) {
+            if (chord.getKey().compareTo(cursor) > 0) {
+                events.add(new Rest(chord.getKey().minus(cursor)));
+            }
+            List<Piece> notes = chord.getValue().stream().sorted(Comparator.comparing(piece -> piece.note().pitch()))
+                    .toList();
+            events.add(new Chord(notes));
+            cursor = chord.getKey().plus(notes.getFirst().duration());
+        }
+        if (end.compareTo(cursor) > 0) {
+            events.add(new Rest(end.minus(cursor)));
+        }
+        return events;
+    }
+
+    // A triplet group runs over consecutive triplet notes and rests until it lasts three times its first one;
+    // its first and last get <tuplet>, which is what makes the "3" appear.
+    private static void markTriplets(List<Event> events, Set<Integer> starts, Set<Integer> stops) {
+        int first = -1;
+        Fraction filled = Fraction.ZERO;
+        Fraction length = Fraction.ZERO;
+        for (int index = 0; index < events.size(); index++) {
+            boolean triplet = NoteType.of(events.get(index).duration()).map(NoteType::triplet).orElse(false);
+            if (!triplet) {
+                closeGroup(first, index - 1, starts, stops);
+                first = -1;
+                continue;
+            }
+            if (first < 0) {
+                first = index;
+                filled = Fraction.ZERO;
+                length = events.get(index).duration().times(3);
+            }
+            filled = filled.plus(events.get(index).duration());
+            if (filled.compareTo(length) >= 0) {
+                closeGroup(first, index, starts, stops);
+                first = -1;
+            }
+        }
+        closeGroup(first, events.size() - 1, starts, stops);
+    }
+
+    private static void closeGroup(int first, int last, Set<Integer> starts, Set<Integer> stops) {
+        if (first >= 0 && last > first) {
+            starts.add(first);
+            stops.add(last);
+        }
+    }
+
+    private record Tuplet(boolean start, boolean stop) {
+        static final Tuplet NONE = new Tuplet(false, false);
+    }
+
+    private void note(XmlBuilder xml, Lane lane, Piece piece, boolean chord, long divisions, boolean withStaff,
+                      Tuplet tuplet) {
         xml.open("note");
         if (chord) {
             xml.empty("chord");
@@ -257,7 +331,7 @@ public final class MusicXmlWriter {
         if (withStaff) {
             xml.leaf("staff", lane.staff());
         }
-        if (tieStop || tieStart) {
+        if (tieStop || tieStart || tuplet.start() || tuplet.stop()) {
             xml.open("notations");
             if (tieStop) {
                 xml.empty("tied", "type", "stop");
@@ -265,16 +339,31 @@ public final class MusicXmlWriter {
             if (tieStart) {
                 xml.empty("tied", "type", "start");
             }
+            tupletMarks(xml, tuplet);
             xml.close("notations");
         }
         xml.close("note");
     }
 
-    private void rest(XmlBuilder xml, Lane lane, Fraction duration, long divisions, boolean withStaff) {
+    private static void tupletMarks(XmlBuilder xml, Tuplet tuplet) {
+        if (tuplet.start()) {
+            xml.empty("tuplet", "type", "start", "bracket", "no");
+        }
+        if (tuplet.stop()) {
+            xml.empty("tuplet", "type", "stop");
+        }
+    }
+
+    private void rest(XmlBuilder xml, Lane lane, Fraction duration, long divisions, boolean withStaff, Tuplet tuplet) {
         xml.open("note").empty("rest").leaf("duration", inDivisions(duration, divisions)).leaf("voice", lane.voice());
         typeOf(xml, duration);
         if (withStaff) {
             xml.leaf("staff", lane.staff());
+        }
+        if (tuplet.start() || tuplet.stop()) {
+            xml.open("notations");
+            tupletMarks(xml, tuplet);
+            xml.close("notations");
         }
         xml.close("note");
     }
