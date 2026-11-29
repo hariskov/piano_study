@@ -231,6 +231,23 @@ An ear-training exercise: the app **plays** a note (or chord) instead of showing
 - The note's name and its key stay hidden until it is found; then the name is shown.
 - It has its own levels 0–10, starting with three neighbouring notes (C, D, E) and growing to a wide range with sharps and flats (exact table in the UI's `levels.ts`).
 
+
+### 4.5 Chord styles
+
+Instead of random chords, chord practice can follow a **style**: the chord progression that gives the style its sound, in the chosen key, one chord per bar, starting again at the end.
+
+| Style | Progression | In C |
+|---|---|---|
+| Pop | I – V – vi – IV | C G Am F |
+| Rock | I5 – IV5 – V5 – IV5 (power chords) | C5 F5 G5 F5 |
+| 50s / doo-wop | I – vi – IV – V | C Am F G |
+| Blues | 12-bar blues: I7 I7 I7 I7, IV7 IV7 I7 I7, V7 IV7 I7 V7 | C7 … F7 … G7 |
+| Jazz | ii7 – V7 – Imaj7 – Imaj7 | Dm7 G7 Cmaj7 |
+| Ragtime | I – VI7 – II7 – V7 | C A7 D7 G7 |
+| Boogie-woogie | 12-bar blues with 6th chords, V7 for the V | C6 … F6 … G7 |
+
+Each chord is played in the inversion nearest the previous one, so the hand moves little, and its name shows its place in the key (for example "Dm7 · ii7"), so the player learns the pattern as well as the chords.
+
 ### 4.3 Chord practice
 
 - Chord types to choose from: major, minor, diminished, augmented, major 7, minor 7, dominant 7, power chord (5), 6th, minor 6th, sus2, sus4, 9th, major 9th, minor 9th, half-diminished (m7♭5) and diminished 7th. The setup shows each with its notes on C and the styles it is typical of, for players who are learning the chords too.

@@ -32,14 +32,15 @@ public record SessionStartParams(
         Integer repeats,
         Boolean playOtherHand,
         Integer playbackVolume,
-        Boolean playTargets) {
+        Boolean playTargets,
+        String progression) {
 
     SessionStartParams adjustedBy(AdjustParams change) {
         return new SessionStartParams(input, exercise, mode, tempo, key, or(change.hands(), hands), range, keyboard,
                 noteValue, time, notes, countIn, seed, metronome, or(change.level(), level),
                 or(change.accidentals(), accidentals), or(change.mixed(), mixed),
                 or(change.chordTypes(), chordTypes), or(change.inversions(), inversions), songId, part, outOfRange,
-                tempoPercent, playback, fromBar, toBar, repeats, playOtherHand, playbackVolume, playTargets);
+                tempoPercent, playback, fromBar, toBar, repeats, playOtherHand, playbackVolume, playTargets, progression);
     }
 
     private static <T> T or(T value, T fallback) {
