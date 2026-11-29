@@ -92,6 +92,7 @@ Starts a random-notes or chord session. Only one session runs at a time. Leaving
 | `accidentals` | false | random: sharps and flats (level 4+) |
 | `mixed` | false | random: mixed note values (level 3+) |
 | `chordTypes` | `["maj","min"]` | chords: `maj`, `min`, `dim`, `aug`, `maj7`, `min7`, `dom7`, `5`, `6`, `min6`, `sus2`, `sus4`, `dom9`, `maj9`, `min9`, `m7b5`, `dim7` |
+| `progression` | none | chords: a style's progression instead of random chords, in order, one chord per bar, starting again at the end: `pop` (I V vi IV), `rock` (I5 IV5 V5 IV5), `fifties` (I vi IV V), `blues` (12-bar blues with 7ths), `jazz` (ii7 V7 Imaj7 Imaj7), `ragtime` (I VI7 II7 V7), `boogie` (12-bar blues with 6ths). Each chord takes the inversion nearest the previous one; `chordTypes` and `inversions` are not used. The target's `name` adds the chord's place in the key, as `Dm7 · ii7`. An unknown style gives -32602 |
 | `inversions` | `[0]` | chords: 0–3 (a chord only uses the inversions it has: a power chord 0–1, a triad 0–2) |
 | `songId` | required for songs | song id from `library.list` |
 | `part` | first part | songs: part id from `library.open` |

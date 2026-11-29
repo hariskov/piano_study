@@ -210,6 +210,7 @@ Depends only on `pp-model`. Exported package `generator.notes`:
 Exported package `generator.chords` (chord practice, spec 4.3):
 - `ChordSettings` record: hands, range, keyboard, key, chord types, inversions, note value, time signature. Checked when created like `RandomNotesSettings`, and each hand must have at least one chosen chord that fits completely in its range.
 - `RandomChordGenerator`: same seed handling as the notes generator. `nextMeasure()` returns `ChordEvent`s, one chord per note value. Roots are notes of the key; the chord's other notes may have accidentals (D major in C major has F#). The same chord never comes twice in a row. With both hands, the hands take turns each measure.
+- `ProgressionGenerator` (`generator.chords`) plays a `Progression` (a style: its steps as semitones above the tonic, chord type and Roman numeral; pop, rock, fifties, blues, jazz, ragtime, boogie-woogie) in order, one chord per bar, starting again at the end. Each chord's root is the step above the key's tonic (in any octave of the hand's range), and of its inversions that fit, the one whose average pitch is nearest the previous chord's is taken (the first sits mid-range). Its `ChordEvent`s carry the numeral (`degree`), which `PracticePlan` adds to the chord's name.
 - `ChordEvent` record: `Chord`, start, duration, hand; `notes()` turns it into `NoteEvent`s, which `Targets.from` groups back into one target per chord.
 - Package-private `ChordCandidates`: every chord (root in key × type × inversion) whose notes all fit the hand's range.
 

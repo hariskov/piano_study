@@ -11,6 +11,8 @@ import bg.petarh.piano.engine.songs.SongSelection;
 import bg.petarh.piano.engine.targets.TargetSource;
 import bg.petarh.piano.generator.chords.ChordEvent;
 import bg.petarh.piano.generator.chords.ChordSettings;
+import bg.petarh.piano.generator.chords.Progression;
+import bg.petarh.piano.generator.chords.ProgressionGenerator;
 import bg.petarh.piano.generator.chords.RandomChordGenerator;
 import bg.petarh.piano.generator.notes.Level;
 import bg.petarh.piano.generator.notes.RandomNotesGenerator;
@@ -62,7 +64,7 @@ final class PracticePlan {
     private final FollowMode mode;
     private final long seed;
     private final KeySignature key;
-    private final Map<Fraction, Chord> chordsByStart = new ConcurrentHashMap<>();
+    private final Map<Fraction, ChordEvent> chordsByStart = new ConcurrentHashMap<>();
     private final SwitchingMeasures measures;
     private final TargetSource targets;
     private final Integer songTempo;
@@ -265,7 +267,8 @@ final class PracticePlan {
     }
 
     Optional<String> nameOf(Target target) {
-        return Optional.ofNullable(chordsByStart.remove(target.start())).map(chord -> chord.name(key));
+        return Optional.ofNullable(chordsByStart.remove(target.start()))
+                .map(event -> event.chord().name(key) + event.degree().map(degree -> " · " + degree).orElse(""));
     }
 
     Consumer<Optional<Target>> adjust(AdjustParams change) {
@@ -311,13 +314,22 @@ final class PracticePlan {
         Set<Inversion> inversions = or(source.inversions(), List.of(0)).stream()
                 .map(Inversion::of)
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(Inversion.class)));
+        if (source.progression() != null) {
+            // A style plays its own chords, in the inversion nearest the last one, so any inversion may be used.
+            ProgressionGenerator progression = ProgressionGenerator.of(Progression.forCode(source.progression()), hands,
+                    range.intersect(keyboard).orElseThrow(() -> new IllegalArgumentException(
+                            "Range " + range + " is outside the keyboard " + keyboard)),
+                    key, EnumSet.allOf(Inversion.class), noteValue, timing.meter(), firstMeasure);
+            return () -> named(progression.nextMeasure());
+        }
         RandomChordGenerator generator = RandomChordGenerator.withSeed(new ChordSettings(hands, range, keyboard, key,
                 types, inversions, noteValue, timing.meter()), generatorSeed, firstMeasure);
-        return () -> {
-            List<ChordEvent> measure = generator.nextMeasure();
-            measure.forEach(event -> chordsByStart.put(event.start(), event.chord()));
-            return measure.stream().flatMap(event -> event.notes().stream()).toList();
-        };
+        return () -> named(generator.nextMeasure());
+    }
+
+    private List<NoteEvent> named(List<ChordEvent> measure) {
+        measure.forEach(event -> chordsByStart.put(event.start(), event));
+        return measure.stream().flatMap(event -> event.notes().stream()).toList();
     }
 
     private static String modeKey(FollowMode mode) {

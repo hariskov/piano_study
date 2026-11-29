@@ -166,6 +166,7 @@ export interface SessionStartParams {
   playOtherHand?: boolean;
   playbackVolume?: number;
   playTargets?: boolean;
+  progression?: string;
 }
 
 export interface SessionStarted {
