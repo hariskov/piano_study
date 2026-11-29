@@ -2,6 +2,7 @@ package bg.petarh.piano.api.sound;
 
 import bg.petarh.piano.library.settings.Settings;
 import bg.petarh.piano.midi.output.InputEcho;
+import bg.petarh.piano.midi.output.MidiOutputPort;
 import bg.petarh.piano.midi.output.OutputConnection;
 import bg.petarh.piano.midi.value.Instrument;
 import bg.petarh.piano.midi.value.MidiChannel;
@@ -18,12 +19,16 @@ public final class KeySound {
     private KeySound() {
     }
 
-    public static Optional<String> output(Settings settings) {
-        return settings.keySound() ? settings.output() : Optional.empty();
+    public static Optional<String> output(Settings settings, MidiOutputPort connected) {
+        return settings.keySound() ? settings.output().filter(id -> isConnected(id, connected)) : Optional.empty();
     }
 
-    public static Optional<InputEcho> echo(Settings settings, Function<String, OutputConnection> outputs) {
-        return output(settings).map(outputs)
+    public static Optional<InputEcho> echo(Settings settings, MidiOutputPort connected, Function<String, OutputConnection> outputs) {
+        return output(settings, connected).map(outputs)
                 .map(output -> InputEcho.playing(Instrument.of(settings.instrument()), output, CHANNEL));
+    }
+
+    private static boolean isConnected(String id, MidiOutputPort connected) {
+        return connected.devices().stream().anyMatch(device -> device.id().value().equals(id));
     }
 }

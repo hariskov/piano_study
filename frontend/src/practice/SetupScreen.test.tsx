@@ -14,7 +14,7 @@ function show(fake: FakeBackend, onStart = vi.fn(), onChooseDevice = vi.fn(), pr
   return { onStart, onChooseDevice };
 }
 
-function backend(input?: string, connected = ["jdk:Piano", "virtual:keyboard"]): FakeBackend {
+function backend(input?: string, connected = ["jdk:Piano", "virtual:keyboard"], output = "jdk:Gervill"): FakeBackend {
   return new FakeBackend()
     .answer("devices.list", () => ({
       inputs: connected.map((id) => ({ id, name: id, description: id })),
@@ -22,7 +22,7 @@ function backend(input?: string, connected = ["jdk:Piano", "virtual:keyboard"]):
     }))
     .answer("settings.get", () => ({
     input,
-    output: "jdk:Gervill",
+    output,
     keyboards: {},
     tempos: { wait: 70, tempo: 100 },
     latencyOffsetMs: 0,
@@ -50,6 +50,16 @@ describe("SetupScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
 
     expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ input: "virtual:keyboard" }), expect.anything());
+  });
+
+  it("plays the metronome on the computer when the piano chosen as output isn't connected", async () => {
+    const { onStart } = show(backend("jdk:Piano", ["virtual:keyboard"], "jdk:Piano"));
+    await screen.findByLabelText("Tempo in BPM");
+
+    expect(screen.getByText(/the sounds play on the computer/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ metronome: "jdk:Gervill" }), expect.anything());
   });
 
   it("uses the saved tempo of the chosen mode", async () => {

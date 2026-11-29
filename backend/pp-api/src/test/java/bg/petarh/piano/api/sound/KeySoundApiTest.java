@@ -63,6 +63,16 @@ class KeySoundApiTest {
     }
 
     @Test
+    void startsASessionWhenTheOutputForYourKeysIsUnplugged() {
+        call("settings.update", "{\"output\":\"jdk:Piano\",\"keySound\":true}");
+
+        JsonNode started = call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"random\",\"countIn\":0}");
+        call("session.stop", "{}");
+
+        assertThat(started.has("result")).isTrue();
+    }
+
+    @Test
     void playsYourKeysOnTheDevicesScreen() {
         chooseSound(19, true);
         call("devices.monitor", "{\"input\":\"virtual:keyboard\"}");
