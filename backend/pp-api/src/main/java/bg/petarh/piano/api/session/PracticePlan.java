@@ -10,7 +10,10 @@ import bg.petarh.piano.engine.songs.SongSection;
 import bg.petarh.piano.engine.songs.SongSelection;
 import bg.petarh.piano.engine.targets.TargetSource;
 import bg.petarh.piano.generator.chords.ChordEvent;
+import bg.petarh.piano.generator.chords.BassPattern;
 import bg.petarh.piano.generator.chords.ChordSettings;
+import bg.petarh.piano.generator.chords.PatternBar;
+import bg.petarh.piano.generator.chords.PatternGenerator;
 import bg.petarh.piano.generator.chords.Progression;
 import bg.petarh.piano.generator.chords.ProgressionGenerator;
 import bg.petarh.piano.generator.chords.RandomChordGenerator;
@@ -31,6 +34,7 @@ import bg.petarh.piano.model.note.Target;
 import bg.petarh.piano.model.note.Targets;
 import bg.petarh.piano.model.score.Part;
 import bg.petarh.piano.model.score.Score;
+import bg.petarh.piano.model.pitch.Pitch;
 import bg.petarh.piano.model.time.Fraction;
 import bg.petarh.piano.model.time.NoteValue;
 import bg.petarh.piano.model.time.Tempo;
@@ -39,6 +43,7 @@ import bg.petarh.piano.model.time.TimeSignature;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -64,7 +69,10 @@ final class PracticePlan {
     private final FollowMode mode;
     private final long seed;
     private final KeySignature key;
-    private final Map<Fraction, ChordEvent> chordsByStart = new ConcurrentHashMap<>();
+    private record BarChord(Chord chord, Optional<String> degree) {
+    }
+
+    private final Map<Fraction, BarChord> chordsByStart = new ConcurrentHashMap<>();
     private final SwitchingMeasures measures;
     private final TargetSource targets;
     private final Integer songTempo;
@@ -267,9 +275,12 @@ final class PracticePlan {
     }
 
     Optional<ChordDescription> describe(Target target) {
-        return Optional.ofNullable(chordsByStart.remove(target.start())).map(event -> new ChordDescription(
-                event.chord().name(key) + event.degree().map(degree -> " · " + degree).orElse(""),
-                event.chord().noteNames(key)));
+        return Optional.ofNullable(chordsByStart.remove(target.start())).map(bar -> {
+            Map<Pitch, String> spelled = new LinkedHashMap<>();
+            target.pitches().forEach(pitch -> bar.chord().spell(pitch, key).ifPresent(name -> spelled.put(pitch, name)));
+            return new ChordDescription(bar.chord().name(key) + bar.degree().map(degree -> " · " + degree).orElse(""),
+                    spelled);
+        });
     }
 
     Consumer<Optional<Target>> adjust(AdjustParams change) {
@@ -315,6 +326,21 @@ final class PracticePlan {
         Set<Inversion> inversions = or(source.inversions(), List.of(0)).stream()
                 .map(Inversion::of)
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(Inversion.class)));
+        if (source.pattern() != null) {
+            if (source.progression() == null) {
+                throw new IllegalArgumentException("A left-hand pattern needs a style (progression) to follow");
+            }
+            PatternGenerator patterns = PatternGenerator.of(Progression.forCode(source.progression()),
+                    BassPattern.forCode(source.pattern()), hands, range.intersect(keyboard).orElseThrow(
+                            () -> new IllegalArgumentException("Range " + range + " is outside the keyboard " + keyboard)),
+                    key, timing.meter(), firstMeasure);
+            return () -> {
+                PatternBar bar = patterns.nextMeasure();
+                bar.events().forEach(event -> chordsByStart.put(event.start(),
+                        new BarChord(bar.chord(), Optional.of(bar.degree()))));
+                return bar.events().stream().flatMap(event -> event.notes().stream()).toList();
+            };
+        }
         if (source.progression() != null) {
             // A style plays its own chords, in the inversion nearest the last one, so any inversion may be used.
             ProgressionGenerator progression = ProgressionGenerator.of(Progression.forCode(source.progression()), hands,
@@ -329,7 +355,7 @@ final class PracticePlan {
     }
 
     private List<NoteEvent> named(List<ChordEvent> measure) {
-        measure.forEach(event -> chordsByStart.put(event.start(), event));
+        measure.forEach(event -> chordsByStart.put(event.start(), new BarChord(event.chord(), event.degree())));
         return measure.stream().flatMap(event -> event.notes().stream()).toList();
     }
 

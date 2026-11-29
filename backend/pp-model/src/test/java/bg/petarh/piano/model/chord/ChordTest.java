@@ -123,6 +123,15 @@ class ChordTest {
     }
 
     @Test
+    void spellsItsNotesInAnyOctaveAndLeavesOtherNotesAlone() {
+        Chord c7 = Chord.of(Pitch.parse("C4"), ChordType.DOMINANT_SEVENTH, Inversion.ROOT_POSITION);
+
+        assertThat(c7.spell(Pitch.parse("A#2"), KeySignature.major("C"))).contains("Bb2");
+        assertThat(c7.spell(Pitch.parse("E6"), KeySignature.major("C"))).contains("E6");
+        assertThat(c7.spell(Pitch.parse("A2"), KeySignature.major("C"))).isEmpty();
+    }
+
+    @Test
     void describesItself() {
         assertThat(Chord.of(Pitch.parse("D4"), ChordType.MINOR, Inversion.FIRST))
                 .hasToString("Dm/F [F4, A4, D5]");
