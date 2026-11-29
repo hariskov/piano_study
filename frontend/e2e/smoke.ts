@@ -106,6 +106,22 @@ function shownPressed(midi: number, pressed: boolean): Promise<void> {
 // NF-1: a press goes to the backend like one from the virtual keyboard and comes back as an input event. The time
 // until the page shows the key pressed covers both directions of the bridge, so it bounds the backend-to-UI delay.
 // The screen's next refresh (at most one frame) comes on top, as for any app.
+test("shows a pressed black key even when it is the one to play", async () => {
+  const black = document.querySelector<SVGElement>(".key.black")!;
+  black.style.transition = "none";
+  const fillWith = (classes: string) => {
+    black.setAttribute("class", classes);
+    return getComputedStyle(black).fill;
+  };
+  const marks = { pressed: fillWith("key white pressed"), correct: fillWith("key white correct"), wrong: fillWith("key white wrong") };
+  for (const [mark, fill] of Object.entries(marks)) {
+    const shown = fillWith(`key black target ${mark}`);
+    if (shown !== fill) throw new Error(`a ${mark} black target key is ${shown}, expected ${fill}`);
+  }
+  fillWith("key black");
+  black.style.transition = "";
+});
+
 test("draws a key press within the latency budget", async () => {
   const times: number[] = [];
   for (let press = 0; press < LATENCY_PRESSES; press++) {
