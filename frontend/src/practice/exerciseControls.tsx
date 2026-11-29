@@ -1,5 +1,6 @@
 import type { ChordLabels } from "./chordLabel";
 import type { Display, Hands } from "./setupForm";
+import { HARDEST, levelName } from "./levels";
 
 export const CHORD_TYPES = [
   ["maj", "Major"],
@@ -35,8 +36,8 @@ export function HandsSelect({ value, onChange }: { value: Hands; onChange: (hand
 export function LevelSelect({ value, onChange }: { value: number; onChange: (level: number) => void }) {
   return (
     <label className="field">
-      <span>Level</span>
-      <select aria-label="Level" value={value} onChange={(event) => onChange(Number(event.target.value))}>
+      <span>Pattern</span>
+      <select aria-label="Pattern" value={value} onChange={(event) => onChange(Number(event.target.value))}>
         {LEVELS.map((description, index) => (
           <option key={description} value={index + 1}>
             {description}
@@ -56,7 +57,7 @@ export function AccidentalsCheck({ checked, onChange }: CheckProps) {
   return (
     <label className="check">
       <input type="checkbox" aria-label="Sharps and flats" checked={checked} onChange={(event) => onChange(event.target.checked)} />
-      Sharps and flats <small className="muted">(level 4+)</small>
+      Sharps and flats <small className="muted">(pattern 4+)</small>
     </label>
   );
 }
@@ -65,7 +66,7 @@ export function MixedCheck({ checked, onChange }: CheckProps) {
   return (
     <label className="check">
       <input type="checkbox" aria-label="Mixed note values" checked={checked} onChange={(event) => onChange(event.target.checked)} />
-      Mixed note values <small className="muted">(level 3+)</small>
+      Mixed note values <small className="muted">(pattern 3+)</small>
     </label>
   );
 }
@@ -112,6 +113,26 @@ export function DisplaySelect({ value, onChange }: { value: Display; onChange: (
         <option value="staff">Notes on the staff</option>
         <option value="lanes">Note lanes</option>
       </select>
+    </label>
+  );
+}
+
+export function DifficultyChoice({ value, onChange }: { value: number; onChange: (difficulty: number) => void }) {
+  return (
+    <label className="difficulty">
+      <span className="difficulty-title">Level</span>
+      <input
+        type="range"
+        aria-label="Level"
+        min={0}
+        max={HARDEST}
+        step={1}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+      />
+      <span className="difficulty-value">
+        <strong>{value}</strong> <span className="muted">{levelName(value)}</span>
+      </span>
     </label>
   );
 }

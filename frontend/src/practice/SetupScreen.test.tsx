@@ -62,14 +62,14 @@ describe("SetupScreen", () => {
 
     expect(screen.getByLabelText("Dominant 7th")).toBeTruthy();
     expect((screen.getByLabelText("Show") as HTMLSelectElement).value).toBe("both");
-    expect(screen.queryByLabelText("Level")).toBeNull();
+    expect(screen.queryByLabelText("Pattern")).toBeNull();
   });
 
   it("starts with the chosen settings", async () => {
     const { onStart } = show(backend("jdk:Piano"));
     await screen.findByLabelText("Tempo in BPM");
 
-    fireEvent.change(screen.getByLabelText("Level"), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText("Pattern"), { target: { value: "3" } });
     fireEvent.change(screen.getByLabelText("Hands"), { target: { value: "both" } });
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
 
@@ -88,6 +88,42 @@ describe("SetupScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
 
     expect(onStart).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ display: "lanes" }));
+  });
+
+  it("starts at level 0 with a few neighbouring notes", async () => {
+    const { onStart } = show(backend("jdk:Piano"));
+    await screen.findByLabelText("Tempo in BPM");
+
+    expect((screen.getByLabelText("Level") as HTMLInputElement).value).toBe("0");
+    expect(screen.getByText("very easy")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ level: 1, range: "C4-G4", notes: 10 }), expect.anything());
+  });
+
+  it("fills in the settings of the chosen level", async () => {
+    show(backend("jdk:Piano"));
+    await screen.findByLabelText("Tempo in BPM");
+
+    fireEvent.change(screen.getByLabelText("Level"), { target: { value: "8" } });
+
+    expect(screen.getByText("hard")).toBeTruthy();
+    expect((screen.getByLabelText("Hands") as HTMLSelectElement).value).toBe("both");
+    expect((screen.getByLabelText("Tempo in BPM") as HTMLInputElement).value).toBe("100");
+    expect((screen.getByLabelText("Sharps and flats") as HTMLInputElement).checked).toBe(true);
+  });
+
+  it("gives chords the settings of the same level", async () => {
+    show(backend("jdk:Piano"));
+    await screen.findByLabelText("Tempo in BPM");
+    fireEvent.change(screen.getByLabelText("Level"), { target: { value: "3" } });
+
+    fireEvent.click(screen.getByLabelText("Chords"));
+
+    expect((screen.getByLabelText("Minor") as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByLabelText("Diminished") as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByLabelText("1st inversion") as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByLabelText("2nd inversion") as HTMLInputElement).checked).toBe(false);
   });
 
   it("starts from the previous setup when there is one", async () => {

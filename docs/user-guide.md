@@ -27,7 +27,7 @@ To remove it, run the file with `--uninstall`. Songs and settings are kept.
 ## 3. Practice (the note picture): random notes and chords
 
 1. Choose **Random notes** (one note) or **Chords** (stacked notes).
-2. Pick the **Hands** and the **Level**. Level 1 moves in small steps and is the best place to start.
+2. Pick a **Level** from 0 to 10. Level 0 is five neighbouring notes, slow and short: the best place to start. Each level up adds something harder (bigger jumps, sharps and flats, both hands, faster). You can still change the settings one by one afterwards.
 3. **Wait** mode waits for the right key: best for beginners. **Tempo** mode keeps going with the metronome.
 4. **Display:** notes on the staff (like real sheet music) or note lanes (coloured blocks with note names).
 5. Press the green **Start** (▶).
@@ -48,7 +48,7 @@ While playing, the keyboard at the bottom shows which key to press. The **Pause*
 ## 5. Tips for practising with a young child
 
 - Keep sessions short: 5–10 minutes is plenty at four years old.
-- Start with **Random notes**, **Level 1**, **Right hand**, **Wait** mode and **Note lanes**; switch to **Notes on the staff** once the note names are familiar.
+- Start with **Random notes**, **Level 0**, **Wait** mode and **Note lanes**; move up a level when it feels easy; switch to **Notes on the staff** once the note names are familiar.
 - Turn on **Play my keys through the output** with a fun instrument (the space sounds are popular) to make free play on the Devices screen a reward.
 - For songs, practise a few bars at a time at a slow tempo, with **Play the other hand** on.
 

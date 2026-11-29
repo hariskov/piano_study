@@ -1,4 +1,5 @@
 import type { ChordLabels } from "./chordLabel";
+import { applyLevel } from "./levels";
 import type { SessionStartParams, SettingsView } from "../api/protocol";
 
 export type Exercise = "random" | "chords";
@@ -27,6 +28,7 @@ export interface Setup {
   chordLabels: ChordLabels;
   display: Display;
   range: string;
+  difficulty: number;
 }
 
 const DEFAULT_TEMPO = 90;
@@ -36,6 +38,11 @@ export function savedTempo(settings: SettingsView, mode: Mode): number {
 }
 
 export function defaultSetup(settings: SettingsView): Setup {
+  const easiest = applyLevel(baseSetup(settings), 0);
+  return { ...easiest, tempo: settings.tempos.wait ?? easiest.tempo };
+}
+
+function baseSetup(settings: SettingsView): Setup {
   return {
     exercise: "random",
     mode: "wait",
@@ -56,6 +63,7 @@ export function defaultSetup(settings: SettingsView): Setup {
     chordLabels: "both",
     display: "staff",
     range: "",
+    difficulty: 0,
   };
 }
 
