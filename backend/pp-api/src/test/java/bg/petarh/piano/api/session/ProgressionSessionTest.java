@@ -54,6 +54,34 @@ class ProgressionSessionTest {
     }
 
     @Test
+    void playsALeftHandPatternOnTheStylesChords() {
+        call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"chords\",\"progression\":\"blues\","
+                + "\"pattern\":\"boogie\",\"hands\":\"left\",\"range\":\"C2-C4\",\"countIn\":0,\"notes\":8,"
+                + "\"keyboard\":\"88\"}");
+
+        List<String> notes = new ArrayList<>();
+        for (int step = 1; step <= 8; step++) {
+            JsonNode target = await("session.target", step).get("params");
+            assertThat(target.get("name").asString()).isEqualTo("C7 · I7");
+            JsonNode note = target.get("notes").get(0);
+            notes.add(note.get("pitch").asString());
+            keyboard.press(Pitch.parse(note.get("pitch").asString()), Velocity.of(64));
+            keyboard.release(Pitch.parse(note.get("pitch").asString()));
+        }
+
+        assertThat(notes).containsExactly("C2", "E2", "G2", "A2", "Bb2", "A2", "G2", "E2");
+    }
+
+    @Test
+    void needsAStyleForALeftHandPattern() {
+        JsonNode error = call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"chords\","
+                + "\"pattern\":\"boogie\",\"hands\":\"left\"}").get("error");
+
+        assertThat(error.get("code").asInt()).isEqualTo(-32602);
+        assertThat(error.get("message").asString()).contains("needs a style");
+    }
+
+    @Test
     void refusesAnUnknownStyle() {
         JsonNode error = call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"chords\","
                 + "\"progression\":\"polka\"}").get("error");

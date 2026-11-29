@@ -248,6 +248,16 @@ Instead of random chords, chord practice can follow a **style**: the chord progr
 
 Each chord is played in the inversion nearest the previous one, so the hand moves little, and its name shows its place in the key (for example "Dm7 · ii7"), so the player learns the pattern as well as the chords.
 
+A style can instead be practised as a **left-hand pattern** on its chords, the part that really gives it its sound (4/4; with both hands the right hand holds each bar's chord):
+
+| Pattern | On a C chord | Suits |
+|---|---|---|
+| Boogie-woogie bass | eighths C E G A B♭ A G E | boogie-woogie, blues |
+| Blues shuffle | quarter-note pairs C+G, C+A, C+B♭, C+A | blues, rock |
+| Stride | low C, chord, low G, chord | ragtime |
+| Broken chord (Alberti) | eighths root, 5th, 3rd, 5th of the chord | pop, 50s |
+| Root and fifth | half notes C, G | jazz |
+
 ### 4.3 Chord practice
 
 - Chord types to choose from: major, minor, diminished, augmented, major 7, minor 7, dominant 7, power chord (5), 6th, minor 6th, sus2, sus4, 9th, major 9th, minor 9th, half-diminished (m7♭5) and diminished 7th. The setup shows each with its notes on C and the styles it is typical of, for players who are learning the chords too.

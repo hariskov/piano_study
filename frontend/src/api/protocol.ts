@@ -167,6 +167,7 @@ export interface SessionStartParams {
   playbackVolume?: number;
   playTargets?: boolean;
   progression?: string;
+  pattern?: string;
 }
 
 export interface SessionStarted {
