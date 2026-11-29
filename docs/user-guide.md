@@ -34,6 +34,10 @@ To remove it, run the file with `--uninstall`. Songs and settings are kept.
 
 While playing, the keyboard at the bottom shows which key to press. The **Pause** (orange) and **Stop** (red) buttons are at the top. At the end, the results show how many were right, with **Practise again** (the green circular arrow).
 
+## 3b. Chord styles
+
+In **Chords**, the **Style** list practises the chords a style is built on, in their real order, again and again: **Pop** (C G Am F), **Rock** (power chords), **50s**, **Blues** (the 12-bar blues), **Jazz** (Dm7 G7 Cmaj7), **Ragtime** and **Boogie-woogie**. The explanation under the list says what the style does. While playing, each chord shows its name and its place in the key, for example *Dm7 · ii7*: the Roman numeral is which note of the key the chord is built on, so the same pattern works in every key. Change the **Key** to practise the same style elsewhere.
+
 ## 3a. Guess the note (the speaker picture)
 
 An ear game: the app plays a note and your child finds it on the keyboard. It's harder than reading notes, so start at **Level 0** (only C, D and E).
