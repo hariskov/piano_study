@@ -8,8 +8,8 @@ describe("setup form", () => {
     expect(setup).toMatchObject({ exercise: "random", mode: "wait", tempo: 72, hands: "right", level: 1, key: "C" });
   });
 
-  it("uses 90 BPM when nothing is saved", () => {
-    expect(defaultSetup({ keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false }).tempo).toBe(90);
+  it("uses level 0's slow tempo when nothing is saved", () => {
+    expect(defaultSetup({ keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false }).tempo).toBe(50);
   });
 
   it("turns a random-notes setup into session.start params", () => {
@@ -19,14 +19,15 @@ describe("setup form", () => {
       input: "jdk:Piano",
       exercise: "random",
       mode: "wait",
-      tempo: 90,
+      tempo: 50,
       key: "C",
       hands: "right",
-      noteValue: "quarter",
+      noteValue: "half",
       time: "4/4",
-      notes: 50,
+      notes: 10,
       countIn: 1,
       metronome: "jdk:Gervill",
+      range: "C4-G4",
       level: 4,
       accidentals: true,
       mixed: false,

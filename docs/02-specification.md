@@ -169,7 +169,8 @@ Before starting, the user chooses:
 | Tempo | presets / slider / number field (section 1B) | Andante 90 |
 | Note value | how long each generated note or chord lasts: whole, half, quarter, eighth (or a mix, from level 3 up) | quarter |
 | Time signature | 2/4, 3/4, 4/4, 6/8 (used for bar lines and the metronome; 6/8 is counted in two dotted-quarter beats) | 4/4 |
-| Complexity | level 1–5 (see below) | 1 |
+| Complexity | level 1–5 (see below), shown in the UI as **Pattern** | 1 |
+| Level | 0–10, a preset that fills in the settings above (section 4.3) | 0 |
 | Follow mode | Wait / Tempo | Wait |
 | Length | number of notes, a time limit, or endless | 50 notes |
 | **Chord practice** | on/off, plus chord types and inversions | off |
@@ -198,6 +199,27 @@ Level details:
 - Levels 1–4 with both hands: the hands take turns, one measure each, starting with the right hand. The right hand plays middle C (C4) and above, the left hand below it. With one hand, that hand uses the whole range.
 - The chosen note value must fill a measure exactly (for example half notes don't fit 3/4); the setup only offers values that fit.
 - The range must hold at least two notes of the key for each hand being practised.
+
+
+### 4.3 Levels 0–10
+
+A child (or anyone) can pick one **Level** from 0 (very easy) to 10 (hardest) instead of the individual settings. A level fills in the settings below; they can still be changed afterwards. Level 0 is the default. A saved tempo for the follow mode (TMP-7) is kept when the setup opens; choosing a level sets that level's tempo.
+
+| Level | Random notes | Chords |
+|---|---|---|
+| 0 | five neighbouring notes C4–G4, steps of a 2nd or 3rd, right hand, half notes, 10 notes, 50 BPM | major, root position, right hand, 10 chords, 50 BPM |
+| 1 | C4–C5, steps, half notes, 12 notes, 55 BPM | major, root position, 12 chords, 55 BPM |
+| 2 | C4–C5, jumps up to an octave, quarter notes, 15 notes, 60 BPM | major and minor, 15 chords, 60 BPM |
+| 3 | C4–G5, jumps, 20 notes, 65 BPM | + 1st inversion, 20 chords, 65 BPM |
+| 4 | C4–G5, some two-note intervals, 20 notes, 70 BPM | + 2nd inversion, 70 BPM |
+| 5 | C4–C6, intervals, mixed note values, 25 notes, 75 BPM | + diminished, 25 chords, 75 BPM |
+| 6 | C4–C6, intervals and chords, sharps and flats, 30 notes, 80 BPM | + augmented, 80 BPM |
+| 7 | default range, intervals and chords, 30 notes, 90 BPM | + major 7th and minor 7th, 30 chords, 85 BPM |
+| 8 | both hands together, 40 notes, 100 BPM | + dominant 7th, all inversions, 90 BPM |
+| 9 | both hands, 45 notes, 110 BPM | both hands, 35 chords, 100 BPM |
+| 10 | both hands, eighth notes, 50 notes, 120 BPM | both hands, 40 chords, 120 BPM |
+
+A level never makes anything easier than the level below it. Chords always use the default range.
 
 ### 4.3 Chord practice
 

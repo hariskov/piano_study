@@ -989,3 +989,25 @@ label:has(> input[type="radio"]) > .icon {
 .sheet-music svg {
   will-change: transform;
 }
+
+.difficulty {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.difficulty-title {
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+
+.difficulty input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.difficulty-value strong {
+  font-size: 1.8rem;
+  margin-right: 0.3rem;
+}

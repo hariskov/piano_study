@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { useBackend } from "../app/backendContext";
 import type { SessionStartParams, SettingsView } from "../api/protocol";
 import { TempoControl } from "../tempo/TempoControl";
-import { AccidentalsCheck, ChordLabelSelect, ChordTypeChecks, DisplaySelect, HandsSelect, LevelSelect, MixedCheck } from "./exerciseControls";
+import { AccidentalsCheck, ChordLabelSelect, ChordTypeChecks, DifficultyChoice, DisplaySelect, HandsSelect, LevelSelect, MixedCheck } from "./exerciseControls";
+import { applyLevel } from "./levels";
 import { defaultSetup, savedTempo, toStartParams, type Mode, type Setup } from "./setupForm";
 
 interface Props {
@@ -54,15 +55,22 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
       <h2>Practice</h2>
       <div className="exercise-tabs" role="tablist" aria-label="Exercise">
         <label className={random ? "tab active" : "tab"}>
-          <input type="radio" checked={random} onChange={() => change({ exercise: "random" })} aria-label="Random notes" />
-          <Icon name="note" />
-          <span>Random notes</span>
+          <input type="radio" checked={random} onChange={() => setSetup(applyLevel({ ...setup, exercise: "random" }, setup.difficulty))} aria-label="Random notes" />
+          <span className="with-icon">
+            <Icon name="note" />
+            Random notes
+          </span>
         </label>
         <label className={random ? "tab" : "tab active"}>
-          <input type="radio" checked={!random} onChange={() => change({ exercise: "chords" })} aria-label="Chords" />
-          <Icon name="chord" />
-          <span>Chords</span>
+          <input type="radio" checked={!random} onChange={() => setSetup(applyLevel({ ...setup, exercise: "chords" }, setup.difficulty))} aria-label="Chords" />
+          <span className="with-icon">
+            <Icon name="chord" />
+            Chords
+          </span>
         </label>
+      </div>
+      <div className="card">
+        <DifficultyChoice value={setup.difficulty} onChange={(difficulty) => setSetup(applyLevel(setup, difficulty))} />
       </div>
       <div className="columns">
         <div className="card">

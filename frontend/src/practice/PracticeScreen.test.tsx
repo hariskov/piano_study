@@ -184,7 +184,7 @@ describe("PracticeScreen", () => {
     await waitFor(() => expect(fake.callsOf("session.start")).toHaveLength(1));
 
     fireEvent.change(screen.getByLabelText("Hands"), { target: { value: "left" } });
-    fireEvent.change(screen.getByLabelText("Level"), { target: { value: "2" } });
+    fireEvent.change(screen.getByLabelText("Pattern"), { target: { value: "2" } });
     fireEvent.click(screen.getByLabelText("Sharps and flats"));
     fireEvent.click(screen.getByLabelText("Mixed note values"));
 
@@ -202,7 +202,7 @@ describe("PracticeScreen", () => {
     const fake = backend();
     show(fake, vi.fn(), { ...SETUP, exercise: "chords", chordTypes: ["maj"] });
     await waitFor(() => expect(fake.callsOf("session.start")).toHaveLength(1));
-    expect(screen.queryByLabelText("Level")).toBeNull();
+    expect(screen.queryByLabelText("Pattern")).toBeNull();
 
     fireEvent.click(screen.getByLabelText("Dominant 7th"));
     fireEvent.change(screen.getByLabelText("Hands"), { target: { value: "both" } });
