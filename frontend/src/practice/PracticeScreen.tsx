@@ -259,7 +259,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
       {current && params.exercise !== "song" && (
       <aside className="card adjust" aria-label="Adjust while playing">
         <h3>Adjust while playing</h3>
-        <HandsSelect value={current.hands} onChange={(hands) => adjust({ hands })} />
+        {current.pattern === "" && <HandsSelect value={current.hands} onChange={(hands) => adjust({ hands })} />}
         {current.exercise !== "chords" ? (
           <>
             <LevelSelect value={current.level} onChange={(level) => adjust({ level })} />

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useBackend } from "../app/backendContext";
 import type { SessionStartParams, SettingsView } from "../api/protocol";
 import { TempoControl } from "../tempo/TempoControl";
-import { AccidentalsCheck, ChordLabelSelect, ChordStyleSelect, ChordTypeChecks, DifficultyChoice, DisplaySelect, HandsSelect, LevelSelect, MixedCheck } from "./exerciseControls";
+import { AccidentalsCheck, ChordLabelSelect, ChordStyleSelect, LeftHandSelect, ChordTypeChecks, DifficultyChoice, DisplaySelect, HandsSelect, LevelSelect, MixedCheck } from "./exerciseControls";
 import { applyLevel } from "./levels";
 import { practiceInput, type PracticeInput } from "../devices/practiceInput";
 import { defaultSetup, savedTempo, toStartParams, type Exercise, type Mode, type Setup } from "./setupForm";
@@ -186,7 +186,12 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
         </div>
         {!random && (
           <div className="card">
-            <ChordStyleSelect value={setup.style} onChange={(style) => change({ style })} />
+            <ChordStyleSelect value={setup.style} onChange={(style) => change({ style, pattern: style === "" ? "" : setup.pattern })} />
+            {setup.style !== "" && <LeftHandSelect
+                style={setup.style}
+                value={setup.pattern}
+                onChange={(pattern) => change({ pattern, hands: pattern !== "" && setup.hands === "right" ? "left" : setup.hands })}
+              />}
             {setup.style === "" && <ChordTypeChecks value={setup.chordTypes} onChange={(chordTypes) => change({ chordTypes })} />}
             <ChordLabelSelect value={setup.chordLabels} onChange={(chordLabels) => change({ chordLabels })} />
             {setup.style === "" && (

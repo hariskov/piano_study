@@ -1,7 +1,7 @@
 import type { ChordLabels } from "./chordLabel";
 import type { Display, Hands } from "./setupForm";
 import { HARDEST, levelName } from "./levels";
-import { CHORD_STYLES } from "./chordStyles";
+import { CHORD_STYLES, LEFT_HAND_PATTERNS } from "./chordStyles";
 
 // Each type with its notes when built on C, which is how a beginner learns what it is.
 export const CHORD_TYPES = [
@@ -171,6 +171,28 @@ export function ChordStyleSelect({ value, onChange }: { value: string; onChange:
           <span className="muted">{style.explanation} The chords come in this order, again and again.</span>
         </p>
       )}
+    </div>
+  );
+}
+
+export function LeftHandSelect({ style, value, onChange }: { style: string; value: string; onChange: (pattern: string) => void }) {
+  const suits = CHORD_STYLES.find((candidate) => candidate.code === style)?.patterns ?? [];
+  const chosen = LEFT_HAND_PATTERNS.find((pattern) => pattern.code === value);
+  return (
+    <div className="field">
+      <label className="field">
+        <span>Left hand</span>
+        <select aria-label="Left hand" value={value} onChange={(event) => onChange(event.target.value)}>
+          <option value="">Play the chords</option>
+          {LEFT_HAND_PATTERNS.map((pattern) => (
+            <option key={pattern.code} value={pattern.code}>
+              {pattern.name}
+              {suits.includes(pattern.code) ? " ★ suits this style" : ""}
+            </option>
+          ))}
+        </select>
+      </label>
+      {chosen && <p className="style-note muted">{chosen.explanation} With both hands, the right hand holds each bar's chord.</p>}
     </div>
   );
 }

@@ -189,4 +189,20 @@ describe("SetupScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ exercise: "chords", progression: "blues" }), expect.anything());
   });
+  it("offers left-hand patterns for a style, marking the ones that suit it", async () => {
+    const { onStart } = show(backend("jdk:Piano"));
+    await screen.findByLabelText("Tempo in BPM");
+    fireEvent.click(screen.getByLabelText("Chords"));
+    fireEvent.change(screen.getByLabelText("Style"), { target: { value: "ragtime" } });
+
+    const leftHand = screen.getByLabelText("Left hand") as HTMLSelectElement;
+    expect(leftHand.value).toBe("");
+    expect([...leftHand.options].find((option) => option.value === "stride")?.textContent).toContain("suits this style");
+    fireEvent.change(leftHand, { target: { value: "stride" } });
+    expect(screen.getByText(/oom-pah/)).toBeTruthy();
+    expect((screen.getByLabelText("Hands") as HTMLSelectElement).value).toBe("left");
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ progression: "ragtime", pattern: "stride", hands: "left" }), expect.anything());
+  });
 });
