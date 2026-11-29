@@ -75,4 +75,12 @@ describe("setup form", () => {
     expect(params.chordTypes).toBeUndefined();
     expect(params.inversions).toBeUndefined();
   });
+  it("plays a left-hand pattern with the left hand in 4/4", () => {
+    const setup = { ...defaultSetup({ keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false }), exercise: "chords" as const, style: "boogie", pattern: "boogie", hands: "right" as const, time: "3/4" };
+
+    expect(toStartParams(setup, "jdk:Piano", undefined)).toEqual(
+      expect.objectContaining({ progression: "boogie", pattern: "boogie", hands: "left", time: "4/4" }),
+    );
+    expect(toStartParams({ ...setup, hands: "both" }, "jdk:Piano", undefined).hands).toBe("both");
+  });
 });

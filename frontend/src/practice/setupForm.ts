@@ -30,6 +30,7 @@ export interface Setup {
   range: string;
   difficulty: number;
   style: string;
+  pattern: string;
 }
 
 const DEFAULT_TEMPO = 90;
@@ -66,6 +67,7 @@ function baseSetup(settings: SettingsView): Setup {
     range: "",
     difficulty: 0,
     style: "",
+    pattern: "",
   };
 }
 
@@ -96,6 +98,10 @@ export function toStartParams(setup: Setup, input: string, output: string | unde
   }
   if (setup.exercise === "random") {
     return { ...params, level: setup.level, accidentals: setup.accidentals, mixed: setup.mixed };
+  }
+  if (setup.style !== "" && setup.pattern !== "") {
+    // The patterns are left-hand parts in 4/4; with both hands the right hand plays the chords over them.
+    return { ...params, progression: setup.style, pattern: setup.pattern, hands: setup.hands === "both" ? "both" : "left", time: "4/4" };
   }
   if (setup.style !== "") {
     return { ...params, progression: setup.style };

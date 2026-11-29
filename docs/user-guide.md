@@ -38,6 +38,8 @@ While playing, the keyboard at the bottom shows which key to press. The **Pause*
 
 In **Chords**, the **Style** list practises the chords a style is built on, in their real order, again and again: **Pop** (C G Am F), **Rock** (power chords), **50s**, **Blues** (the 12-bar blues), **Jazz** (Dm7 G7 Cmaj7), **Ragtime** and **Boogie-woogie**. The explanation under the list says what the style does. While playing, each chord shows its name and its place in the key, for example *Dm7 · ii7*: the Roman numeral is which note of the key the chord is built on, so the same pattern works in every key. Change the **Key** to practise the same style elsewhere.
 
+With a style chosen, **Left hand** offers the pattern that makes the style sound like itself, instead of the chords: the **boogie-woogie bass** (walking up and down each chord), the **blues shuffle**, **stride** for ragtime (low note, chord, low note, chord), a **broken chord** for pop, or **root and fifth**. The ones marked ★ suit the chosen style. Start with the left hand alone and a slow tempo; with **Both hands** the right hand holds each bar's chord over the pattern.
+
 ## 3a. Guess the note (the speaker picture)
 
 An ear game: the app plays a note and your child finds it on the keyboard. It's harder than reading notes, so start at **Level 0** (only C, D and E).
