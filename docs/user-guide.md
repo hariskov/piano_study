@@ -34,6 +34,13 @@ To remove it, run the file with `--uninstall`. Songs and settings are kept.
 
 While playing, the keyboard at the bottom shows which key to press. The **Pause** (orange) and **Stop** (red) buttons are at the top. At the end, the results show how many were right, with **Practise again** (the green circular arrow).
 
+## 3a. Guess the note (the speaker picture)
+
+An ear game: the app plays a note and your child finds it on the keyboard. It's harder than reading notes, so start at **Level 0** (only C, D and E).
+- It needs a sound output (Devices screen): the laptop or the piano.
+- The note to find shows as **?** and its key isn't lit. Press **Play again** to hear it once more; a wrong key plays it again too.
+- When it's found, its name appears and the next note plays.
+
 ## 4. Songs (the books picture)
 
 - **Import…** (the folder with a plus) adds a song: a MIDI file (`.mid`) or MusicXML (`.musicxml`, `.mxl`). Free classics: see section 6.

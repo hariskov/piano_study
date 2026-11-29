@@ -60,6 +60,21 @@ export const CHORD_LEVELS: readonly ChordLevel[] = [
   chord(ALL_CHORDS, [0, 1, 2, 3], "both", 40, 120),
 ];
 
+// Guess the note: notes are found by ear, so the levels start with three neighbouring notes and widen slowly.
+export const EAR_LEVELS: readonly NoteLevel[] = [
+  note(1, "C4-E4", "right", false, false, "half", 8, 50),
+  note(1, "C4-G4", "right", false, false, "half", 10, 50),
+  note(1, "C4-C5", "right", false, false, "half", 12, 55),
+  note(2, "C4-C5", "right", false, false, "half", 15, 55),
+  note(2, "C4-G5", "right", false, false, "half", 15, 60),
+  note(2, "C4-C6", "right", false, false, "half", 20, 60),
+  note(3, "C4-C5", "right", false, false, "half", 20, 65),
+  note(3, "C4-C6", "right", false, false, "half", 25, 65),
+  note(4, "C4-C6", "right", true, false, "half", 25, 70),
+  note(4, "", "right", true, false, "half", 30, 70),
+  note(4, "", "right", true, false, "half", 40, 75),
+];
+
 export const HARDEST = NOTE_LEVELS.length - 1;
 
 const NAMES = ["very easy", "very easy", "easy", "easy", "a little harder", "medium", "medium", "harder", "hard", "very hard", "hardest"];
@@ -71,6 +86,9 @@ export function levelName(difficulty: number): string {
 export function applyLevel(setup: Setup, difficulty: number): Setup {
   if (setup.exercise === "random") {
     return { ...setup, ...NOTE_LEVELS[difficulty], difficulty };
+  }
+  if (setup.exercise === "guess") {
+    return { ...setup, ...EAR_LEVELS[difficulty], mode: "wait", difficulty };
   }
   // A chord needs more room than a note level's range, so chords use the default range.
   return { ...setup, ...CHORD_LEVELS[difficulty], range: "", difficulty };

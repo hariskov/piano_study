@@ -58,4 +58,11 @@ describe("setup form", () => {
 
     expect(toStartParams(setup, "x", undefined)).toMatchObject({ range: "C4-G5" });
   });
+  it("turns Guess the note into a Wait-mode random notes session that plays its notes", () => {
+    const setup = { ...defaultSetup({ keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false }), exercise: "guess" as const, mode: "tempo" as const };
+
+    expect(toStartParams(setup, "jdk:Piano", "jdk:Gervill")).toEqual(
+      expect.objectContaining({ exercise: "random", mode: "wait", playTargets: true, playback: "jdk:Gervill", level: 1 }),
+    );
+  });
 });

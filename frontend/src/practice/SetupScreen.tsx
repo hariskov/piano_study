@@ -1,4 +1,4 @@
-import { Icon } from "../icons/Icon";
+import { Icon, type IconName } from "../icons/Icon";
 import { useEffect, useState } from "react";
 import { useBackend } from "../app/backendContext";
 import type { SessionStartParams, SettingsView } from "../api/protocol";
@@ -6,7 +6,7 @@ import { TempoControl } from "../tempo/TempoControl";
 import { AccidentalsCheck, ChordLabelSelect, ChordTypeChecks, DifficultyChoice, DisplaySelect, HandsSelect, LevelSelect, MixedCheck } from "./exerciseControls";
 import { applyLevel } from "./levels";
 import { practiceInput, type PracticeInput } from "../devices/practiceInput";
-import { defaultSetup, savedTempo, toStartParams, type Mode, type Setup } from "./setupForm";
+import { defaultSetup, savedTempo, toStartParams, type Exercise, type Mode, type Setup } from "./setupForm";
 
 interface Props {
   onStart: (params: SessionStartParams, setup: Setup) => void;
@@ -16,6 +16,12 @@ interface Props {
 
 const KEYS = ["C", "G", "D", "A", "E", "B", "F#", "F", "Bb", "Eb", "Ab", "Db", "Am", "Em", "Bm", "Dm", "Gm", "Cm"];
 const INVERSIONS = ["Root position", "1st inversion", "2nd inversion", "3rd inversion (7ths)"];
+
+const EXERCISES: readonly { exercise: Exercise; label: string; icon: IconName }[] = [
+  { exercise: "random", label: "Random notes", icon: "note" },
+  { exercise: "chords", label: "Chords", icon: "chord" },
+  { exercise: "guess", label: "Guess the note", icon: "speaker" },
+];
 
 export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
   const client = useBackend();
@@ -39,27 +45,37 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
   const chooseMode = (mode: Mode) => change({ mode, tempo: savedTempo(settings, mode) });
   const toggle = <T,>(values: T[], value: T) =>
     values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
-  const random = setup.exercise === "random";
+  const random = setup.exercise !== "chords";
+  const guess = setup.exercise === "guess";
 
   return (
     <section className="screen setup">
       <h2>Practice</h2>
       <div className="exercise-tabs" role="tablist" aria-label="Exercise">
-        <label className={random ? "tab active" : "tab"}>
-          <input type="radio" checked={random} onChange={() => setSetup(applyLevel({ ...setup, exercise: "random" }, setup.difficulty))} aria-label="Random notes" />
-          <span className="with-icon">
-            <Icon name="note" />
-            Random notes
-          </span>
-        </label>
-        <label className={random ? "tab" : "tab active"}>
-          <input type="radio" checked={!random} onChange={() => setSetup(applyLevel({ ...setup, exercise: "chords" }, setup.difficulty))} aria-label="Chords" />
-          <span className="with-icon">
-            <Icon name="chord" />
-            Chords
-          </span>
-        </label>
+        {EXERCISES.map(({ exercise, label, icon }) => (
+          <label key={exercise} className={setup.exercise === exercise ? "tab active" : "tab"}>
+            <input
+              type="radio"
+              checked={setup.exercise === exercise}
+              onChange={() => setSetup(applyLevel({ ...setup, exercise }, setup.difficulty))}
+              aria-label={label}
+            />
+            <span className="with-icon">
+              <Icon name={icon} />
+              {label}
+            </span>
+          </label>
+        ))}
       </div>
+      {guess && settings.output === undefined && (
+        <p className="notice banner">
+          Guess the note plays each note, so it needs a sound output: choose one on the Devices screen.{" "}
+          <button type="button" onClick={onChooseDevice}>
+            <Icon name="devices" />
+            Devices
+          </button>
+        </p>
+      )}
       {chosen.notice && (
         <p className="notice banner">
           {chosen.notice}{" "}
@@ -74,6 +90,7 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
       </div>
       <div className="columns">
         <div className="card">
+          {!guess && (
           <div className="segmented" role="radiogroup" aria-label="Follow mode">
             <label>
               <input type="radio" checked={setup.mode === "wait"} onChange={() => chooseMode("wait")} aria-label="Wait mode" />
@@ -84,6 +101,7 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
               <span>Keep tempo</span>
             </label>
           </div>
+          )}
           <TempoControl value={setup.tempo} onChange={(tempo) => change({ tempo })} />
         </div>
         <div className="card form-grid">
@@ -189,7 +207,7 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
         <button
           type="button"
           className="primary big"
-          disabled={!random && (setup.chordTypes.length === 0 || setup.inversions.length === 0)}
+          disabled={(!random && (setup.chordTypes.length === 0 || setup.inversions.length === 0)) || (guess && settings.output === undefined)}
           onClick={() => onStart(toStartParams(setup, chosen.input, settings.output), setup)}
         >
           <Icon name="play" />

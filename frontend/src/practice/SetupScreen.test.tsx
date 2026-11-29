@@ -150,4 +150,16 @@ describe("SetupScreen", () => {
     expect(((await screen.findByLabelText("Count-in")) as HTMLSelectElement).value).toBe("0");
     expect((screen.getByLabelText("Number of notes") as HTMLInputElement).value).toBe("7");
   });
+  it("starts Guess the note with its own levels and the sound output", async () => {
+    const { onStart } = show(backend("jdk:Piano"));
+    await screen.findByLabelText("Tempo in BPM");
+
+    fireEvent.click(screen.getByLabelText("Guess the note"));
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+
+    expect(onStart).toHaveBeenCalledWith(
+      expect.objectContaining({ exercise: "random", playTargets: true, playback: "jdk:Gervill", range: "C4-E4" }),
+      expect.objectContaining({ exercise: "guess" }),
+    );
+  });
 });
