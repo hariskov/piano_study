@@ -14,8 +14,13 @@ function show(fake: FakeBackend, onStart = vi.fn(), onChooseDevice = vi.fn(), pr
   return { onStart, onChooseDevice };
 }
 
-function backend(input?: string): FakeBackend {
-  return new FakeBackend().answer("settings.get", () => ({
+function backend(input?: string, connected = ["jdk:Piano", "virtual:keyboard"]): FakeBackend {
+  return new FakeBackend()
+    .answer("devices.list", () => ({
+      inputs: connected.map((id) => ({ id, name: id, description: id })),
+      outputs: [{ id: "jdk:Gervill", name: "Gervill", description: "Synth" }],
+    }))
+    .answer("settings.get", () => ({
     input,
     output: "jdk:Gervill",
     keyboards: {},
@@ -27,12 +32,24 @@ function backend(input?: string): FakeBackend {
 }
 
 describe("SetupScreen", () => {
-  it("asks for a device when none is chosen", async () => {
-    const { onChooseDevice } = show(backend(undefined));
+  it("practises with the computer keyboard when no device is chosen", async () => {
+    const { onStart } = show(backend(undefined));
+    await screen.findByLabelText("Tempo in BPM");
 
-    fireEvent.click(await screen.findByRole("button", { name: "Choose a device" }));
+    expect(screen.getByText(/No piano is chosen yet/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
 
-    expect(onChooseDevice).toHaveBeenCalled();
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ input: "virtual:keyboard" }), expect.anything());
+  });
+
+  it("practises with the computer keyboard when the piano isn't connected", async () => {
+    const { onStart } = show(backend("jdk:Piano", ["virtual:keyboard"]));
+    await screen.findByLabelText("Tempo in BPM");
+
+    expect(screen.getByText(/The piano isn't connected/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ input: "virtual:keyboard" }), expect.anything());
   });
 
   it("uses the saved tempo of the chosen mode", async () => {

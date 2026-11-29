@@ -26,6 +26,7 @@ The keywords **MUST**, **SHOULD** and **MAY** mean: required, recommended, and o
 | DEV-12 | (v1) Some pianos send the keys used to change settings (for example FUNCTION + key on the Yamaha P-45) as ordinary notes. A session MUST offer a way to avoid these counting as wrong notes, for example by pausing the session. |
 | DEV-13 | The user MAY choose an **instrument** for the sound (any General MIDI program: grand piano, organ, guitar, trumpet, strings, synth pads and effects, …), saved in the settings. The laptop's software synthesizer SHOULD use an installed General MIDI SoundFont when there is one, for better sound. |
 | DEV-14 | The app MAY play the keys the user presses through the chosen output in that instrument (**key sound**, off by default, since a digital piano already sounds itself), during practice and on the Devices screen. |
+| DEV-15 | When no input is chosen, or the chosen piano isn't connected, practice MUST still start, with the virtual keyboard (computer keyboard and mouse), and say so with a short notice pointing to the Devices screen. |
 
 MIDI messages handled: Note On, Note Off (including Note On with velocity 0), and Control Change 64 (sustain pedal, down at value 64 or more). Input is accepted on any MIDI channel. Release velocity and all other messages (other controllers, program change, pitch bend, clock, active sensing, SysEx) are ignored in v1.
 

@@ -20,9 +20,14 @@ const SONG: SongDetails = {
   warnings: [],
 };
 
-function show(onStart = vi.fn()) {
-  const fake = new FakeBackend().answer("settings.get", () => ({
-    input: "jdk:Piano",
+function show(onStart = vi.fn(), input: string | null = "jdk:Piano") {
+  const fake = new FakeBackend()
+    .answer("devices.list", () => ({
+      inputs: [{ id: "jdk:Piano", name: "Piano", description: "Piano" }, { id: "virtual:keyboard", name: "Virtual", description: "Virtual" }],
+      outputs: [{ id: "jdk:Gervill", name: "Gervill", description: "Synth" }],
+    }))
+    .answer("settings.get", () => ({
+    input: input ?? undefined,
     output: "jdk:Gervill",
     keyboards: {},
     tempos: {},
@@ -165,5 +170,13 @@ describe("SongSetup", () => {
 
     expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ fromBar: 24, toBar: 24, repeats: 1 }));
   });
-});
+  it("plays the song with the computer keyboard when no device is chosen", async () => {
+    const onStart = show(vi.fn(), null);
+    await screen.findByText("Sonatina");
 
+    expect(screen.getByText(/No piano is chosen yet/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ input: "virtual:keyboard" }));
+  });
+});

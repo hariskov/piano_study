@@ -61,7 +61,7 @@ These sites have free, public-domain classics that work with Piano Player:
 
 ## 7. When something goes wrong
 
-- **The piano isn't listed:** check the cable, then press **Rescan** on the Devices screen.
+- **The piano isn't listed:** check the cable, then press **Rescan** on the Devices screen. Until then, practice uses the computer keyboard and the mouse, and says so.
 - **No sound:** choose an output on the Devices screen and press **Try it**. Check the computer's volume.
 - **"The music engine stopped":** Piano Player restarts its engine on its own and says so; a session in progress ends. If it keeps happening, close and restart Piano Player. The details are in `~/.local/state/piano-player/backend.log`.
 - **A converted MIDI song looks odd:** try a different **Snap notes to** value (1/8 for simple pieces) or set the upbeat, then import again.
