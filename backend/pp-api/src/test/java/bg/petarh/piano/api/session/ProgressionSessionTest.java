@@ -40,14 +40,17 @@ class ProgressionSessionTest {
                 + "\"key\":\"F\",\"noteValue\":\"whole\",\"countIn\":0,\"notes\":3,\"keyboard\":\"88\"}");
 
         List<String> names = new ArrayList<>();
+        List<String> notes = new ArrayList<>();
         for (int chord = 1; chord <= 3; chord++) {
             JsonNode target = await("session.target", chord).get("params");
             names.add(target.get("name").asString().replaceAll("/[^ ]*", ""));
+            target.get("notes").forEach(note -> notes.add(note.get("pitch").asString().replaceAll("-?\\d", "")));
             target.get("notes").forEach(note -> keyboard.press(Pitch.parse(note.get("pitch").asString()), Velocity.of(64)));
             target.get("notes").forEach(note -> keyboard.release(Pitch.parse(note.get("pitch").asString())));
         }
 
         assertThat(names).containsExactly("Gm7 · ii7", "C7 · V7", "Fmaj7 · Imaj7");
+        assertThat(notes).contains("Bb").doesNotContain("A#");
     }
 
     @Test

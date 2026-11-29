@@ -266,9 +266,10 @@ final class PracticePlan {
         return modeKey(mode);
     }
 
-    Optional<String> nameOf(Target target) {
-        return Optional.ofNullable(chordsByStart.remove(target.start()))
-                .map(event -> event.chord().name(key) + event.degree().map(degree -> " · " + degree).orElse(""));
+    Optional<ChordDescription> describe(Target target) {
+        return Optional.ofNullable(chordsByStart.remove(target.start())).map(event -> new ChordDescription(
+                event.chord().name(key) + event.degree().map(degree -> " · " + degree).orElse(""),
+                event.chord().noteNames(key)));
     }
 
     Consumer<Optional<Target>> adjust(AdjustParams change) {

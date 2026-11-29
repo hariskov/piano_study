@@ -18,11 +18,11 @@ final class SessionEvents implements SessionListener {
     private static final long NANOS_PER_MILLI = 1_000_000L;
 
     private final EventSink events;
-    private final Function<Target, Optional<String>> names;
+    private final Function<Target, Optional<ChordDescription>> chords;
 
-    SessionEvents(EventSink events, Function<Target, Optional<String>> names) {
+    SessionEvents(EventSink events, Function<Target, Optional<ChordDescription>> chords) {
         this.events = events;
-        this.names = names;
+        this.chords = chords;
     }
 
     @Override
@@ -32,8 +32,13 @@ final class SessionEvents implements SessionListener {
 
     @Override
     public void onTargetChanged(Optional<Target> target) {
-        target.ifPresent(next -> Messages.TARGET.send(events, new TargetEvent(next.start().toString(),
-                names.apply(next).orElse(null), next.notes().stream().map(NoteInfo::of).toList())));
+        target.ifPresent(next -> {
+            Optional<ChordDescription> chord = chords.apply(next);
+            Messages.TARGET.send(events, new TargetEvent(next.start().toString(),
+                    chord.map(ChordDescription::name).orElse(null),
+                    next.notes().stream().map(note -> NoteInfo.of(note,
+                            chord.map(described -> described.noteNames().get(note.pitch())))).toList()));
+        });
     }
 
     @Override

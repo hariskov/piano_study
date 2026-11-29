@@ -12,10 +12,12 @@ export const STAFF_COLOURS: Record<StaffItem["state"], string> = {
 };
 
 const MIDDLE_C = 60;
-const PITCH = /^([A-G])([#b]?)(-?\d+)$/;
+const PITCH = /^([A-G])(##|bb|[#b]?)(-?\d+)$/;
 const ACCIDENTALS: Record<string, { alter: number; name: string }> = {
   "#": { alter: 1, name: "sharp" },
   b: { alter: -1, name: "flat" },
+  "##": { alter: 2, name: "double-sharp" },
+  bb: { alter: -2, name: "flat-flat" },
 };
 
 type Staff = 1 | 2;

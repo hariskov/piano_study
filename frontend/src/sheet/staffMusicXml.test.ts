@@ -90,4 +90,10 @@ describe("staffMusicXml", () => {
       .map((note) => note.querySelector("notehead")?.getAttribute("color"));
     expect(colours).toEqual([STAFF_COLOURS.correct, STAFF_COLOURS.missed, STAFF_COLOURS.current]);
   });
+  it("writes double flats and double sharps", () => {
+    const score = parse([current("Bbb4", "F##4")]);
+
+    expect([...score.querySelectorAll("alter")].map((alter) => alter.textContent).sort()).toEqual(["-2", "2"]);
+    expect([...score.querySelectorAll("accidental")].map((accidental) => accidental.textContent).sort()).toEqual(["double-sharp", "flat-flat"]);
+  });
 });

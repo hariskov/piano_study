@@ -6,6 +6,7 @@ import bg.petarh.piano.engine.run.Summary;
 import bg.petarh.piano.model.note.NoteEvent;
 
 import java.util.List;
+import java.util.Optional;
 
 public final class Messages {
 
@@ -35,7 +36,11 @@ public final class Messages {
     public record NoteInfo(String pitch, int midi, String hand) {
 
         static NoteInfo of(NoteEvent note) {
-            return new NoteInfo(note.pitch().name(), note.pitch().midiNumber(), note.hand().name());
+            return of(note, Optional.empty());
+        }
+
+        static NoteInfo of(NoteEvent note, Optional<String> spelled) {
+            return new NoteInfo(spelled.orElse(note.pitch().name()), note.pitch().midiNumber(), note.hand().name());
         }
     }
 

@@ -124,7 +124,7 @@ Params `{"bpm":80}`. Takes effect from the next beat (TMP-3) and is saved as the
 | Method | Params | When |
 |---|---|---|
 | `session.state` | `{"state":"COUNT_IN" \| "RUNNING" \| "PAUSED" \| "FINISHED"}` | state changes |
-| `session.target` | `{"start":"1/4","name":"Dm/F","notes":[{"pitch":"F4","midi":65,"hand":"RIGHT"}]}` | the next note or chord to play (`name` for chords only) |
+| `session.target` | `{"start":"1/4","name":"Dm/F","notes":[{"pitch":"F4","midi":65,"hand":"RIGHT"}]}` | the next note or chord to play (`name` for chords only). A chord's `pitch` names are spelled from the chord (C7: C E G Bb; double flats and sharps such as `Bbb4` where needed); other notes use sharps. Use `midi` for the key |
 | `eval` | `{"result":"CORRECT" \| "WRONG" \| "TARGET_COMPLETED" \| "TIMED" \| "MISSED","pitch":"C4","grade":"PERFECT" \| "GOOD" \| "OK","offsetMs":-37}` | after each press (`TIMED` has grade and offset, negative = early), and when a target is complete or a note is missed |
 | `input` | `{"type":"NOTE_ON" \| "NOTE_OFF" \| "PEDAL","pitch":"C4","midi":60,"velocity":72,"down":true,"t":123456789}` | every key and pedal event, for the on-screen keyboard (`t` in backend nanoseconds) |
 | `beat` | `{"accent":true}` | every counted beat, from the count-in on; `accent` on the first beat of a bar |
