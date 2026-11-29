@@ -59,11 +59,13 @@ public final class SessionMethods implements AutoCloseable {
         private final String modeKey;
         private final PracticePlan plan;
         private final InputListener listener;
+        private final Optional<TargetSound> targetSound;
         private InputConnection input;
         private boolean inputLost;
 
         private Active(Practice practice, String inputId, List<OutputConnection> outputs, PracticePlan plan,
-                       InputListener listener) {
+                       InputListener listener, Optional<TargetSound> targetSound) {
+            this.targetSound = targetSound;
             this.practice = practice;
             this.plan = plan;
             this.inputId = inputId;
@@ -112,6 +114,7 @@ public final class SessionMethods implements AutoCloseable {
         server.register("session.changeTempo", TempoParams.class, Void.class, methods::changeTempo);
         server.register("session.stop", Void.class, Void.class, ignored -> methods.control(Practice::stop));
         server.register("session.adjust", AdjustParams.class, Void.class, methods::adjust);
+        server.register("session.replay", Void.class, Void.class, ignored -> methods.replay());
         return methods;
     }
 
@@ -129,6 +132,10 @@ public final class SessionMethods implements AutoCloseable {
         monitor.stop();
         LatencyOffset latency = LatencyOffset.ofMillis(saved.latencyOffsetMs());
         Velocity playbackVelocity = plan.playbackVelocity();
+        boolean playTargets = Boolean.TRUE.equals(params.playTargets());
+        if (playTargets && params.playback() == null) {
+            throw new IllegalArgumentException("Guess the note needs a sound output to play the notes on");
+        }
         Map<String, OutputConnection> outputs = openOutputs(params, plan, saved);
         Optional<InputEcho> keySound = KeySound.echo(saved, outputs::get);
         Optional<MidiClicks> clicks = Optional.ofNullable(params.metronome()).map(outputs::get).map(MidiClicks::new);
@@ -137,8 +144,12 @@ public final class SessionMethods implements AutoCloseable {
         Results results = new Results();
         PassResults passes = new PassResults(position -> plan.loop().map(loop -> loop.passAt(position)).orElse(1));
         BarMistakes mistakes = new BarMistakes(plan::barAt);
+        Optional<TargetSound> targetSound = playTargets
+                ? Optional.of(new TargetSound(outputs.get(params.playback()), playbackVelocity)) : Optional.empty();
+        List<SessionListener> listeners = new ArrayList<>(List.of(new SessionEvents(events, plan::nameOf), results, passes, mistakes));
+        targetSound.ifPresent(listeners::add);
         Practice practice = Practice.prepare(plan.targets(), plan.timing(), plan.mode(), clock::nanos,
-                SessionListener.all(List.of(new SessionEvents(events, plan::nameOf), results, passes, mistakes)),
+                SessionListener.all(listeners),
                 Optional.of(accent -> {
                     Messages.BEAT.send(events, new BeatEvent(accent));
                     clicks.ifPresent(output -> output.click(accent));
@@ -149,7 +160,7 @@ public final class SessionMethods implements AutoCloseable {
             practice.input().onEvent(latency.apply(event));
         };
         List<OutputConnection> opened = List.copyOf(outputs.values());
-        Active session = new Active(practice, params.input(), opened, plan, listener);
+        Active session = new Active(practice, params.input(), opened, plan, listener, targetSound);
         session.input = openInput(params.input(), listener, opened);
         active = session;
         int bpm = plan.timing().tempo().bpm();
@@ -186,6 +197,14 @@ public final class SessionMethods implements AutoCloseable {
         if (!session.plan.isSong()) {
             settings.update(current -> current.withTempo(session.modeKey, tempo.bpm()));
         }
+        return null;
+    }
+
+    private Object replay() {
+        Active session = currentSession().orElseThrow(
+                () -> new RpcException(RpcException.SESSION_ERROR, "No session is running"));
+        session.targetSound.orElseThrow(() -> new RpcException(RpcException.SESSION_ERROR,
+                "Only Guess the note plays the note again")).replay();
         return null;
     }
 
@@ -266,7 +285,8 @@ public final class SessionMethods implements AutoCloseable {
         Map<String, OutputConnection> outputs = new LinkedHashMap<>();
         List<String> wanted = new ArrayList<>();
         Optional.ofNullable(params.metronome()).ifPresent(wanted::add);
-        Optional.ofNullable(params.playback()).filter(id -> plan.isSong()).ifPresent(wanted::add);
+        Optional.ofNullable(params.playback()).filter(id -> plan.isSong() || Boolean.TRUE.equals(params.playTargets()))
+                .ifPresent(wanted::add);
         KeySound.output(saved).ifPresent(wanted::add);
         try {
             for (String id : wanted) {
