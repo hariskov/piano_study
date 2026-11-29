@@ -146,7 +146,7 @@ public final class SessionMethods implements AutoCloseable {
         BarMistakes mistakes = new BarMistakes(plan::barAt);
         Optional<TargetSound> targetSound = playTargets
                 ? Optional.of(new TargetSound(outputs.get(params.playback()), playbackVelocity)) : Optional.empty();
-        List<SessionListener> listeners = new ArrayList<>(List.of(new SessionEvents(events, plan::nameOf), results, passes, mistakes));
+        List<SessionListener> listeners = new ArrayList<>(List.of(new SessionEvents(events, plan::describe), results, passes, mistakes));
         targetSound.ifPresent(listeners::add);
         Practice practice = Practice.prepare(plan.targets(), plan.timing(), plan.mode(), clock::nanos,
                 SessionListener.all(listeners),

@@ -105,6 +105,23 @@ class ChordTest {
         assertThat(names(chord)).isEqualTo("E4 G4 A#4 C5 D5");
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "C4, DOMINANT_SEVENTH, ROOT_POSITION, C, C4 E4 G4 Bb4",
+            "C4, MINOR, ROOT_POSITION, C, C4 Eb4 G4",
+            "B3, MAJOR, ROOT_POSITION, E, B3 D#4 F#4",
+            "F4, MAJOR, FIRST, F, A4 C5 F5",
+            "C4, DIMINISHED_SEVENTH, ROOT_POSITION, Eb, C4 Eb4 Gb4 Bbb4",
+            "A3, DOMINANT_SEVENTH, SECOND, G, E4 G4 A4 C#5"
+    })
+    void namesItsNotesWithTheChordsOwnLetters(String root, ChordType type, Inversion inversion, String keyTonic,
+                                              String names) {
+        Chord chord = Chord.of(Pitch.parse(root), type, inversion);
+
+        assertThat(String.join(" ", chord.noteNames(KeySignature.major(keyTonic)).values())).isEqualTo(names);
+        assertThat(chord.noteNames(KeySignature.major(keyTonic)).keySet()).containsExactlyElementsOf(chord.pitches());
+    }
+
     @Test
     void describesItself() {
         assertThat(Chord.of(Pitch.parse("D4"), ChordType.MINOR, Inversion.FIRST))

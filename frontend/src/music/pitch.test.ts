@@ -18,6 +18,11 @@ describe("pitch", () => {
     expect(midiOf("eb4")).toBe(63);
   });
 
+  it("reads double flats and double sharps, as spelled chords use them", () => {
+    expect(midiOf("Bbb4")).toBe(69);
+    expect(midiOf("F##4")).toBe(67);
+  });
+
   it("rejects names that are not pitches", () => {
     expect(() => midiOf("H4")).toThrow("Not a pitch: H4");
   });
