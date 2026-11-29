@@ -165,6 +165,7 @@ export interface SessionStartParams {
   repeats?: number;
   playOtherHand?: boolean;
   playbackVolume?: number;
+  playTargets?: boolean;
 }
 
 export interface SessionStarted {
@@ -280,6 +281,7 @@ export interface ApiMethods {
   "session.adjust": { params: AdjustParams; result: null };
   "session.changeTempo": { params: TempoParams; result: null };
   "session.pause": { params: Record<string, never>; result: null };
+  "session.replay": { params: Record<string, never>; result: null };
   "session.resume": { params: Record<string, never>; result: null };
   "session.start": { params: SessionStartParams; result: SessionStarted };
   "session.stop": { params: Record<string, never>; result: null };

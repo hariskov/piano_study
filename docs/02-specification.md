@@ -222,6 +222,15 @@ A child (or anyone) can pick one **Level** from 0 (very easy) to 10 (hardest) in
 
 A level never makes anything easier than the level below it. Chords always use the default range.
 
+
+### 4.4 Guess the note
+
+An ear-training exercise: the app **plays** a note (or chord) instead of showing it, and the player finds it on the keyboard.
+- It works like Wait mode with random notes: the music waits for the right key; wrong keys are counted.
+- The note is played through the sound output when it comes up, again after every wrong key, and whenever the player asks (**Play again**). It needs a sound output.
+- The note's name and its key stay hidden until it is found; then the name is shown.
+- It has its own levels 0–10, starting with three neighbouring notes (C, D, E) and growing to a wide range with sharps and flats (exact table in the UI's `levels.ts`).
+
 ### 4.3 Chord practice
 
 - Chord types to choose from: major, minor, diminished, augmented, major 7, minor 7, dominant 7 (and sus2/sus4 for v1).

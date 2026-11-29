@@ -99,6 +99,7 @@ Starts a random-notes or chord session. Only one session runs at a time. Leaving
 | `outOfRange` | `"shift"` | songs: notes outside the keyboard are moved by octaves (`"shift"`) or left out (`"skip"`) |
 | `playback` | none | songs: output id that plays the other hand and other parts (the whole song in `listen`). Can be the same output as `metronome` |
 | `playOtherHand` | true | songs: false leaves the hand you don't play silent; the other parts still play |
+| `playTargets` | false | Guess the note: each new target is played on the `playback` output (channel 2) and its name is for the UI to keep hidden; it is played again after a wrong key and on `session.replay`. Needs `playback`, else -32602 |
 | `playbackVolume` | 57 | songs: loudness of the playback, 1–100 (velocity 127 × volume / 100); anything else gives -32602 |
 | `fromBar`, `toBar` | the whole song | songs: the section to play, bars counted from 1 (a pickup is bar 1) |
 | `repeats` | 1 | songs: play the section this many times in a row (1–99) |
@@ -107,6 +108,9 @@ Result: `{"seed":42,"tempo":90,"songTempo":100,"notices":[]}`. For songs, `songT
 
 ### `session.pause`, `session.resume`, `session.stop`
 No params. Result `null`. Error -32001 if no session is running. Pause and resume are ignored in states where they don't apply. Stop finishes the session and sends `session.summary`.
+
+### `session.replay`
+No params. Plays the current target again in a Guess the note session (`playTargets`). Result `null`; -32001 without a session or when the session doesn't play its targets.
 
 ### `session.adjust`
 Params: any of `hands`, `level`, `accidentals`, `mixed` (random notes) and `chordTypes`, `inversions` (chords), with the same values as `session.start`. Changes the running exercise: the target being played stays, and from the next measure on the targets follow the new settings (the look-ahead is generated again). A value that can't be played gives -32602, and the session keeps its old settings. Result `null`; -32001 if no session is running.
