@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useBackend } from "../app/backendContext";
 import type { SessionStartParams, SettingsView } from "../api/protocol";
 import { TempoControl } from "../tempo/TempoControl";
-import { AccidentalsCheck, ChordLabelSelect, ChordTypeChecks, DifficultyChoice, DisplaySelect, HandsSelect, LevelSelect, MixedCheck } from "./exerciseControls";
+import { AccidentalsCheck, ChordLabelSelect, ChordStyleSelect, ChordTypeChecks, DifficultyChoice, DisplaySelect, HandsSelect, LevelSelect, MixedCheck } from "./exerciseControls";
 import { applyLevel } from "./levels";
 import { practiceInput, type PracticeInput } from "../devices/practiceInput";
 import { defaultSetup, savedTempo, toStartParams, type Exercise, type Mode, type Setup } from "./setupForm";
@@ -186,8 +186,10 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
         </div>
         {!random && (
           <div className="card">
-            <ChordTypeChecks value={setup.chordTypes} onChange={(chordTypes) => change({ chordTypes })} />
+            <ChordStyleSelect value={setup.style} onChange={(style) => change({ style })} />
+            {setup.style === "" && <ChordTypeChecks value={setup.chordTypes} onChange={(chordTypes) => change({ chordTypes })} />}
             <ChordLabelSelect value={setup.chordLabels} onChange={(chordLabels) => change({ chordLabels })} />
+            {setup.style === "" && (
             <fieldset className="plain">
               <legend>Inversions</legend>
               {INVERSIONS.map((name, inversion) => (
@@ -202,6 +204,7 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
                 </label>
               ))}
             </fieldset>
+            )}
           </div>
         )}
       </div>
@@ -209,7 +212,7 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
         <button
           type="button"
           className="primary big"
-          disabled={(!random && (setup.chordTypes.length === 0 || setup.inversions.length === 0)) || (guess && settings.output === undefined)}
+          disabled={(!random && setup.style === "" && (setup.chordTypes.length === 0 || setup.inversions.length === 0)) || (guess && settings.output === undefined)}
           onClick={() => onStart(toStartParams(setup, chosen.input, settings.output), setup)}
         >
           <Icon name="play" />

@@ -29,6 +29,7 @@ export interface Setup {
   display: Display;
   range: string;
   difficulty: number;
+  style: string;
 }
 
 const DEFAULT_TEMPO = 90;
@@ -64,6 +65,7 @@ function baseSetup(settings: SettingsView): Setup {
     display: "staff",
     range: "",
     difficulty: 0,
+    style: "",
   };
 }
 
@@ -94,6 +96,9 @@ export function toStartParams(setup: Setup, input: string, output: string | unde
   }
   if (setup.exercise === "random") {
     return { ...params, level: setup.level, accidentals: setup.accidentals, mixed: setup.mixed };
+  }
+  if (setup.style !== "") {
+    return { ...params, progression: setup.style };
   }
   return { ...params, chordTypes: setup.chordTypes, inversions: setup.inversions };
 }

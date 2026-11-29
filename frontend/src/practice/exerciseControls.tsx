@@ -1,6 +1,7 @@
 import type { ChordLabels } from "./chordLabel";
 import type { Display, Hands } from "./setupForm";
 import { HARDEST, levelName } from "./levels";
+import { CHORD_STYLES } from "./chordStyles";
 
 // Each type with its notes when built on C, which is how a beginner learns what it is.
 export const CHORD_TYPES = [
@@ -145,5 +146,31 @@ export function DifficultyChoice({ value, onChange }: { value: number; onChange:
         <strong>{value}</strong> <span className="muted">{levelName(value)}</span>
       </span>
     </label>
+  );
+}
+
+export function ChordStyleSelect({ value, onChange }: { value: string; onChange: (style: string) => void }) {
+  const style = CHORD_STYLES.find((candidate) => candidate.code === value);
+  return (
+    <div className="field">
+      <label className="field">
+        <span>Style</span>
+        <select aria-label="Style" value={value} onChange={(event) => onChange(event.target.value)}>
+          <option value="">Random chords</option>
+          {CHORD_STYLES.map((candidate) => (
+            <option key={candidate.code} value={candidate.code}>
+              {candidate.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {style && (
+        <p className="style-note">
+          <strong>{style.progression}</strong>
+          <br />
+          <span className="muted">{style.explanation} The chords come in this order, again and again.</span>
+        </p>
+      )}
+    </div>
   );
 }

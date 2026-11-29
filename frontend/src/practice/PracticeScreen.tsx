@@ -268,7 +268,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
           </>
         ) : (
           <>
-            <ChordTypeChecks value={current.chordTypes} onChange={(chordTypes) => adjust({ chordTypes })} />
+            {current.style === "" && <ChordTypeChecks value={current.chordTypes} onChange={(chordTypes) => adjust({ chordTypes })} />}
             <ChordLabelSelect value={current.chordLabels} onChange={(chordLabels) => showDifferently({ chordLabels })} />
           </>
         )}

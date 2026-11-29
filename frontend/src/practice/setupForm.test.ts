@@ -66,4 +66,13 @@ describe("setup form", () => {
     );
     expect(toStartParams(setup, "jdk:Piano", "jdk:Gervill").metronome).toBeUndefined();
   });
+  it("sends a chord style as its progression instead of chord types", () => {
+    const setup = { ...defaultSetup({ keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false }), exercise: "chords" as const, style: "blues" };
+
+    const params = toStartParams(setup, "jdk:Piano", undefined);
+
+    expect(params.progression).toBe("blues");
+    expect(params.chordTypes).toBeUndefined();
+    expect(params.inversions).toBeUndefined();
+  });
 });

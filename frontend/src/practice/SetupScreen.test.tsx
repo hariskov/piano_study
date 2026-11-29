@@ -176,4 +176,17 @@ describe("SetupScreen", () => {
 
     expect(onStart.mock.lastCall?.[0].chordTypes).toEqual(expect.arrayContaining(["maj", "6", "5"]));
   });
+  it("practises a chord style, explaining its progression", async () => {
+    const { onStart } = show(backend("jdk:Piano"));
+    await screen.findByLabelText("Tempo in BPM");
+    fireEvent.click(screen.getByLabelText("Chords"));
+    expect((screen.getByLabelText("Style") as HTMLSelectElement).value).toBe("");
+
+    fireEvent.change(screen.getByLabelText("Style"), { target: { value: "blues" } });
+
+    expect(screen.getByText(/12-bar blues/)).toBeTruthy();
+    expect(screen.queryByLabelText("Major")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ exercise: "chords", progression: "blues" }), expect.anything());
+  });
 });
