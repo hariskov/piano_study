@@ -170,13 +170,13 @@ describe("SongSetup", () => {
 
     expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ fromBar: 24, toBar: 24, repeats: 1 }));
   });
-  it("plays the song with the computer keyboard when no device is chosen", async () => {
+  it("plays the song with the connected piano when no device is chosen", async () => {
     const onStart = show(vi.fn(), null);
     await screen.findByText("Sonatina");
 
-    expect(screen.getByText(/No piano is chosen yet/)).toBeTruthy();
+    expect(screen.queryByText(/No piano is connected/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
 
-    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ input: "virtual:keyboard" }));
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ input: "jdk:Piano" }));
   });
 });

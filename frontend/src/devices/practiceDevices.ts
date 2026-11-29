@@ -17,15 +17,13 @@ interface Connected {
   outputs: readonly string[];
 }
 
-// The computer keyboard and speakers are always there, so practice never has to stop for a missing piano.
+// A connected piano always wins; the computer keyboard and speakers are always there, so practice never has to stop for a missing piano.
 export function practiceDevices(saved: Saved, connected: Connected): PracticeDevices {
   const notices: string[] = [];
-  let input = saved.input ?? VIRTUAL_KEYBOARD;
-  if (saved.input === undefined) {
-    notices.push("No piano is chosen yet, so you play with the computer keyboard or the mouse. Choose your piano on the Devices screen.");
-  } else if (input !== VIRTUAL_KEYBOARD && !connected.inputs.includes(input)) {
-    input = VIRTUAL_KEYBOARD;
-    notices.push("The piano isn't connected, so you play with the computer keyboard or the mouse. Plug it in and press Rescan on the Devices screen.");
+  const pianos = connected.inputs.filter((id) => id !== VIRTUAL_KEYBOARD);
+  const input = saved.input !== undefined && pianos.includes(saved.input) ? saved.input : (pianos[0] ?? VIRTUAL_KEYBOARD);
+  if (input === VIRTUAL_KEYBOARD) {
+    notices.push("No piano is connected, so you play with the computer keyboard or the mouse. Plug it in and press Rescan on the Devices screen.");
   }
   const speakers = connected.outputs.includes(COMPUTER_SPEAKERS) ? COMPUTER_SPEAKERS : undefined;
   let output = saved.output;

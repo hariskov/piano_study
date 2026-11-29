@@ -1,6 +1,10 @@
 package bg.petarh.piano.app.cli;
 
-import bg.petarh.piano.midi.virtual.input.VirtualKeyboard;
+import bg.petarh.piano.midi.device.DeviceDescriptor;
+import bg.petarh.piano.midi.device.DeviceId;
+import bg.petarh.piano.midi.input.InputConnection;
+import bg.petarh.piano.midi.input.InputListener;
+import bg.petarh.piano.midi.input.MidiInputPort;
 import bg.petarh.piano.midi.virtual.output.SilentOutput;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -12,6 +16,8 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -48,12 +54,41 @@ class ApiCommandTest {
         assertThat(settingsFile).content().contains("jdk:Piano");
     }
 
-    private int run(String input) {
+    @Test
+    void leavesTheConnectedPianosOutWhenAskedToUseOnlyTheVirtualKeyboard() {
+        String listing = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"devices.list\"}\n";
+
+        run(listing);
+        assertThat(stdout.toString(StandardCharsets.UTF_8)).contains("jdk:Piano");
+        stdout.reset();
+        run(listing, "--virtual-only");
+
+        assertThat(stdout.toString(StandardCharsets.UTF_8)).doesNotContain("jdk:Piano").contains("virtual:keyboard");
+    }
+
+    private int run(String input, String... options) {
         settingsFile = folder.resolve("settings.json");
         CliEnvironment environment = new CliEnvironment(
-                VirtualKeyboard.withClock(System::nanoTime).port(), SilentOutput.create().port(), System::nanoTime,
+                piano(), SilentOutput.create().port(), System::nanoTime,
                 new ScriptedLifetime(), new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)), stdout);
+        List<String> arguments = new ArrayList<>(List.of(
+                "api", "--settings", settingsFile.toString(), "--library", folder.resolve("musicFiles").toString()));
+        arguments.addAll(List.of(options));
         return PianoCli.create(environment, new PrintWriter(out, true), new PrintWriter(new StringWriter(), true))
-                .execute("api", "--settings", settingsFile.toString(), "--library", folder.resolve("musicFiles").toString());
+                .execute(arguments.toArray(String[]::new));
+    }
+
+    private static MidiInputPort piano() {
+        return new MidiInputPort() {
+            @Override
+            public List<DeviceDescriptor> devices() {
+                return List.of(new DeviceDescriptor(DeviceId.of("jdk:Piano"), "Piano", "Digital Piano"));
+            }
+
+            @Override
+            public InputConnection open(DeviceId id, InputListener listener) {
+                throw new UnsupportedOperationException("not needed here");
+            }
+        };
     }
 }

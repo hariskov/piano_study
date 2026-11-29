@@ -36,6 +36,10 @@ final class ApiCommand implements Callable<Integer> {
                     + "Practice history is kept next to it, in progress/.")
     private Optional<Path> library;
 
+    @Option(names = "--virtual-only",
+            description = "Leave out the connected MIDI inputs, so only the virtual keyboard is offered (for tests).")
+    private boolean virtualOnly;
+
     ApiCommand(CliEnvironment environment) {
         this.environment = environment;
     }
@@ -45,7 +49,7 @@ final class ApiCommand implements Callable<Integer> {
         RpcServer server = new RpcServer();
         StdioTransport transport = new StdioTransport(server);
         VirtualKeyboard keyboard = VirtualKeyboard.withClock(environment.clock());
-        MidiInputPort inputs = MidiInputPort.combining(List.of(environment.inputs(), keyboard.port()));
+        MidiInputPort inputs = virtualOnly ? keyboard.port() : MidiInputPort.combining(List.of(environment.inputs(), keyboard.port()));
         Path libraryFolder = library.orElseGet(SongLibrary::defaultFolder);
         try (PianoApi api = PianoApi.create(server, inputs, environment.outputs(), environment.clock(),
                 transport.events(), new JsonSettingsFile(settingsFile.orElseGet(SettingsLocation::defaultSettingsFile)),

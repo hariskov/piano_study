@@ -32,24 +32,24 @@ function backend(input?: string, connected = ["jdk:Piano", "virtual:keyboard"], 
 }
 
 describe("SetupScreen", () => {
-  it("practises with the computer keyboard when no device is chosen", async () => {
-    const { onStart } = show(backend(undefined));
+  it("practises with the computer keyboard when no piano is connected", async () => {
+    const { onStart } = show(backend(undefined, ["virtual:keyboard"]));
     await screen.findByLabelText("Tempo in BPM");
 
-    expect(screen.getByText(/No piano is chosen yet/)).toBeTruthy();
+    expect(screen.getByText(/No piano is connected/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
 
     expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ input: "virtual:keyboard" }), expect.anything());
   });
 
-  it("practises with the computer keyboard when the piano isn't connected", async () => {
-    const { onStart } = show(backend("jdk:Piano", ["virtual:keyboard"]));
+  it("practises with the connected piano even when the computer keyboard was chosen", async () => {
+    const { onStart } = show(backend("virtual:keyboard"));
     await screen.findByLabelText("Tempo in BPM");
 
-    expect(screen.getByText(/The piano isn't connected/)).toBeTruthy();
+    expect(screen.queryByText(/No piano is connected/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
 
-    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ input: "virtual:keyboard" }), expect.anything());
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ input: "jdk:Piano" }), expect.anything());
   });
 
   it("plays the metronome on the computer when the piano chosen as output isn't connected", async () => {
