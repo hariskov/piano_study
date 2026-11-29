@@ -64,5 +64,6 @@ describe("setup form", () => {
     expect(toStartParams(setup, "jdk:Piano", "jdk:Gervill")).toEqual(
       expect.objectContaining({ exercise: "random", mode: "wait", playTargets: true, playback: "jdk:Gervill", level: 1 }),
     );
+    expect(toStartParams(setup, "jdk:Piano", "jdk:Gervill").metronome).toBeUndefined();
   });
 });

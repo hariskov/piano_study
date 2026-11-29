@@ -89,8 +89,8 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
         <DifficultyChoice value={setup.difficulty} onChange={(difficulty) => setSetup(applyLevel(setup, difficulty))} />
       </div>
       <div className="columns">
+        {!guess && (
         <div className="card">
-          {!guess && (
           <div className="segmented" role="radiogroup" aria-label="Follow mode">
             <label>
               <input type="radio" checked={setup.mode === "wait"} onChange={() => chooseMode("wait")} aria-label="Wait mode" />
@@ -101,9 +101,9 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
               <span>Keep tempo</span>
             </label>
           </div>
-          )}
           <TempoControl value={setup.tempo} onChange={(tempo) => change({ tempo })} />
         </div>
+        )}
         <div className="card form-grid">
           <HandsSelect value={setup.hands} onChange={(hands) => change({ hands })} />
           {random && <LevelSelect value={setup.level} onChange={(level) => change({ level })} />}
@@ -164,6 +164,7 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
             <input aria-label="Range" placeholder="e.g. C4-C6" value={setup.range} onChange={(event) => change({ range: event.target.value })} />
           </label>
           <div className="checks">
+            {!guess && (
             <label className="check">
               <input
                 type="checkbox"
@@ -173,6 +174,7 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
               />
               Metronome {settings.output === undefined && <small className="muted">(choose an output on Devices)</small>}
             </label>
+            )}
             <DisplaySelect value={setup.display} onChange={(display) => change({ display })} />
             {random && (
               <>

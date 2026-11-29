@@ -155,6 +155,8 @@ describe("SetupScreen", () => {
     await screen.findByLabelText("Tempo in BPM");
 
     fireEvent.click(screen.getByLabelText("Guess the note"));
+    expect(screen.queryByLabelText("Tempo in BPM")).toBeNull();
+    expect(screen.queryByText("Metronome")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
 
     expect(onStart).toHaveBeenCalledWith(
