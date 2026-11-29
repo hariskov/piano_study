@@ -164,4 +164,16 @@ describe("SetupScreen", () => {
       expect.objectContaining({ exercise: "guess" }),
     );
   });
+  it("offers more chord types, each with its notes in C", async () => {
+    const { onStart } = show(backend("jdk:Piano"));
+    await screen.findByLabelText("Tempo in BPM");
+    fireEvent.click(screen.getByLabelText("Chords"));
+
+    expect(screen.getByLabelText("6th").closest("label")?.textContent).toContain("C E G A");
+    fireEvent.click(screen.getByLabelText("6th"));
+    fireEvent.click(screen.getByLabelText("Power chord"));
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+
+    expect(onStart.mock.lastCall?.[0].chordTypes).toEqual(expect.arrayContaining(["maj", "6", "5"]));
+  });
 });

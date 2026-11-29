@@ -29,7 +29,7 @@ class ChordTypeTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "sus4", "MAJ"})
+    @ValueSource(strings = {"", "13b9", "MAJ"})
     void rejectsUnknownCode(String code) {
         assertThatIllegalArgumentException().isThrownBy(() -> ChordType.forCode(code));
     }

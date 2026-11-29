@@ -2,14 +2,25 @@ import type { ChordLabels } from "./chordLabel";
 import type { Display, Hands } from "./setupForm";
 import { HARDEST, levelName } from "./levels";
 
+// Each type with its notes when built on C, which is how a beginner learns what it is.
 export const CHORD_TYPES = [
-  ["maj", "Major"],
-  ["min", "Minor"],
-  ["dim", "Diminished"],
-  ["aug", "Augmented"],
-  ["maj7", "Major 7th"],
-  ["min7", "Minor 7th"],
-  ["dom7", "Dominant 7th"],
+  ["maj", "Major", "C E G"],
+  ["min", "Minor", "C E♭ G"],
+  ["dim", "Diminished", "C E♭ G♭"],
+  ["aug", "Augmented", "C E G♯"],
+  ["maj7", "Major 7th", "C E G B"],
+  ["min7", "Minor 7th", "C E♭ G B♭"],
+  ["dom7", "Dominant 7th", "C E G B♭"],
+  ["5", "Power chord", "C G · rock"],
+  ["6", "6th", "C E G A · boogie, swing"],
+  ["min6", "Minor 6th", "C E♭ G A · jazz"],
+  ["sus2", "Suspended 2nd", "C D G · pop"],
+  ["sus4", "Suspended 4th", "C F G · pop, rock"],
+  ["dom9", "9th", "C E G B♭ D · blues, funk"],
+  ["maj9", "Major 9th", "C E G B D · jazz"],
+  ["min9", "Minor 9th", "C E♭ G B♭ D · jazz"],
+  ["m7b5", "Half-diminished", "C E♭ G♭ B♭ · jazz"],
+  ["dim7", "Diminished 7th", "C E♭ G♭ A · ragtime, jazz"],
 ] as const;
 
 const LEVELS = [
@@ -80,12 +91,12 @@ export function ChordTypeChecks({ value, onChange }: { value: readonly string[];
     }
   };
   return (
-    <fieldset className="plain">
+    <fieldset className="plain chord-types">
       <legend>Chord types</legend>
-      {CHORD_TYPES.map(([code, name]) => (
+      {CHORD_TYPES.map(([code, name, notes]) => (
         <label key={code} className="check">
           <input type="checkbox" aria-label={name} checked={value.includes(code)} onChange={() => toggle(code)} />
-          {name}
+          {name} <small className="muted">{notes}</small>
         </label>
       ))}
     </fieldset>

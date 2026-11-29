@@ -46,7 +46,7 @@ final class ChordsCommand implements Callable<Integer> {
     private PracticeOptions options;
 
     @Option(names = "--types", split = ",", defaultValue = "maj,min", converter = PracticeConverters.ChordTypeConverter.class,
-            description = "Chord types: maj, min, dim, aug, maj7, min7, dom7 (default: ${DEFAULT-VALUE}).")
+            description = "Chord types: maj, min, dim, aug, maj7, min7, dom7, 5, 6, min6, sus2, sus4, dom9, maj9, min9, m7b5, dim7 (default: ${DEFAULT-VALUE}).")
     private List<ChordType> types;
 
     @Option(names = "--inversions", split = ",", defaultValue = "0",
