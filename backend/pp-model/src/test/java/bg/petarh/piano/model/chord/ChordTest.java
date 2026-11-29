@@ -19,7 +19,17 @@ class ChordTest {
             "C4, AUGMENTED, C4 E4 G#4",
             "C4, MAJOR_SEVENTH, C4 E4 G4 B4",
             "D4, MINOR_SEVENTH, D4 F4 A4 C5",
-            "G3, DOMINANT_SEVENTH, G3 B3 D4 F4"
+            "G3, DOMINANT_SEVENTH, G3 B3 D4 F4",
+            "C4, POWER, C4 G4",
+            "C4, SIXTH, C4 E4 G4 A4",
+            "C4, MINOR_SIXTH, C4 D#4 G4 A4",
+            "C4, SUSPENDED_SECOND, C4 D4 G4",
+            "C4, SUSPENDED_FOURTH, C4 F4 G4",
+            "C4, NINTH, C4 E4 G4 A#4 D5",
+            "C4, MAJOR_NINTH, C4 E4 G4 B4 D5",
+            "C4, MINOR_NINTH, C4 D#4 G4 A#4 D5",
+            "B3, HALF_DIMINISHED, B3 D4 F4 A4",
+            "B3, DIMINISHED_SEVENTH, B3 D4 F4 G#4"
     })
     void stacksTheChordTypeOnTheRoot(String root, ChordType type, String pitches) {
         assertThat(names(Chord.of(Pitch.parse(root), type, Inversion.ROOT_POSITION))).isEqualTo(pitches);
@@ -71,13 +81,28 @@ class ChordTest {
             "B3, MAJOR, FIRST, E, B/D#",
             "G#3, MAJOR, FIRST, Eb, Ab/C",
             "E4, DOMINANT_SEVENTH, FIRST, C, E7/G#",
-            "G#4, AUGMENTED, SECOND, A, G#aug/D##"
+            "G#4, AUGMENTED, SECOND, A, G#aug/D##",
+            "C4, SIXTH, THIRD, C, C6/A",
+            "C4, SUSPENDED_FOURTH, FIRST, C, Csus4/F",
+            "C4, SUSPENDED_SECOND, FIRST, C, Csus2/D",
+            "C4, POWER, FIRST, C, C5/G",
+            "A3, MINOR_SIXTH, THIRD, C, Am6/F#",
+            "C4, NINTH, ROOT_POSITION, C, C9",
+            "B3, HALF_DIMINISHED, ROOT_POSITION, C, Bm7b5",
+            "C4, DIMINISHED_SEVENTH, THIRD, Eb, Cdim7/Bbb"
     })
     void namesTheChordWithTheBassAfterASlash(String root, ChordType type, Inversion inversion,
                                             String keyTonic, String name) {
         Chord chord = Chord.of(Pitch.parse(root), type, inversion);
 
         assertThat(chord.name(KeySignature.major(keyTonic))).isEqualTo(name);
+    }
+
+    @Test
+    void keepsTheNotesOfAnInvertedNinthChordInOrder() {
+        Chord chord = Chord.of(Pitch.parse("C4"), ChordType.NINTH, Inversion.FIRST);
+
+        assertThat(names(chord)).isEqualTo("E4 G4 A#4 C5 D5");
     }
 
     @Test

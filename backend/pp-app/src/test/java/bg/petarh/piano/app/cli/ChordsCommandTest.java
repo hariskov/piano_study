@@ -77,10 +77,10 @@ class ChordsCommandTest {
 
     @Test
     void rejectsUnknownChordType() {
-        int exitCode = run("chords", "virtual:keyboard", "--types", "maj,sus4");
+        int exitCode = run("chords", "virtual:keyboard", "--types", "maj,13b9");
 
         assertThat(exitCode).isEqualTo(2);
-        assertThat(err.toString()).contains("--types", "sus4");
+        assertThat(err.toString()).contains("--types", "13b9");
     }
 
     @Test

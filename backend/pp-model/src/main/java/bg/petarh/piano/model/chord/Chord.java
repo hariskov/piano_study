@@ -57,8 +57,8 @@ public final class Chord {
         if (inversion == Inversion.ROOT_POSITION) {
             return name;
         }
-        int bassStep = inversion.number();
-        return name + "/" + spelling.toneName(bassStep, type.semitonesAboveRoot().get(bassStep));
+        int bass = inversion.number();
+        return name + "/" + spelling.toneName(type.letterStep(bass), type.semitonesAboveRoot().get(bass));
     }
 
     @Override

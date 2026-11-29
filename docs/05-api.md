@@ -91,8 +91,8 @@ Starts a random-notes or chord session. Only one session runs at a time. Leaving
 | `level` | 1 | random: 1–5 |
 | `accidentals` | false | random: sharps and flats (level 4+) |
 | `mixed` | false | random: mixed note values (level 3+) |
-| `chordTypes` | `["maj","min"]` | chords: `maj`, `min`, `dim`, `aug`, `maj7`, `min7`, `dom7` |
-| `inversions` | `[0]` | chords: 0–3 |
+| `chordTypes` | `["maj","min"]` | chords: `maj`, `min`, `dim`, `aug`, `maj7`, `min7`, `dom7`, `5`, `6`, `min6`, `sus2`, `sus4`, `dom9`, `maj9`, `min9`, `m7b5`, `dim7` |
+| `inversions` | `[0]` | chords: 0–3 (a chord only uses the inversions it has: a power chord 0–1, a triad 0–2) |
 | `songId` | required for songs | song id from `library.list` |
 | `part` | first part | songs: part id from `library.open` |
 | `tempoPercent` | 100 | songs: the song's own tempos, scaled (its tempo changes stay in proportion) |
