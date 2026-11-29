@@ -18,7 +18,7 @@ To remove it, run the file with `--uninstall`. Songs and settings are kept.
 
 ## 2. Devices (the piano keyboard picture)
 
-- **Piano (input):** connect the piano by USB and choose it. Press a few keys: they light up on the screen. If it isn't listed, plug it in and press **Rescan**.
+- **Piano (input):** connect the piano by USB and choose it. Practice always uses a connected piano, and the computer keyboard only when no piano is plugged in. Press a few keys: they light up on the screen. If it isn't listed, plug it in and press **Rescan**.
 - **Sound and metronome (output):** where the metronome, the accompaniment and the instrument sounds play. Choose **Gervill** for the computer's speakers, or your piano.
 - **Keyboard size:** choose your piano's number of keys, or press **Detect from the piano** (the magic wand) and press its lowest and highest key.
 - **Latency offset:** leave it at 0. Only raise it if, in Tempo mode, notes played exactly on the beat are graded late.
@@ -74,7 +74,7 @@ These sites have free, public-domain classics that work with Piano Player:
 
 ## 7. When something goes wrong
 
-- **The piano isn't listed:** check the cable, then press **Rescan** on the Devices screen. Until then, practice uses the computer keyboard and the mouse, and the metronome and other sounds play on the computer's speakers, and it says so.
+- **The piano isn't listed:** check the cable, then press **Rescan** on the Devices screen. Until then, practice uses the computer keyboard and the mouse (it switches back to the piano as soon as it is connected), and the metronome and other sounds play on the computer's speakers, and it says so.
 - **No sound:** choose an output on the Devices screen and press **Try it**. Check the computer's volume.
 - **"The music engine stopped":** Piano Player restarts its engine on its own and says so; a session in progress ends. If it keeps happening, close and restart Piano Player. The details are in `~/.local/state/piano-player/backend.log`.
 - **A converted MIDI song looks odd:** try a different **Snap notes to** value (1/8 for simple pieces) or set the upbeat, then import again.
