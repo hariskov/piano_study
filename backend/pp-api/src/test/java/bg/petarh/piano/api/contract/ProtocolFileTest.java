@@ -37,7 +37,7 @@ class ProtocolFileTest {
                 Files.writeString(PROTOCOL, generated);
             }
             assertThat(PROTOCOL).as("frontend/src/api/protocol.ts is out of date; "
-                    + "run ./mvnw -pl backend/pp-api -am test -Dprotocol.write=true").hasContent(generated);
+                    + "run ./mvnw -Ptests -pl backend/pp-api -am test -Dprotocol.write=true").hasContent(generated);
         } finally {
             api.close();
         }
