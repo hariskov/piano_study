@@ -242,15 +242,18 @@ legend {
   fill: #b8902f;
 }
 
-.key.pressed {
+.key.pressed,
+.key.black.pressed {
   fill: #8fb8ff;
 }
 
-.key.correct {
+.key.correct,
+.key.black.correct {
   fill: var(--correct);
 }
 
-.key.wrong {
+.key.wrong,
+.key.black.wrong {
   fill: var(--wrong);
 }
 
