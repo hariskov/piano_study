@@ -18,15 +18,16 @@ Requires:
 | Better laptop sound (optional) | a General MIDI SoundFont: `sudo zypper in fluid-soundfont-gm` (142 MB; Fedora: `fluid-soundfont-gm`, Debian/Ubuntu: `fluid-soundfont-gm`). Without one, Java's small built-in sound set is used. Your own `.sf2` can go in `~/.local/share/piano-player/soundfonts/`, or be named by `PP_SOUNDFONT` |
 
 ```
-./mvnw verify
+./mvnw verify            # builds everything; tests are skipped by default
+./mvnw verify -Ptests     # builds and runs all tests (backend JUnit and frontend Vitest)
 ```
 
-The frontend (`frontend/`, React + TypeScript + Vite) is built and tested by the same `./mvnw verify`, using the system Node.
+The frontend (`frontend/`, React + TypeScript + Vite) is built (and with `-Ptests` tested) by the same command, using the system Node.
 
 Run the desktop app:
 
 ```
-./mvnw -q package -DskipTests
+./mvnw -q package
 bin/ui
 ```
 
@@ -35,7 +36,7 @@ The window uses the system's WebKitGTK through GJS (on openSUSE `sudo zypper in 
 Build the app as one executable file (about 37 MB). It needs the JDK's jmods (see the table above):
 
 ```
-./mvnw -Pbundle package -DskipTests
+./mvnw -Pbundle package
 frontend/target/bundle/piano-player-0.1.0-x86_64.sh
 ```
 
@@ -46,7 +47,7 @@ To put it in your applications menu with its icon, run it once with `--install` 
 End-to-end smoke test. It runs inside the real app window with the real backend and a fresh settings and library folder. It needs a display and the same GJS and WebKitGTK packages as `bin/ui`:
 
 ```
-./mvnw -q package -DskipTests
+./mvnw -q package
 cd frontend && npm run e2e
 ```
 
@@ -57,7 +58,7 @@ It plays a random-notes session and a chord session on the virtual keyboard, imp
 ## Command-line tools
 
 ```
-./mvnw -q package -DskipTests
+./mvnw -q package
 bin/pp --help
 bin/pp devices          # list MIDI inputs and outputs with their ids
 bin/pp monitor <id>     # print key presses, releases and pedal changes (Ctrl+C to stop)

@@ -13,10 +13,6 @@
     <artifactId>frontend</artifactId>
     <packaging>pom</packaging>
 
-    <properties>
-        <skipTests>false</skipTests>
-    </properties>
-
     <build>
         <plugins>
             <plugin>

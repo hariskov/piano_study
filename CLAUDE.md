@@ -7,11 +7,11 @@ Docs: `docs/user-guide.md` (for the people using the app; keep it in step with t
 ## Build
 
 - To run the app: GJS and WebKitGTK 6.0 (openSUSE: `sudo zypper in gjs typelib-1_0-WebKit-6_0`). `bin/ui` starts it from the checkout.
-- `./mvnw verify` builds and runs all tests, backend and frontend (JDK 25, Maven 3.10 via the wrapper). The frontend build uses the system Node.js (24 or newer; openSUSE: `sudo zypper in nodejs26 npm26`) and runs `npm ci`, `npm run build` (type check plus Vite) and `npm test` (Vitest with happy-dom).
-- After changing an API record, method or event: `./mvnw -pl backend/pp-api -am test -Dprotocol.write=true` regenerates `frontend/src/api/protocol.ts` (the build fails while it is out of date).
-- Frontend only: `cd frontend && npm test` (or `npm run dev`). `npm run e2e` runs the smoke test in the real window (needs a display; after `./mvnw -q package -DskipTests`).
-- `./mvnw -q package -DskipTests && bin/pp <command>` runs the CLI (`pp-app`) against the real MIDI system.
-- `./mvnw -Pbundle package -DskipTests` also builds the self-extracting executable `frontend/target/bundle/piano-player-<version>-x86_64.sh` (`packaging/build-bundle.sh`). It needs the JDK's jmods (openSUSE: `java-25-openjdk-jmods`).
+- `./mvnw verify -Ptests` builds and runs all tests, backend and frontend. Plain `./mvnw verify` / `package` skip the tests (they are off by default; the `tests` profile turns them on). Always run with `-Ptests` before a PR (JDK 25, Maven 3.10 via the wrapper). The frontend build uses the system Node.js (24 or newer; openSUSE: `sudo zypper in nodejs26 npm26`) and runs `npm ci`, `npm run build` (type check plus Vite) and `npm test` (Vitest with happy-dom).
+- After changing an API record, method or event: `./mvnw -Ptests -pl backend/pp-api -am test -Dprotocol.write=true` regenerates `frontend/src/api/protocol.ts` (the build fails while it is out of date).
+- Frontend only: `cd frontend && npm test` (or `npm run dev`). `npm run e2e` runs the smoke test in the real window (needs a display; after `./mvnw -q package`).
+- `./mvnw -q package && bin/pp <command>` runs the CLI (`pp-app`) against the real MIDI system.
+- `./mvnw -Pbundle package` also builds the self-extracting executable `frontend/target/bundle/piano-player-<version>-x86_64.sh` (`packaging/build-bundle.sh`). It needs the JDK's jmods (openSUSE: `java-25-openjdk-jmods`).
 - Keep dependencies few: check what a new package pulls in (`npm ls --all`, the lock file's size) before adding it, and prefer a short script to a large tool.
 
 ## Rules
