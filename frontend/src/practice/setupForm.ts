@@ -2,7 +2,7 @@ import type { ChordLabels } from "./chordLabel";
 import { applyLevel } from "./levels";
 import type { SessionStartParams, SettingsView } from "../api/protocol";
 
-export type Exercise = "random" | "chords";
+export type Exercise = "random" | "chords" | "guess";
 export type Mode = "wait" | "tempo";
 export type Hands = "right" | "left" | "both";
 export type NoteValue = "whole" | "half" | "quarter" | "eighth";
@@ -68,10 +68,11 @@ function baseSetup(settings: SettingsView): Setup {
 }
 
 export function toStartParams(setup: Setup, input: string, output: string | undefined): SessionStartParams {
+  const guess = setup.exercise === "guess";
   const params: SessionStartParams = {
     input,
-    exercise: setup.exercise,
-    mode: setup.mode,
+    exercise: guess ? "random" : setup.exercise,
+    mode: guess ? "wait" : setup.mode,
     tempo: setup.tempo,
     key: setup.key,
     hands: setup.hands,
@@ -85,6 +86,10 @@ export function toStartParams(setup: Setup, input: string, output: string | unde
   }
   if (setup.range.trim() !== "") {
     params.range = setup.range.trim();
+  }
+  if (guess) {
+    const notes = { ...params, level: setup.level, accidentals: setup.accidentals, mixed: setup.mixed, playTargets: true };
+    return output === undefined ? notes : { ...notes, playback: output };
   }
   if (setup.exercise === "random") {
     return { ...params, level: setup.level, accidentals: setup.accidentals, mixed: setup.mixed };

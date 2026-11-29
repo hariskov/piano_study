@@ -185,8 +185,11 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
     void client.request("session.changeTempo", { bpm }).catch(() => undefined);
   };
   const target = practice.target;
-  const targets = new Set(target?.notes.map((note) => note.midi) ?? []);
-  const nowPlaying = target ? targetLabel(target, current?.chordLabels ?? "both") : "";
+  // Guess the note keeps the note to find hidden; notes already found are shown as usual.
+  const guessing = params.playTargets === true;
+  const shownTarget = guessing ? undefined : target;
+  const targets = new Set(shownTarget?.notes.map((note) => note.midi) ?? []);
+  const nowPlaying = target ? (guessing ? "?" : targetLabel(target, current?.chordLabels ?? "both")) : "";
   const onStaff = params.exercise !== "song" && (current?.display ?? "staff") === "staff";
 
   return (
@@ -198,6 +201,12 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
           {songTempo !== undefined && <span className="muted">{Math.round((tempo * 100) / songTempo)}% of the song</span>}
         </div>
         <div className="practice-buttons">
+          {guessing && (
+            <button type="button" className="primary" onClick={() => void client.request("session.replay", {}).catch(() => undefined)}>
+              <Icon name="speaker" />
+              Play again
+            </button>
+          )}
           {practice.state === "PAUSED" ? (
             <button type="button" className="primary" onClick={() => void client.request("session.resume", {})}>
               <Icon name="play" />
@@ -240,7 +249,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
             </small>
           </div>
         )}
-        {onStaff ? <SheetMusic xml={staffMusicXml(staffItems(practice.history, target))} /> : <NoteLanes history={practice.history} target={target} />}
+        {onStaff ? <SheetMusic xml={staffMusicXml(staffItems(practice.history, shownTarget))} /> : <NoteLanes history={practice.history} target={shownTarget} />}
         {practice.state === "COUNT_IN" && <div className="overlay">Get ready…</div>}
         {practice.state === "PAUSED" && <div className="overlay">Paused</div>}
         {practice.inputLost && (
@@ -251,7 +260,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
       <aside className="card adjust" aria-label="Adjust while playing">
         <h3>Adjust while playing</h3>
         <HandsSelect value={current.hands} onChange={(hands) => adjust({ hands })} />
-        {current.exercise === "random" ? (
+        {current.exercise !== "chords" ? (
           <>
             <LevelSelect value={current.level} onChange={(level) => adjust({ level })} />
             <AccidentalsCheck checked={current.accidentals} onChange={(accidentals) => adjust({ accidentals })} />

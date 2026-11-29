@@ -278,4 +278,20 @@ describe("PracticeScreen", () => {
 
     expect((await screen.findByRole("alert")).textContent).toContain("MIDI device unavailable");
   });
+  it("hides the note in Guess the note and plays it again when asked", async () => {
+    const fake = backend().answer("session.replay", () => null);
+    render(
+      <BackendContext.Provider value={fake.client}>
+        <PracticeScreen params={{ ...PARAMS, playTargets: true, playback: "jdk:Gervill" }} setup={{ ...SETUP, exercise: "guess" }} onChangeSettings={vi.fn()} />
+      </BackendContext.Provider>,
+    );
+    await waitFor(() => expect(fake.callsOf("session.start")).toHaveLength(1));
+    act(() => fake.emit("session.target", { start: "0", notes: [{ pitch: "E4", midi: 64, hand: "RIGHT" }] }));
+
+    expect(screen.getByLabelText("Now playing").textContent).toBe("?");
+    expect(document.querySelector(".key.target")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Play again" }));
+
+    await waitFor(() => expect(fake.callsOf("session.replay")).toEqual([{}]));
+  });
 });

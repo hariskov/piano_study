@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHORD_LEVELS, NOTE_LEVELS, applyLevel, levelName } from "./levels";
+import { CHORD_LEVELS, EAR_LEVELS, NOTE_LEVELS, applyLevel, levelName } from "./levels";
 import { defaultSetup } from "./setupForm";
 
 const SETTINGS = { keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false };
@@ -59,5 +59,15 @@ describe("levels", () => {
   it("names the levels from very easy to hardest", () => {
     expect(levelName(0)).toBe("very easy");
     expect(levelName(10)).toBe("hardest");
+  });
+  it("starts Guess the note with three neighbouring notes and never gets easier", () => {
+    expect(EAR_LEVELS).toHaveLength(11);
+    expect(applyLevel({ ...defaultSetup(SETTINGS), exercise: "guess" }, 0)).toEqual(
+      expect.objectContaining({ level: 1, range: "C4-E4", hands: "right", accidentals: false }),
+    );
+    for (let level = 1; level < EAR_LEVELS.length; level++) {
+      expect(EAR_LEVELS[level].level).toBeGreaterThanOrEqual(EAR_LEVELS[level - 1].level);
+      expect(EAR_LEVELS[level].notes).toBeGreaterThanOrEqual(EAR_LEVELS[level - 1].notes);
+    }
   });
 });
