@@ -1,6 +1,6 @@
 import { Icon } from "../icons/Icon";
 import { useEffect, useState } from "react";
-import { practiceInput, type PracticeInput } from "../devices/practiceInput";
+import { practiceDevices, type PracticeDevices } from "../devices/practiceDevices";
 import { useBackend } from "../app/backendContext";
 import type { SessionStartParams, SettingsView, SongDetails } from "../api/protocol";
 
@@ -23,7 +23,7 @@ const DEFAULT_VOLUME = 60;
 export function SongSetup({ song, onStart, onBack }: Props) {
   const client = useBackend();
   const [settings, setSettings] = useState<SettingsView>();
-  const [chosen, setChosen] = useState<PracticeInput>();
+  const [chosen, setChosen] = useState<PracticeDevices>();
   const [part, setPart] = useState(song.parts[0]?.id ?? "");
   const [hands, setHands] = useState("right");
   const [mode, setMode] = useState("wait");
@@ -41,7 +41,7 @@ export function SongSetup({ song, onStart, onBack }: Props) {
   useEffect(() => {
     void Promise.all([client.request("settings.get", {}), client.request("devices.list", {})]).then(([saved, devices]) => {
       setSettings(saved);
-      setChosen(practiceInput(saved.input, devices.inputs.map((device) => device.id)));
+      setChosen(practiceDevices(saved, { inputs: devices.inputs.map((device) => device.id), outputs: devices.outputs.map((device) => device.id) }));
     });
   }, [client]);
 
@@ -74,11 +74,11 @@ export function SongSetup({ song, onStart, onBack }: Props) {
       outOfRange,
       ...section(),
     };
-    if (metronome && settings.output) {
-      params.metronome = settings.output;
+    if (metronome && chosen.output) {
+      params.metronome = chosen.output;
     }
-    if ((accompany || mode === "listen") && settings.output) {
-      params.playback = settings.output;
+    if ((accompany || mode === "listen") && chosen.output) {
+      params.playback = chosen.output;
       params.playbackVolume = volume;
       if (!otherHand) {
         params.playOtherHand = false;
@@ -141,8 +141,8 @@ export function SongSetup({ song, onStart, onBack }: Props) {
           <label className="check">
             <input
               type="checkbox"
-              checked={metronome && settings.output !== undefined}
-              disabled={settings.output === undefined}
+              checked={metronome && chosen.output !== undefined}
+              disabled={chosen.output === undefined}
               onChange={(event) => setMetronome(event.target.checked)}
             />
             Metronome
@@ -150,8 +150,8 @@ export function SongSetup({ song, onStart, onBack }: Props) {
           <label className="check">
             <input
               type="checkbox"
-              checked={accompany && settings.output !== undefined}
-              disabled={settings.output === undefined || mode === "listen"}
+              checked={accompany && chosen.output !== undefined}
+              disabled={chosen.output === undefined || mode === "listen"}
               onChange={(event) => setAccompany(event.target.checked)}
             />
             Play the other parts
@@ -161,8 +161,8 @@ export function SongSetup({ song, onStart, onBack }: Props) {
               <input
                 type="checkbox"
                 aria-label="Play the other hand"
-                checked={otherHand && accompany && settings.output !== undefined}
-                disabled={settings.output === undefined || !accompany || mode === "listen"}
+                checked={otherHand && accompany && chosen.output !== undefined}
+                disabled={chosen.output === undefined || !accompany || mode === "listen"}
                 onChange={(event) => setOtherHand(event.target.checked)}
               />
               Play the other hand
@@ -178,7 +178,7 @@ export function SongSetup({ song, onStart, onBack }: Props) {
                 max={100}
                 step={5}
                 value={volume}
-                disabled={settings.output === undefined || (!accompany && mode !== "listen")}
+                disabled={chosen.output === undefined || (!accompany && mode !== "listen")}
                 onChange={(event) => setVolume(Number(event.target.value))}
               />
               <span className="muted">{volume}%</span>

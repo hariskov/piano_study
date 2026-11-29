@@ -37,7 +37,7 @@ public final class DeviceMonitor implements AutoCloseable {
         }
         stop();
         try {
-            Optional<InputEcho> echo = KeySound.echo(settings.get(), id -> sounding = outputs.open(DeviceId.of(id)));
+            Optional<InputEcho> echo = KeySound.echo(settings.get(), outputs, id -> sounding = outputs.open(DeviceId.of(id)));
             monitored = inputs.open(DeviceId.of(input), event -> {
                 InputMessage.EVENT.send(events, InputMessage.of(event));
                 echo.ifPresent(sound -> sound.onEvent(event));

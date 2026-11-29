@@ -5,7 +5,7 @@ import type { SessionStartParams, SettingsView } from "../api/protocol";
 import { TempoControl } from "../tempo/TempoControl";
 import { AccidentalsCheck, ChordLabelSelect, ChordStyleSelect, LeftHandSelect, ChordTypeChecks, DifficultyChoice, DisplaySelect, HandsSelect, LevelSelect, MixedCheck } from "./exerciseControls";
 import { applyLevel } from "./levels";
-import { practiceInput, type PracticeInput } from "../devices/practiceInput";
+import { practiceDevices, type PracticeDevices } from "../devices/practiceDevices";
 import { defaultSetup, savedTempo, toStartParams, type Exercise, type Mode, type Setup } from "./setupForm";
 
 interface Props {
@@ -27,12 +27,12 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
   const client = useBackend();
   const [settings, setSettings] = useState<SettingsView>();
   const [setup, setSetup] = useState<Setup>();
-  const [chosen, setChosen] = useState<PracticeInput>();
+  const [chosen, setChosen] = useState<PracticeDevices>();
 
   useEffect(() => {
     void Promise.all([client.request("settings.get", {}), client.request("devices.list", {})]).then(([saved, devices]) => {
       setSettings(saved);
-      setChosen(practiceInput(saved.input, devices.inputs.map((device) => device.id)));
+      setChosen(practiceDevices(saved, { inputs: devices.inputs.map((device) => device.id), outputs: devices.outputs.map((device) => device.id) }));
       setSetup(previous ?? defaultSetup(saved));
     });
   }, [client, previous]);
@@ -67,7 +67,7 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
           </label>
         ))}
       </div>
-      {guess && settings.output === undefined && (
+      {guess && chosen.output === undefined && (
         <p className="notice banner">
           Guess the note plays each note, so it needs a sound output: choose one on the Devices screen.{" "}
           <button type="button" onClick={onChooseDevice}>
@@ -168,11 +168,11 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
             <label className="check">
               <input
                 type="checkbox"
-                checked={setup.metronome && settings.output !== undefined}
-                disabled={settings.output === undefined}
+                checked={setup.metronome && chosen.output !== undefined}
+                disabled={chosen.output === undefined}
                 onChange={(event) => change({ metronome: event.target.checked })}
               />
-              Metronome {settings.output === undefined && <small className="muted">(choose an output on Devices)</small>}
+              Metronome {chosen.output === undefined && <small className="muted">(choose an output on Devices)</small>}
             </label>
             )}
             <DisplaySelect value={setup.display} onChange={(display) => change({ display })} />
@@ -217,8 +217,8 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
         <button
           type="button"
           className="primary big"
-          disabled={(!random && setup.style === "" && (setup.chordTypes.length === 0 || setup.inversions.length === 0)) || (guess && settings.output === undefined)}
-          onClick={() => onStart(toStartParams(setup, chosen.input, settings.output), setup)}
+          disabled={(!random && setup.style === "" && (setup.chordTypes.length === 0 || setup.inversions.length === 0)) || (guess && chosen.output === undefined)}
+          onClick={() => onStart(toStartParams(setup, chosen.input, chosen.output), setup)}
         >
           <Icon name="play" />
           Start
