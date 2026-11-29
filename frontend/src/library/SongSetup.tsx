@@ -1,5 +1,6 @@
 import { Icon } from "../icons/Icon";
 import { useEffect, useState } from "react";
+import { practiceInput, type PracticeInput } from "../devices/practiceInput";
 import { useBackend } from "../app/backendContext";
 import type { SessionStartParams, SettingsView, SongDetails } from "../api/protocol";
 
@@ -22,6 +23,7 @@ const DEFAULT_VOLUME = 60;
 export function SongSetup({ song, onStart, onBack }: Props) {
   const client = useBackend();
   const [settings, setSettings] = useState<SettingsView>();
+  const [chosen, setChosen] = useState<PracticeInput>();
   const [part, setPart] = useState(song.parts[0]?.id ?? "");
   const [hands, setHands] = useState("right");
   const [mode, setMode] = useState("wait");
@@ -37,7 +39,10 @@ export function SongSetup({ song, onStart, onBack }: Props) {
   const [repeats, setRepeats] = useState(1);
 
   useEffect(() => {
-    void client.request("settings.get", {}).then(setSettings);
+    void Promise.all([client.request("settings.get", {}), client.request("devices.list", {})]).then(([saved, devices]) => {
+      setSettings(saved);
+      setChosen(practiceInput(saved.input, devices.inputs.map((device) => device.id)));
+    });
   }, [client]);
 
   const chosenPart = song.parts.find((candidate) => candidate.id === part);
@@ -49,7 +54,7 @@ export function SongSetup({ song, onStart, onBack }: Props) {
     }
   };
 
-  if (!settings) {
+  if (!settings || !chosen) {
     return <p className="muted">Loading…</p>;
   }
   const section = () => {
@@ -58,7 +63,7 @@ export function SongSetup({ song, onStart, onBack }: Props) {
   };
   const start = () => {
     const params: SessionStartParams = {
-      input: settings.input,
+      input: chosen.input,
       exercise: "song",
       songId: song.id,
       part,
@@ -88,7 +93,7 @@ export function SongSetup({ song, onStart, onBack }: Props) {
       <p className="muted">
         {song.key} · {song.timeSignature} · {song.measureCount} {song.measureCount === 1 ? "bar" : "bars"}
       </p>
-      {settings.input === undefined && <p className="problem">Choose your piano on the Devices screen first.</p>}
+      {chosen.notice && <p className="notice banner">{chosen.notice}</p>}
       <div className="columns">
         <div className="card form-grid">
           <label className="field">
@@ -231,7 +236,7 @@ export function SongSetup({ song, onStart, onBack }: Props) {
           <Icon name="back" />
           Back
         </button>
-        <button type="button" className="primary big" disabled={settings.input === undefined} onClick={start}>
+        <button type="button" className="primary big" onClick={start}>
           <Icon name="play" />
           Start
         </button>

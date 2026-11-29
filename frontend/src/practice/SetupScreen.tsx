@@ -5,6 +5,7 @@ import type { SessionStartParams, SettingsView } from "../api/protocol";
 import { TempoControl } from "../tempo/TempoControl";
 import { AccidentalsCheck, ChordLabelSelect, ChordTypeChecks, DifficultyChoice, DisplaySelect, HandsSelect, LevelSelect, MixedCheck } from "./exerciseControls";
 import { applyLevel } from "./levels";
+import { practiceInput, type PracticeInput } from "../devices/practiceInput";
 import { defaultSetup, savedTempo, toStartParams, type Mode, type Setup } from "./setupForm";
 
 interface Props {
@@ -20,28 +21,18 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
   const client = useBackend();
   const [settings, setSettings] = useState<SettingsView>();
   const [setup, setSetup] = useState<Setup>();
+  const [chosen, setChosen] = useState<PracticeInput>();
 
   useEffect(() => {
-    void client.request("settings.get", {}).then((saved) => {
+    void Promise.all([client.request("settings.get", {}), client.request("devices.list", {})]).then(([saved, devices]) => {
       setSettings(saved);
+      setChosen(practiceInput(saved.input, devices.inputs.map((device) => device.id)));
       setSetup(previous ?? defaultSetup(saved));
     });
   }, [client, previous]);
 
-  if (!settings || !setup) {
+  if (!settings || !setup || !chosen) {
     return <p className="muted">Loading…</p>;
-  }
-  if (settings.input === undefined) {
-    return (
-      <section className="screen">
-        <h2>Practice</h2>
-        <p>Choose your piano (or the virtual keyboard) first.</p>
-        <button type="button" className="primary" onClick={onChooseDevice}>
-          <Icon name="devices" />
-          Choose a device
-        </button>
-      </section>
-    );
   }
 
   const change = (update: Partial<Setup>) => setSetup({ ...setup, ...update });
@@ -69,6 +60,15 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
           </span>
         </label>
       </div>
+      {chosen.notice && (
+        <p className="notice banner">
+          {chosen.notice}{" "}
+          <button type="button" onClick={onChooseDevice}>
+            <Icon name="devices" />
+            Devices
+          </button>
+        </p>
+      )}
       <div className="card">
         <DifficultyChoice value={setup.difficulty} onChange={(difficulty) => setSetup(applyLevel(setup, difficulty))} />
       </div>
@@ -190,7 +190,7 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
           type="button"
           className="primary big"
           disabled={!random && (setup.chordTypes.length === 0 || setup.inversions.length === 0)}
-          onClick={() => onStart(toStartParams(setup, settings.input!, settings.output), setup)}
+          onClick={() => onStart(toStartParams(setup, chosen.input, settings.output), setup)}
         >
           <Icon name="play" />
           Start
