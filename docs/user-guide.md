@@ -54,7 +54,7 @@ An ear game: the app plays a note and your child finds it on the keyboard. It's 
 - Click a song to see it, **Show sheet music** to see its notes, and **Practise** (▶) to play it:
   - **Part** and **Hands:** a child usually starts with the right hand only.
   - **Tempo:** start slowly (50–70 %) and speed up later.
-  - **Play the other parts** lets the computer play along; **Play the other hand** plays the hand your child isn't playing; the **volume** slider sets how loud.
+  - **Play the other parts** lets the computer play along, each part in its own instrument (a flute part sounds like a flute; this works best through the computer's speakers, as a digital piano has only a few sounds of its own); **Play the other hand** plays the hand your child isn't playing; the **volume** slider sets how loud.
   - **Bars** and **Play it … times** practise one short part again and again.
 - After a song, the results compare with the last time and name the bars with the most mistakes. Earlier sessions are listed under the song.
 

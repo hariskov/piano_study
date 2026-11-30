@@ -6,6 +6,7 @@ import bg.petarh.piano.api.settings.InMemorySettings;
 import bg.petarh.piano.library.progress.ProgressLog;
 import bg.petarh.piano.library.songs.SongLibrary;
 import bg.petarh.piano.midi.output.OutputEvent;
+import bg.petarh.piano.midi.value.Instrument;
 import bg.petarh.piano.midi.value.MidiChannel;
 import bg.petarh.piano.midi.value.Velocity;
 import bg.petarh.piano.midi.virtual.input.VirtualKeyboard;
@@ -47,6 +48,8 @@ class SongSessionTest {
     private final RpcServer server = new RpcServer();
     private final List<JsonNode> events = new CopyOnWriteArrayList<>();
     private PianoApi api;
+    private static final int FLUTE = 73;
+
     private String songId;
 
     @BeforeEach
@@ -57,7 +60,7 @@ class SongSessionTest {
                 .timeSignature(Fraction.ZERO, TimeSignature.parse("3/4"))
                 .part(new Part("P1", "Piano", 2, List.of(
                         note("E5", 0, 1), note("G5", 1, 1), note("C3", 0, 2), note("C8", 2, 1))))
-                .part(new Part("P2", "Flute", 1, List.of(note("C6", 0, 1))))
+                .part(new Part("P2", "Flute", 1, FLUTE, List.of(note("C6", 0, 1))))
                 .build();
         songId = library.add(song, "duet.musicxml", "MusicXML", List.of()).id();
         api = PianoApi.create(server, keyboard.port(), silent.port(), System::nanoTime,
@@ -119,9 +122,24 @@ class SongSessionTest {
         await("session.summary", 1);
 
         assertThat(silent.sentEvents()).filteredOn(event -> event instanceof OutputEvent.NoteOn on
-                        && on.channel().equals(MidiChannel.of(1)))
+                        && !on.channel().equals(MidiChannel.of(9)))
                 .extracting(event -> ((OutputEvent.NoteOn) event).pitch().name())
                 .contains("C6", "C3").doesNotContain("E5", "G5");
+    }
+
+    @Test
+    void playsTheOtherPartsInTheirOwnInstruments() {
+        call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"song\",\"songId\":\"" + songId
+                + "\",\"mode\":\"tempo\",\"tempoPercent\":240,\"countIn\":0,\"playback\":\"virtual:silent\"}");
+
+        await("session.summary", 1);
+
+        MidiChannel flute = silent.sentEvents().stream()
+                .filter(event -> event instanceof OutputEvent.ProgramChange change && change.instrument().equals(Instrument.of(FLUTE)))
+                .map(OutputEvent::channel).findFirst().orElseThrow();
+        assertThat(silent.sentEvents()).filteredOn(event -> event instanceof OutputEvent.NoteOn on && on.channel().equals(flute))
+                .extracting(event -> ((OutputEvent.NoteOn) event).pitch().name())
+                .containsOnly("C6");
     }
 
     @Test

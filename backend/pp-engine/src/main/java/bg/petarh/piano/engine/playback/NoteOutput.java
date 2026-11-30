@@ -1,12 +1,12 @@
 package bg.petarh.piano.engine.playback;
 
-import bg.petarh.piano.model.pitch.Pitch;
+import bg.petarh.piano.model.note.NoteEvent;
 
 public interface NoteOutput {
 
-    void noteOn(Pitch pitch);
+    void noteOn(NoteEvent note);
 
-    void noteOff(Pitch pitch);
+    void noteOff(NoteEvent note);
 
     void allOff();
 }

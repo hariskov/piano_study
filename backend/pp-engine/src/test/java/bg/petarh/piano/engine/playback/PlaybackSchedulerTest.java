@@ -29,13 +29,13 @@ class PlaybackSchedulerTest {
     private final List<String> played = new ArrayList<>();
     private final NoteOutput output = new NoteOutput() {
         @Override
-        public void noteOn(Pitch pitch) {
-            played.add("on " + pitch);
+        public void noteOn(NoteEvent note) {
+            played.add("on " + note.pitch());
         }
 
         @Override
-        public void noteOff(Pitch pitch) {
-            played.add("off " + pitch);
+        public void noteOff(NoteEvent note) {
+            played.add("off " + note.pitch());
         }
 
         @Override
