@@ -44,4 +44,26 @@ class NoteEventTest {
         assertThatNullPointerException().isThrownBy(() -> new NoteEvent(C4, Fraction.ZERO, null, Hand.RIGHT));
         assertThatNullPointerException().isThrownBy(() -> new NoteEvent(C4, Fraction.ZERO, QUARTER, null));
     }
+
+    @Test
+    void soundsLikeAGrandPianoUnlessToldOtherwise() {
+        assertThat(new NoteEvent(C4, Fraction.ZERO, QUARTER, Hand.RIGHT).program()).isZero();
+        assertThat(new NoteEvent(C4, Fraction.ZERO, QUARTER, Hand.RIGHT, 40).program()).isEqualTo(40);
+    }
+
+    @Test
+    void rejectsAProgramOutsideGeneralMidi() {
+        assertThatIllegalArgumentException().isThrownBy(() -> new NoteEvent(C4, Fraction.ZERO, QUARTER, Hand.RIGHT, 128));
+        assertThatIllegalArgumentException().isThrownBy(() -> new NoteEvent(C4, Fraction.ZERO, QUARTER, Hand.RIGHT, -1));
+    }
+
+    @Test
+    void keepsItsInstrumentWhenMovedOrTransposed() {
+        NoteEvent violin = new NoteEvent(C4, Fraction.ZERO, QUARTER, Hand.RIGHT, 40);
+
+        assertThat(violin.at(Fraction.of(1, 2), Fraction.of(1, 8)))
+                .isEqualTo(new NoteEvent(C4, Fraction.of(1, 2), Fraction.of(1, 8), Hand.RIGHT, 40));
+        assertThat(violin.withPitch(Pitch.parse("C5")))
+                .isEqualTo(new NoteEvent(Pitch.parse("C5"), Fraction.ZERO, QUARTER, Hand.RIGHT, 40));
+    }
 }

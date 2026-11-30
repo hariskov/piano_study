@@ -11,9 +11,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-public record Part(String id, String name, int staffCount, List<ScoreNote> notes) {
+/** {@code program} is the part's General MIDI instrument, 0 being the grand piano. */
+public record Part(String id, String name, int staffCount, int program, List<ScoreNote> notes) {
 
     private record Voice(Pitch pitch, int staff, int voice) {
+    }
+
+    public Part(String id, String name, int staffCount, List<ScoreNote> notes) {
+        this(id, name, staffCount, NoteEvent.GRAND_PIANO, notes);
     }
 
     public Part {
@@ -22,6 +27,7 @@ public record Part(String id, String name, int staffCount, List<ScoreNote> notes
         if (staffCount < 1 || staffCount > 2) {
             throw new IllegalArgumentException("A part has 1 or 2 staves: " + staffCount);
         }
+        NoteEvent.checkProgram(program);
         notes = List.copyOf(notes);
         for (ScoreNote note : notes) {
             if (note.staff() > staffCount) {
@@ -40,8 +46,7 @@ public record Part(String id, String name, int staffCount, List<ScoreNote> notes
             boolean continues = open != null && open.end().equals(note.start())
                     && (note.tie() == Tie.CONTINUE || note.tie() == Tie.STOP);
             if (continues) {
-                NoteEvent longer = new NoteEvent(open.pitch(), open.start(), open.duration().plus(note.duration()),
-                        open.hand());
+                NoteEvent longer = open.at(open.start(), open.duration().plus(note.duration()));
                 if (note.tie() == Tie.STOP) {
                     openTies.remove(voice);
                     playable.add(longer);
@@ -53,7 +58,7 @@ public record Part(String id, String name, int staffCount, List<ScoreNote> notes
             if (open != null) {
                 playable.add(openTies.remove(voice));
             }
-            NoteEvent event = new NoteEvent(note.pitch(), note.start(), note.duration(), handOf(note));
+            NoteEvent event = new NoteEvent(note.pitch(), note.start(), note.duration(), handOf(note), program);
             if (note.tie() == Tie.START || note.tie() == Tie.CONTINUE) {
                 openTies.put(voice, event);
             } else {

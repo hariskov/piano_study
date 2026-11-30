@@ -154,7 +154,7 @@ Implemented so far: `model.pitch` (`Pitch`), `model.keyboard` (`KeyboardRange` w
 
 `model.note`:
 - `Hand`: `RIGHT` plays staff 1, `LEFT` plays staff 2. `portionOf(range)` splits a range at middle C (right: C4 and up, left: below C4); the generators use it when both hands practise, and MIDI import will use it as the default hand split (MID-5).
-- `NoteEvent` record: `Pitch`, `start` and `duration` (`Fraction`, in whole notes) and `Hand`. The start can't be negative and the duration must be positive. Voice, measure, spelling and ties are added with MusicXML in v0.8; random practice doesn't need them.
+- `NoteEvent` record: `Pitch`, `start` and `duration` (`Fraction`, in whole notes), `Hand` and `program` (the General MIDI instrument it sounds with when the app plays it; 0, the grand piano, unless given). `at(start, duration)` and `withPitch` copy it keeping the rest, so moved, repeated and octave-shifted notes keep their instrument. The start can't be negative and the duration must be positive. Voice, measure, spelling and ties are added with MusicXML in v0.8; random practice doesn't need them.
 - `Target`: the notes that start together (a single note or a chord), sorted low to high. `pitches()` / `pitchesFor(hand)` give what must be pressed; the same pitch in both hands counts once. `duration()` is the longest note.
 - `Targets.from(notes, hands)`: groups notes by start time into targets in time order, keeping only the hands being practised.
 
@@ -166,7 +166,7 @@ Implemented so far: `model.pitch` (`Pitch`), `model.keyboard` (`KeyboardRange` w
 
 `model.score` (songs; implemented):
 - `Score` (built with `Score.builder(title)`): title, optional composer, parts, the time signature, key and tempo changes as `Placed<T>(at, value)` lists (4/4, C major and 120 BPM when the file gives none), and the length in whole notes. Lookups: `timeSignatureAt`, `keyAt`, `tempoMap()`, `measureStarts()`, `measureIndexAt`, `measureCount`. Changes must lie inside the score, and part ids must be unique.
-- `Part(id, name, staffCount 1–2, notes)`: notes as written. `playableNotes()` turns them into the engine's `NoteEvent`s: tied notes (`Tie` START/CONTINUE/STOP on the same pitch, staff and voice, end to start) become one longer note; staff 1 is the right hand and staff 2 the left; sorted by time, then pitch.
+- `Part(id, name, staffCount 1–2, program, notes)`: notes as written; `program` is the part's General MIDI instrument (0 when not given), which its playable notes carry. `playableNotes()` turns them into the engine's `NoteEvent`s: tied notes (`Tie` START/CONTINUE/STOP on the same pitch, staff and voice, end to start) become one longer note; staff 1 is the right hand and staff 2 the left; sorted by time, then pitch.
 - `ScoreNote(spelling, start, duration, staff, voice, tie)`: a note as notated. Rests aren't stored; they are the gaps.
 - `Spelling(step, alter, octave)`: how a pitch is written (C#4 or Db4), up to double sharps and flats; `pitch()` gives the sounding pitch; `of(pitch, preferFlats)` spells one.
 

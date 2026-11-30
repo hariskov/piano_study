@@ -21,11 +21,12 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 class SongSelectionTest {
 
     private static final KeyboardRange PIANO = KeyboardRange.fullPiano();
+    private static final int FLUTE = 73;
 
     private final Score song = Score.builder("Song").length(Fraction.whole(2))
             .part(new Part("P1", "Piano", 2, List.of(
                     note("E5", 0, 1), note("G5", 1, 1), note("C3", 0, 2), note("G2", 1, 2))))
-            .part(new Part("P2", "Flute", 1, List.of(note("C6", 0, 1))))
+            .part(new Part("P2", "Flute", 1, FLUTE, List.of(note("C6", 0, 1))))
             .build();
 
     @Test
@@ -104,5 +105,23 @@ class SongSelectionTest {
     private static ScoreNote note(String pitch, int quarter, int staff) {
         return new ScoreNote(Spelling.of(Pitch.parse(pitch), false), Fraction.of(quarter, 4), Fraction.of(1, 4), staff, 1,
                 Tie.NONE);
+    }
+
+    @Test
+    void playsTheOtherPartsWithTheirOwnInstruments() {
+        SongSelection right = SongSelection.of(song, "P1", Set.of(Hand.RIGHT), PIANO, OutOfRange.SHIFT_OCTAVE);
+
+        assertThat(right.accompaniment()).extracting(note -> note.pitch().name() + ":" + note.program())
+                .containsExactlyInAnyOrder("C3:0", "G2:0", "C6:" + FLUTE);
+    }
+
+    @Test
+    void keepsTheInstrumentOfANoteMovedByAnOctave() {
+        Score flute = Score.builder("Flute").length(Fraction.whole(1))
+                .part(new Part("P1", "Flute", 1, FLUTE, List.of(note("C7", 0, 1)))).build();
+
+        SongSelection played = SongSelection.of(flute, "P1", Set.of(Hand.RIGHT), KeyboardRange.parse("C3-C5"), OutOfRange.SHIFT_OCTAVE);
+
+        assertThat(played.played()).extracting(NoteEvent::program).containsExactly(FLUTE);
     }
 }

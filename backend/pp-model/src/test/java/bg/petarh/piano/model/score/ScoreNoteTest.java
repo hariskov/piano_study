@@ -76,4 +76,19 @@ class ScoreNoteTest {
     void rejectsNotesOnStavesThePartDoesNotHave() {
         assertThatIllegalArgumentException().isThrownBy(() -> new Part("P1", "Flute", 1, List.of(note("C4", 0, 1, 2))));
     }
+
+    @Test
+    void playsItsNotesWithThePartsInstrument() {
+        Part violin = new Part("P2", "Violin", 1, 40, List.of(note("G4", 0, 1, 1, Tie.START), note("G4", 1, 1, 1, Tie.STOP),
+                note("A4", 2, 1, 1)));
+
+        assertThat(violin.program()).isEqualTo(40);
+        assertThat(violin.playableNotes()).extracting(NoteEvent::program).containsExactly(40, 40);
+        assertThat(new Part("P1", "Piano", 1, List.of()).program()).isZero();
+    }
+
+    @Test
+    void rejectsAProgramOutsideGeneralMidi() {
+        assertThatIllegalArgumentException().isThrownBy(() -> new Part("P1", "Piano", 1, 128, List.of()));
+    }
 }
