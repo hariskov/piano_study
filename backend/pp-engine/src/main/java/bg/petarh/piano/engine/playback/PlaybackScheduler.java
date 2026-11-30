@@ -63,7 +63,7 @@ public final class PlaybackScheduler implements SessionListener {
     }
 
     private void play(NoteEvent note) {
-        output.noteOn(note.pitch());
+        output.noteOn(note);
         sounding.add(note);
     }
 
@@ -71,7 +71,7 @@ public final class PlaybackScheduler implements SessionListener {
         for (Iterator<NoteEvent> iterator = sounding.iterator(); iterator.hasNext(); ) {
             NoteEvent note = iterator.next();
             if (finished.test(note)) {
-                output.noteOff(note.pitch());
+                output.noteOff(note);
                 iterator.remove();
             }
         }
