@@ -86,4 +86,14 @@ class SongSectionTest {
     private static NoteEvent note(String pitch, int bar, int bars) {
         return new NoteEvent(Pitch.parse(pitch), Fraction.whole(bar), Fraction.whole(bars), Hand.RIGHT);
     }
+
+    @Test
+    void keepsTheInstrumentsOfMovedAndRepeatedNotes() {
+        NoteEvent violin = new NoteEvent(Pitch.parse("G4"), Fraction.whole(1), Fraction.whole(2), Hand.RIGHT, 40);
+        SongSelection withViolin = new SongSelection(selection.played(), List.of(violin), 0, 0);
+
+        SectionLoop loop = new SongSection(2, 2).loop(score, withViolin, 2);
+
+        assertThat(loop.accompaniment()).extracting(NoteEvent::program).containsExactly(40, 40);
+    }
 }

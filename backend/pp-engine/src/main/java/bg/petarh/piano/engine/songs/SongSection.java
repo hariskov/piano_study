@@ -51,7 +51,7 @@ public record SongSection(int firstBar, int lastBar) {
             if (note.start().compareTo(start) >= 0 && note.start().compareTo(end) < 0) {
                 Fraction noteEnd = note.end().compareTo(end) > 0 ? end : note.end();
                 Fraction moved = note.start().minus(start);
-                kept.add(new NoteEvent(note.pitch(), moved, noteEnd.minus(note.start()), note.hand()));
+                kept.add(note.at(moved, noteEnd.minus(note.start())));
             }
         }
         return kept;
@@ -62,7 +62,7 @@ public record SongSection(int firstBar, int lastBar) {
         for (int pass = 0; pass < passes; pass++) {
             Fraction offset = length.times(pass);
             for (NoteEvent note : notes) {
-                all.add(new NoteEvent(note.pitch(), note.start().plus(offset), note.duration(), note.hand()));
+                all.add(note.at(note.start().plus(offset), note.duration()));
             }
         }
         return all;

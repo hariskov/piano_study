@@ -81,6 +81,6 @@ public record SongSelection(List<NoteEvent> played, List<NoteEvent> accompanimen
                 return Optional.empty();
             }
         }
-        return Optional.of(new NoteEvent(Pitch.of(midi), note.start(), note.duration(), note.hand()));
+        return Optional.of(note.withPitch(Pitch.of(midi)));
     }
 }
