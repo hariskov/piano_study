@@ -30,6 +30,13 @@ class PartChoiceTest {
     }
 
     @Test
+    void keepsTheInstrumentOfEveryPartInTheSong() {
+        MidiConversion converted = converter.convert(HANDS_AND_FLUTE, MidiImportOptions.defaults(), "song");
+
+        assertThat(converted.score().parts()).extracting(Part::id, Part::program).containsExactly(tuple("P1", 0), tuple("P2", 73));
+    }
+
+    @Test
     void leavesOutTheExcludedPartsAndKeepsTheOthersIds() {
         MidiImportOptions options = MidiImportOptions.defaults().withExcludedParts(Set.of("P1"));
 

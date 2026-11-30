@@ -148,6 +148,21 @@ class MusicXmlWriterTest {
         assertSameScore(roundTrip(score), score);
     }
 
+    @Test
+    void keepsEachPartsInstrument() {
+        int violin = 40;
+        Score score = Score.builder("Duet").length(Fraction.whole(1))
+                .part(new Part("P1", "Violin", 1, violin, List.of(note("E5", Fraction.ZERO, Fraction.whole(1), 1, 1))))
+                .part(new Part("P2", "Piano", 1, List.of(note("C4", Fraction.ZERO, Fraction.whole(1), 1, 1))))
+                .build();
+
+        String xml = write(score);
+
+        assertThat(xml).contains("<score-instrument id=\"P1-I1\">", "<midi-instrument id=\"P1-I1\">",
+                "<midi-program>41</midi-program>", "<midi-program>1</midi-program>");
+        assertSameScore(roundTrip(score), score);
+    }
+
     private static Score melody() {
         return Score.builder("Test & Song").length(Fraction.whole(2))
                 .part(new Part("P1", "Melody", 1, List.of(
@@ -186,6 +201,7 @@ class MusicXmlWriterTest {
             assertThat(got.id()).isEqualTo(want.id());
             assertThat(got.name()).isEqualTo(want.name());
             assertThat(got.staffCount()).isEqualTo(want.staffCount());
+            assertThat(got.program()).isEqualTo(want.program());
             assertThat(got.notes()).containsExactlyInAnyOrderElementsOf(want.notes());
         }
     }

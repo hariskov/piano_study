@@ -1,5 +1,7 @@
 package bg.petarh.piano.musicxml;
 
+import java.io.ByteArrayInputStream;
+
 import bg.petarh.piano.model.key.KeySignature;
 import bg.petarh.piano.model.note.Hand;
 import bg.petarh.piano.model.note.NoteEvent;
@@ -52,6 +54,21 @@ class MusicXmlReaderTest {
         assertThat(score.timeSignatureAt(Fraction.ZERO)).isEqualTo(TimeSignature.COMMON_TIME);
         assertThat(score.length()).isEqualTo(Fraction.whole(2));
         assertThat(result.warnings()).isEmpty();
+    }
+
+    @Test
+    void playsAPartWithoutAnInstrumentAsAPianoAndIgnoresImpossibleOnes() {
+        String xml = """
+                <score-partwise version="4.0"><part-list>
+                <score-part id="P1"><part-name>Plain</part-name></score-part>
+                <score-part id="P2"><part-name>Broken</part-name>
+                <midi-instrument id="P2-I1"><midi-program>200</midi-program></midi-instrument></score-part>
+                </part-list>
+                <part id="P1"><measure number="1"/></part><part id="P2"><measure number="1"/></part></score-partwise>""";
+
+        Score score = reader.read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)), "plain.musicxml").score();
+
+        assertThat(score.parts()).extracting(Part::program).containsExactly(0, 0);
     }
 
     @Test

@@ -71,12 +71,12 @@ final class HandSplitter {
             spans.add(span);
             staves.add(2);
         }));
-        return new Draft("Piano", upper.getFirst().instrument(), true, spans, staves);
+        return new Draft("Piano", upper.getFirst().program(), true, spans, staves);
     }
 
     private static Draft splitAt(Draft draft, int splitPoint) {
         List<Integer> staves = draft.spans().stream().map(span -> span.pitch() >= splitPoint ? 1 : 2).toList();
-        return new Draft(draft.name(), draft.instrument(), true, draft.spans(), staves);
+        return new Draft(draft.name(), draft.program(), true, draft.spans(), staves);
     }
 
     private static double averagePitch(Draft draft) {
