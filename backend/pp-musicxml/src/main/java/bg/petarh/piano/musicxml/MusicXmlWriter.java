@@ -61,7 +61,12 @@ public final class MusicXmlWriter {
                 .leaf("creator", composer, "type", "composer").close("identification"));
         xml.open("part-list");
         for (Part part : score.parts()) {
-            xml.open("score-part", "id", part.id()).leaf("part-name", part.name()).close("score-part");
+            String instrument = part.id() + "-I1";
+            xml.open("score-part", "id", part.id()).leaf("part-name", part.name())
+                    .open("score-instrument", "id", instrument).leaf("instrument-name", part.name()).close("score-instrument")
+                    .open("midi-instrument", "id", instrument).leaf("midi-program", String.valueOf(part.program() + 1))
+                    .close("midi-instrument")
+                    .close("score-part");
         }
         xml.close("part-list");
         for (Part part : score.parts()) {

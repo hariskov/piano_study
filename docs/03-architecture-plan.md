@@ -236,7 +236,7 @@ Depends only on `pp-model` and the JDK's `java.xml`. Exported package `bg.petarh
 
   Ornaments, dynamics, lyrics and layout are ignored without a warning.
 - `MusicXmlWriter.write(score, out)` writes MusicXML 4.0 partwise:
-  - Header: work title, composer and part list.
+  - Header: work title, composer and part list. Each `<score-part>` gets a `<score-instrument>` and a `<midi-instrument>` with the part's `<midi-program>` (MusicXML counts from 1, so the grand piano is 1); the reader takes the first `<midi-program>` of a part and plays parts without one, or with one outside 1–128, as a grand piano.
   - Divisions: the least common multiple of all denominators, so every duration is a whole number.
   - First measure: divisions, key, time and clefs (treble and bass for two staves; bass for a one-staff part that is mostly below middle C). Later measures add key or time changes. A pickup is written as measure 0 with `implicit="yes"`.
   - Tempos: a `<direction>` with a metronome mark (plus `<sound tempo>` when the beat is a quarter note) and `<offset>` inside the measure.

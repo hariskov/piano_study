@@ -69,7 +69,7 @@ public final class MidiToScore {
             }
             List<Quantiser.Span> spans = part.getValue().stream()
                     .map(note -> quantiser.place(note.pitch(), note.startTick(), note.endTick())).toList();
-            drafts.add(new Draft(name(raw, part.getKey()), instrument(raw, part.getKey()), isPiano(raw, part.getKey()), spans, List.of()));
+            drafts.add(new Draft(name(raw, part.getKey()), program(raw, part.getKey()), isPiano(raw, part.getKey()), spans, List.of()));
         }
         if (keys.isEmpty() && !drafts.isEmpty()) {
             KeySignature estimated = KeyEstimator.estimate(drafts.stream().flatMap(draft -> draft.spans().stream()).toList());
@@ -89,7 +89,7 @@ public final class MidiToScore {
             for (Quantiser.Span note : draft.spans()) {
                 lastEnd = note.end().compareTo(lastEnd) > 0 ? note.end() : lastEnd;
             }
-            parts.add(new Part(id, draft.name(), draft.staffCount(), scored(draft, keys)));
+            parts.add(new Part(id, draft.name(), draft.staffCount(), draft.program(), scored(draft, keys)));
             instruments.put(id, draft.instrument());
         }
         if (parts.isEmpty() && !arranged.isEmpty()) {
@@ -198,10 +198,10 @@ public final class MidiToScore {
     }
 
     private static String name(RawMidi raw, RawMidi.TrackChannel part) {
-        return raw.trackName(part.track()).filter(name -> !name.isBlank()).orElseGet(() -> instrument(raw, part));
+        return raw.trackName(part.track()).filter(name -> !name.isBlank()).orElseGet(() -> GeneralMidi.instrument(program(raw, part)));
     }
 
-    private static String instrument(RawMidi raw, RawMidi.TrackChannel part) {
-        return GeneralMidi.instrument(raw.program(part.track(), part.channel()).orElse(GeneralMidi.DEFAULT_PROGRAM));
+    private static int program(RawMidi raw, RawMidi.TrackChannel part) {
+        return raw.program(part.track(), part.channel()).orElse(GeneralMidi.DEFAULT_PROGRAM);
     }
 }

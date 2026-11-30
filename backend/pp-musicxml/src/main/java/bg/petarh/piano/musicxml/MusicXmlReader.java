@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -98,6 +99,7 @@ public final class MusicXmlReader {
         private final String fileName;
         private final ImportReport report = new ImportReport();
         private final Map<String, String> partNames = new LinkedHashMap<>();
+        private final Map<String, Integer> programs = new LinkedHashMap<>();
         private final List<PartReader> parts = new ArrayList<>();
         private final TreeMap<Fraction, TimeSignature> timeSignatures = new TreeMap<>();
         private final TreeMap<Fraction, KeySignature> keys = new TreeMap<>();
@@ -138,8 +140,13 @@ public final class MusicXmlReader {
                     String id = xml.getAttributeValue(null, "id");
                     partNames.put(id, id);
                     Xml.children(xml, detail -> {
-                        if (detail.equals("part-name")) {
-                            partNames.put(id, Xml.text(xml));
+                        switch (detail) {
+                            case "part-name" -> partNames.put(id, Xml.text(xml));
+                            case "midi-instrument" -> Xml.children(xml, midi -> {
+                                if (midi.equals("midi-program")) {
+                                    program(Xml.text(xml)).ifPresent(program -> programs.putIfAbsent(id, program));
+                                }
+                            });
                         }
                     });
                 }
@@ -148,9 +155,20 @@ public final class MusicXmlReader {
 
         private void part(XMLStreamReader xml) throws XMLStreamException {
             String id = xml.getAttributeValue(null, "id");
-            PartReader part = new PartReader(id, partNames.getOrDefault(id, id), report, timeSignatures, keys, tempos);
+            PartReader part = new PartReader(id, partNames.getOrDefault(id, id), programs.getOrDefault(id, 0), report,
+                    timeSignatures, keys, tempos);
             part.read(xml);
             parts.add(part);
+        }
+
+        // MusicXML counts the General MIDI programs from 1.
+        private static Optional<Integer> program(String text) {
+            try {
+                int program = Integer.parseInt(text.trim()) - 1;
+                return program >= 0 && program <= 127 ? Optional.of(program) : Optional.empty();
+            } catch (NumberFormatException e) {
+                return Optional.empty();
+            }
         }
 
         private Score score() {

@@ -28,6 +28,7 @@ final class PartReader {
 
     private final String id;
     private final String name;
+    private final int program;
     private final ImportReport report;
     private final TreeMap<Fraction, TimeSignature> timeSignatures;
     private final TreeMap<Fraction, KeySignature> keys;
@@ -41,10 +42,11 @@ final class PartReader {
     private Fraction furthest = Fraction.ZERO;
     private Fraction lastNoteStart = Fraction.ZERO;
 
-    PartReader(String id, String name, ImportReport report, TreeMap<Fraction, TimeSignature> timeSignatures,
+    PartReader(String id, String name, int program, ImportReport report, TreeMap<Fraction, TimeSignature> timeSignatures,
                TreeMap<Fraction, KeySignature> keys, TreeMap<Fraction, Tempo> tempos) {
         this.id = id;
         this.name = name;
+        this.program = program;
         this.report = report;
         this.timeSignatures = timeSignatures;
         this.keys = keys;
@@ -60,7 +62,7 @@ final class PartReader {
     }
 
     Part part() {
-        return new Part(id, name, staffCount, notes);
+        return new Part(id, name, staffCount, program, notes);
     }
 
     Fraction end() {
