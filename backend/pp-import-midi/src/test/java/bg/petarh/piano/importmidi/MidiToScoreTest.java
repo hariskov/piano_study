@@ -137,6 +137,18 @@ class MidiToScoreTest {
     }
 
     @Test
+    void ignoresNamesLilyPondLeavesInsteadOfTitlesAndPartNames() {
+        RawMidi lily = midi(List.of(note(1, 0, 76, 0, PPQ), note(2, 1, 60, 0, PPQ), note(3, 2, 62, 0, PPQ)),
+                Map.of(0, "Track 0", 1, "\\new", 2, ":uniqueContext0", 3, "Track 3"),
+                Map.of(new RawMidi.TrackChannel(1, 0), 40, new RawMidi.TrackChannel(2, 1), 73, new RawMidi.TrackChannel(3, 2), 71));
+
+        MidiConversion result = converter.convert(lily, MidiImportOptions.defaults(), "Sonata");
+
+        assertThat(result.score().title()).isEqualTo("Sonata");
+        assertThat(result.score().parts()).extracting(Part::name).containsExactly("Violin", "Flute", "Clarinet");
+    }
+
+    @Test
     void givesTheSameScoreEveryTime() {
         List<RawNote> notes = new ArrayList<>();
         for (int i = 0; i < 50; i++) {

@@ -19,12 +19,15 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 public final class MidiToScore {
 
     private static final long MICROS_PER_MINUTE = 60_000_000L;
+    // LilyPond names tracks "control track" or "Track 0", or after its own syntax ("\\new", ":uniqueContext0").
+    private static final Pattern MEANINGLESS = Pattern.compile("(?i)control track|track \\d+|[\\\\:].*");
 
     private record Voice(int number, Fraction chordStart, Fraction end) {
     }
@@ -100,7 +103,7 @@ public final class MidiToScore {
         Fraction lastStart = measureStarts.getLast();
         boolean onlyUpbeat = options.pickup().isPositive() && measureStarts.size() == 1;
         Fraction length = onlyUpbeat ? options.pickup() : lastStart.plus(measureLength(lastStart, times));
-        Score.Builder score = Score.builder(raw.trackName(0).filter(MidiToScore::isTitle).orElse(fileTitle));
+        Score.Builder score = Score.builder(raw.trackName(0).filter(MidiToScore::isMeaningful).orElse(fileTitle));
         if (options.pickup().isPositive()) {
             score.measureStarts(measureStarts);
         }
@@ -188,9 +191,8 @@ public final class MidiToScore {
         return Tempo.of(clamped);
     }
 
-    // LilyPond calls the first track "control track" rather than giving it the piece's title.
-    private static boolean isTitle(String trackName) {
-        return !trackName.isBlank() && !trackName.strip().equalsIgnoreCase("control track");
+    private static boolean isMeaningful(String trackName) {
+        return !trackName.isBlank() && !MEANINGLESS.matcher(trackName.strip()).matches();
     }
 
     private static boolean isPiano(RawMidi raw, RawMidi.TrackChannel part) {
@@ -198,7 +200,7 @@ public final class MidiToScore {
     }
 
     private static String name(RawMidi raw, RawMidi.TrackChannel part) {
-        return raw.trackName(part.track()).filter(name -> !name.isBlank()).orElseGet(() -> GeneralMidi.instrument(program(raw, part)));
+        return raw.trackName(part.track()).filter(MidiToScore::isMeaningful).orElseGet(() -> GeneralMidi.instrument(program(raw, part)));
     }
 
     private static int program(RawMidi raw, RawMidi.TrackChannel part) {
