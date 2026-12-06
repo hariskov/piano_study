@@ -96,4 +96,20 @@ describe("staffMusicXml", () => {
     expect([...score.querySelectorAll("alter")].map((alter) => alter.textContent).sort()).toEqual(["-2", "2"]);
     expect([...score.querySelectorAll("accidental")].map((accidental) => accidental.textContent).sort()).toEqual(["double-sharp", "flat-flat"]);
   });
+
+  it("shows the keys being held on the current note: right ones green, others in their own colour", () => {
+    const score = parse([{ target: target("C4", "E4"), state: "current", pressed: new Set([midiOf("C4"), midiOf("F4")]) }]);
+
+    expect(shown(score, "1")).toEqual(["C4", "E4", "F4"]);
+    const colours = [...score.querySelectorAll("note")]
+      .filter((note) => note.querySelector("pitch"))
+      .map((note) => note.querySelector("notehead")?.getAttribute("color"));
+    expect(colours).toEqual([STAFF_COLOURS.correct, STAFF_COLOURS.current, STAFF_COLOURS.played]);
+  });
+
+  it("puts a held key below middle C on the bass staff", () => {
+    const score = parse([{ target: target(), state: "played", pressed: new Set([midiOf("G3")]) }]);
+
+    expect(shown(score, "2")).toEqual(["G3"]);
+  });
 });

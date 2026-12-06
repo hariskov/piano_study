@@ -38,9 +38,13 @@ const EVENTS: readonly (keyof ApiEvents)[] = [
 
 const STAFF_HISTORY = 7;
 
-function staffItems(history: readonly PlayedTarget[], target: TargetEvent | undefined): StaffItem[] {
+// Held keys show on the current note, or, with no note to show (as when guessing it), on a note of their own.
+function staffItems(history: readonly PlayedTarget[], target: TargetEvent | undefined, pressed: ReadonlySet<number>): StaffItem[] {
   const played: StaffItem[] = history.slice(-STAFF_HISTORY).map((item) => ({ target: item.target, state: item.result }));
-  return target ? [...played, { target, state: "current" }] : played;
+  if (target) {
+    return [...played, { target, state: "current", pressed }];
+  }
+  return pressed.size > 0 ? [...played, { target: { start: "", notes: [] }, state: "played", pressed }] : played;
 }
 
 export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings }: Props) {
@@ -249,7 +253,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
             </small>
           </div>
         )}
-        {onStaff ? <SheetMusic xml={staffMusicXml(staffItems(practice.history, shownTarget))} /> : <NoteLanes history={practice.history} target={shownTarget} />}
+        {onStaff ? <SheetMusic xml={staffMusicXml(staffItems(practice.history, shownTarget, practice.pressed))} /> : <NoteLanes history={practice.history} target={shownTarget} />}
         {practice.state === "COUNT_IN" && <div className="overlay">Get ready…</div>}
         {practice.state === "PAUSED" && <div className="overlay">Paused</div>}
         {practice.inputLost && (
