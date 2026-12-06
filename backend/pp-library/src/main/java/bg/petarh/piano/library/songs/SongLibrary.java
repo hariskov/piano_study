@@ -44,6 +44,10 @@ public final class SongLibrary {
         this.clock = clock;
     }
 
+    public Path folder() {
+        return folder;
+    }
+
     public static Path defaultFolder() {
         return defaultFolder(System.getenv(), Path.of(System.getProperty("user.home")));
     }

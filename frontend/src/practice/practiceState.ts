@@ -2,7 +2,9 @@ import type { ApiEvents, SummaryEvent, TargetEvent } from "../api/protocol";
 import type { KeyMark } from "../keyboard/PianoKeyboard";
 import { midiOf } from "../music/pitch";
 
-export type PracticeAction = { [E in keyof ApiEvents]: { event: E; params: ApiEvents[E] } }[keyof ApiEvents];
+type PracticeEvent = Exclude<keyof ApiEvents, "devices.changed" | `pdf.${string}`>;
+
+export type PracticeAction = { [E in PracticeEvent]: { event: E; params: ApiEvents[E] } }[PracticeEvent];
 
 export interface PlayedTarget {
   readonly target: TargetEvent;
@@ -67,8 +69,6 @@ export function practiceReducer(current: PracticeState, action: PracticeAction):
       return { ...current, inputLost: false };
     case "session.summary":
       return { ...finishTarget(current), target: undefined, summary: action.params };
-    case "devices.changed":
-      return current;
   }
 }
 

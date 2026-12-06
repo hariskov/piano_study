@@ -17,6 +17,7 @@ Optional fields can be left out. Fields without a value are left out of events t
 | -32002 | Device error, for example "MIDI device unavailable: jdk:Missing" |
 | -32003 | File error: a song file can't be read (missing, broken, not MIDI or MusicXML inside); `message` names the file and the reason |
 | -32004 | Not found: no song with that id |
+| -32005 | The note reader (Audiveris) isn't installed yet: call `pdf.install` first |
 
 ## Methods
 
@@ -57,6 +58,15 @@ Params: `{"songId":"sonatina"}` or `{"exercise":"random"}` (or `"chords"`). Resu
 
 ### `library.delete`
 Params `{"id":"simple-melody"}`. Removes the song, its MusicXML and its MIDI file. Result `null`; -32004 if there is no such song.
+
+### `pdf.status`
+No params. Result: `{"installed":false,"downloadBytes":78048872}`: whether the note reader that reads PDFs (Audiveris) is installed, and how big its download is (PDF-3).
+
+### `pdf.install`
+No params. Result `null` straight away; the download and install run in the background and report `pdf.installProgress` (at most once per whole percent) and then `pdf.installed`. If it is already installed, `pdf.installed` follows at once.
+
+### `pdf.read`
+Params `{"path":"/home/me/minuet.pdf"}`. Result `null` straight away; the note reader runs in the background (about 20 s a page) and sends `pdf.read`. A path that isn't a `.pdf` gives -32602, a missing file -32003, and -32005 if the note reader isn't installed. To keep the result, call `library.import` with the event's `musicXmlPath`.
 
 ### `settings.get`
 No params. Result: `{"input":"jdk:Piano","output":"jdk:Gervill","keyboards":{"jdk:Piano":"A0-C8"},"tempos":{"wait":72,"tempo":100},"latencyOffsetMs":0,"instrument":0,"keySound":false,"hidden":[]}`. `instrument` is the General MIDI program (0–127, 0 the grand piano) the keys you play sound with, and `keySound` whether they are played through the output (DEV-13/14). `hidden` lists the parts of the practice screen the user hid: `keyboard` and `sheet` (the notes), sorted. Fields that were never set are left out.
@@ -132,6 +142,9 @@ Params `{"bpm":80}`. Takes effect from the next beat (TMP-3) and is saved as the
 | `session.inputLost` | `{"input":"jdk:Piano [hw:3,0,0]"}` | a rescan found the session's input gone; the session is paused |
 | `session.inputRestored` | `{"input":"jdk:Piano [hw:3,0,0]"}` | the input is back and reconnected; the session stays paused until `session.resume` |
 | `devices.changed` | same as the `devices.list` result | a rescan found a device plugged in or unplugged |
+| `pdf.installProgress` | `{"bytes":39000000,"total":78048872}` | while the note reader downloads |
+| `pdf.installed` | `{}`, or `{"error":"The download of the note reader was damaged; please try again"}` | the install finished or failed |
+| `pdf.read` | `{"pdf":"/home/me/minuet.pdf","musicXmlPath":"/tmp/piano-player-pdf-…/minuet.mxl","xml":"<?xml…","warnings":["Repeats are played straight through"]}`, or `{"pdf":"…","warnings":[],"error":"No music could be read from letter.pdf"}` | the note reader finished; `xml` is the recognised music for review, `warnings` what the import would say |
 | `session.summary` | `{"timed":false,"completedTargets":50,"correctNotes":60,"wrongKeys":3,"perfect":0,"good":0,"ok":0,"missed":0,"accuracyPercent":95,"elapsedMs":83000,"passes":[]}` | once, after the session finishes. `passes` is the accuracy of each pass when a section was repeated, empty otherwise |
 
 ## Example
