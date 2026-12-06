@@ -73,6 +73,15 @@ export interface InputMessage {
   t: number;
 }
 
+export interface InstallDone {
+  error?: string;
+}
+
+export interface InstallProgress {
+  bytes: number;
+  total: number;
+}
+
 export interface KeyParams {
   pitch?: string;
   velocity?: number;
@@ -133,6 +142,23 @@ export interface PastSession {
   elapsedMs: number;
   passes: number[];
   mistakesByBar: Record<string, number>;
+}
+
+export interface PdfRead {
+  pdf: string;
+  musicXmlPath?: string;
+  xml?: string;
+  warnings: string[];
+  error?: string;
+}
+
+export interface PdfStatus {
+  installed: boolean;
+  downloadBytes: number;
+}
+
+export interface ReadParams {
+  path?: string;
 }
 
 export interface SessionStartParams {
@@ -281,6 +307,9 @@ export interface ApiMethods {
   "library.musicXml": { params: SongId; result: MusicXml };
   "library.open": { params: SongId; result: SongDetails };
   "library.preview": { params: ImportParams; result: MidiPreview };
+  "pdf.install": { params: Record<string, never>; result: null };
+  "pdf.read": { params: ReadParams; result: null };
+  "pdf.status": { params: Record<string, never>; result: PdfStatus };
   "progress.history": { params: HistoryParams; result: History };
   "session.adjust": { params: AdjustParams; result: null };
   "session.changeTempo": { params: TempoParams; result: null };
@@ -299,6 +328,9 @@ export interface ApiEvents {
   "devices.changed": DeviceList;
   "eval": EvalEvent;
   "input": InputMessage;
+  "pdf.installProgress": InstallProgress;
+  "pdf.installed": InstallDone;
+  "pdf.read": PdfRead;
   "session.inputLost": InputDeviceEvent;
   "session.inputRestored": InputDeviceEvent;
   "session.state": StateEvent;

@@ -6,6 +6,7 @@ import bg.petarh.piano.api.devices.DeviceMonitor;
 import bg.petarh.piano.api.devices.InputMessage;
 import bg.petarh.piano.api.keyboard.KeyboardMethods;
 import bg.petarh.piano.api.library.LibraryMethods;
+import bg.petarh.piano.api.pdf.PdfMethods;
 import bg.petarh.piano.api.devices.DeviceScanner;
 import bg.petarh.piano.api.rpc.ApiEvent;
 import bg.petarh.piano.api.rpc.EventSink;
@@ -35,7 +36,7 @@ public final class PianoApi implements AutoCloseable {
 
     public static final List<ApiEvent<?>> EVENTS = List.of(Messages.STATE, Messages.TARGET, Messages.EVAL,
             InputMessage.EVENT, Messages.BEAT, Messages.SUMMARY, Messages.INPUT_LOST, Messages.INPUT_RESTORED,
-            DeviceList.CHANGED);
+            DeviceList.CHANGED, PdfMethods.INSTALL_PROGRESS, PdfMethods.INSTALLED, PdfMethods.READ);
 
     private final SessionMethods sessions;
     private final DeviceMonitor monitor;
@@ -62,6 +63,8 @@ public final class PianoApi implements AutoCloseable {
                                   VirtualKeyboard keyboard, SongLibrary library, SessionHistory history,
                                   InstantSource now) {
         LibraryMethods.register(server, library);
+        PdfMethods.register(server, PdfMethods.audiveris(library.folder().resolveSibling("audiveris")), events,
+                command -> Thread.ofVirtual().name("pdf-import").start(command));
         ProgressMethods.register(server, history);
         return create(server, inputs, outputs, clock, events, store, keyboard,
                 id -> library.load(id).map(LoadedSong::score), history, now);

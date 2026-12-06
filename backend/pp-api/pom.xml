@@ -34,6 +34,10 @@
             <artifactId>pp-import-midi</artifactId>
         </dependency>
         <dependency>
+            <groupId>bg.petarh.piano</groupId>
+            <artifactId>pp-import-pdf</artifactId>
+        </dependency>
+        <dependency>
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>

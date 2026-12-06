@@ -4,6 +4,7 @@ module bg.petarh.piano.api {
     requires bg.petarh.piano.generator;
     requires transitive bg.petarh.piano.library;
     requires bg.petarh.piano.importmidi;
+    requires bg.petarh.piano.importpdf;
     requires tools.jackson.databind;
     requires com.fasterxml.jackson.annotation;
 
@@ -19,4 +20,5 @@ module bg.petarh.piano.api {
     opens bg.petarh.piano.api.library to tools.jackson.databind;
     opens bg.petarh.piano.api.progress to tools.jackson.databind;
     opens bg.petarh.piano.api.sound to tools.jackson.databind;
+    opens bg.petarh.piano.api.pdf to tools.jackson.databind;
 }

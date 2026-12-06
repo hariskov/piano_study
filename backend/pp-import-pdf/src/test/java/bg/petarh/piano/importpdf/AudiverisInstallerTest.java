@@ -75,7 +75,8 @@ class AudiverisInstallerTest {
     }
 
     private AudiverisInstaller installer(String sha256, Commands commands) {
-        AudiverisRelease release = new AudiverisRelease("5.0.0", URI.create("https://example.org/audiveris.deb"), sha256);
+        AudiverisRelease release = new AudiverisRelease("5.0.0", URI.create("https://example.org/audiveris.deb"), sha256,
+                PACKAGE.length);
         Downloader downloader = (uri, target, listener) -> {
             downloads.add(uri);
             Files.write(target, PACKAGE);
