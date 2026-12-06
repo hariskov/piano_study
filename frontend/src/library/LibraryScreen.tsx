@@ -4,6 +4,7 @@ import { useBackend } from "../app/backendContext";
 import { SheetMusic } from "../sheet/SheetMusic";
 import type { PastSession, SongDetails, SongSummary } from "../api/protocol";
 import { isMidiFile, MidiImport } from "./MidiImport";
+import { isPdfFile, PdfImport } from "./PdfImport";
 
 interface Props {
   chooseFile: () => Promise<string | undefined>;
@@ -19,6 +20,7 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [midiFile, setMidiFile] = useState<string>();
+  const [pdfFile, setPdfFile] = useState<string>();
 
   const refresh = useCallback(
     () => client.request("library.list", {}).then((list) => setSongs(list.songs)),
@@ -44,6 +46,10 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
       setMidiFile(path);
       return;
     }
+    if (isPdfFile(path)) {
+      setPdfFile(path);
+      return;
+    }
     setBusy(true);
     try {
       await showImported(await client.request("library.import", { path }));
@@ -56,6 +62,7 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
 
   const showImported = async (song: SongSummary) => {
     setMidiFile(undefined);
+    setPdfFile(undefined);
     setImported(song);
     await refresh();
     await open(song.id);
@@ -109,7 +116,7 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
       <div className="library-body">
         <ul className="card song-list" aria-label="Songs">
           {songs !== undefined && songs.length === 0 && (
-            <li className="muted">No songs yet. Import a MIDI or MusicXML file to start.</li>
+            <li className="muted">No songs yet. Import a MIDI, MusicXML or PDF file to start.</li>
           )}
           {shown.map((song) => (
             <li key={song.id}>
@@ -127,7 +134,9 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
             </li>
           ))}
         </ul>
-        {midiFile ? (
+        {pdfFile ? (
+          <PdfImport key={pdfFile} path={pdfFile} onImported={(song) => void showImported(song)} onCancel={() => setPdfFile(undefined)} />
+        ) : midiFile ? (
           <MidiImport key={midiFile} path={midiFile} onImported={(song) => void showImported(song)} onCancel={() => setMidiFile(undefined)} />
         ) : details ? <SongView key={details.id} song={details} onDelete={() => void remove(details)} onPractise={() => onPractise(details)} /> : (
           <div className="card muted song-details">Choose a song to see its details.</div>

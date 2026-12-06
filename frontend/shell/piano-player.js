@@ -12,7 +12,7 @@ const here = GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]);
 const bundled = GLib.file_test(`${here}/renderer`, GLib.FileTest.IS_DIR);
 const renderer = bundled ? `${here}/renderer` : `${here}/../dist/renderer`;
 const backendCommand = GLib.getenv("PP_BACKEND") ?? (bundled ? `${here}/backend/bin/pp` : `${here}/../../bin/pp`);
-const SONG_FILES = ["mid", "midi", "musicxml", "xml", "mxl"];
+const SONG_FILES = ["mid", "midi", "musicxml", "xml", "mxl", "pdf"];
 const LOG_LIMIT_BYTES = 1_000_000;
 const MEDIA_TYPES = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", png: "image/png", json: "application/json" };
 
@@ -113,7 +113,7 @@ class Backend {
 }
 
 function chooseSong(window, view, id) {
-  const songs = new Gtk.FileFilter({ name: "MIDI and MusicXML" });
+  const songs = new Gtk.FileFilter({ name: "MIDI, MusicXML and PDF" });
   SONG_FILES.forEach((suffix) => songs.add_suffix(suffix));
   const all = new Gtk.FileFilter({ name: "All files" });
   all.add_pattern("*");
