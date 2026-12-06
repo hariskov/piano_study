@@ -1,14 +1,17 @@
 import type { NoteInfo, TargetEvent } from "../api/protocol";
+import { pitchName } from "../music/pitch";
 
 export interface StaffItem {
   readonly target: TargetEvent;
-  readonly state: "correct" | "missed" | "current";
+  readonly state: "correct" | "missed" | "current" | "played";
+  readonly pressed?: ReadonlySet<number>;
 }
 
 export const STAFF_COLOURS: Record<StaffItem["state"], string> = {
   correct: "#2E9E5B",
   missed: "#D64545",
   current: "#1F5FBF",
+  played: "#E07B00",
 };
 
 const MIDDLE_C = 60;
@@ -36,14 +39,29 @@ function hiddenRest(staff: Staff): string {
   return `<note print-object="no"><rest/><duration>1</duration><voice>${staff === 1 ? 1 : 5}</voice><type>quarter</type><staff>${staff}</staff></note>`;
 }
 
+interface ShownNote {
+  readonly note: NoteInfo;
+  readonly colour: string;
+}
+
+// A held key that isn't in the target has no hand, so it goes to the staff a pianist would read it on.
+function shownNotes({ target, state, pressed = new Set() }: StaffItem): ShownNote[] {
+  const wanted = new Set(target.notes.map((note) => note.midi));
+  const held = [...pressed]
+    .filter((midi) => !wanted.has(midi))
+    .map((midi) => ({ note: { pitch: pitchName(midi), midi, hand: midi >= MIDDLE_C ? "RIGHT" : "LEFT" }, colour: STAFF_COLOURS.played }));
+  const targets = target.notes.map((note) => ({ note, colour: pressed.has(note.midi) ? STAFF_COLOURS.correct : STAFF_COLOURS[state] }));
+  return [...targets, ...held];
+}
+
 function staffXml(items: readonly StaffItem[], staff: Staff, staffOf: (note: NoteInfo) => Staff): string {
   return items
-    .map(({ target, state }) => {
-      const notes = target.notes.filter((note) => staffOf(note) === staff).sort((a, b) => a.midi - b.midi);
+    .map((item) => {
+      const notes = shownNotes(item).filter(({ note }) => staffOf(note) === staff).sort((a, b) => a.note.midi - b.note.midi);
       if (notes.length === 0) {
         return hiddenRest(staff);
       }
-      return notes.map((note, index) => noteXml(note, staff, STAFF_COLOURS[state], index > 0)).join("");
+      return notes.map(({ note, colour }, index) => noteXml(note, staff, colour, index > 0)).join("");
     })
     .join("");
 }

@@ -98,6 +98,22 @@ describe("PracticeScreen", () => {
     expect(osmdInstances.at(-1)?.loaded).toContain(`color="${STAFF_COLOURS.current}"`);
   });
 
+  it("shows the key being held on the staff", async () => {
+    const fake = backend();
+    show(fake);
+    await waitFor(() => expect(fake.callsOf("session.start")).toHaveLength(1));
+
+    act(() => fake.emit("session.target", { start: "0", notes: [{ pitch: "E4", midi: 64, hand: "RIGHT" }] }));
+    act(() => fake.emit("input", { type: "NOTE_ON", pitch: "F4", midi: 65, velocity: 70, t: 1 }));
+
+    await waitFor(() => expect(osmdInstances.at(-1)?.loaded).toContain(`color="${STAFF_COLOURS.played}"`));
+    expect(osmdInstances.at(-1)?.loaded).toContain(`<step>F</step>`);
+
+    act(() => fake.emit("input", { type: "NOTE_OFF", pitch: "F4", midi: 65, velocity: 0, t: 2 }));
+
+    await waitFor(() => expect(osmdInstances.at(-1)?.loaded).not.toContain(`color="${STAFF_COLOURS.played}"`));
+  });
+
   it("switches to note lanes while playing, without telling the backend", async () => {
     const fake = backend();
     const { onSetupChange } = show(fake);
