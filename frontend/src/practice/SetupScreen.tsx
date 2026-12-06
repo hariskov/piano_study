@@ -1,3 +1,4 @@
+import { RangeSelect } from "./RangeSelect";
 import { Icon, type IconName } from "../icons/Icon";
 import { useEffect, useState } from "react";
 import { useBackend } from "../app/backendContext";
@@ -159,10 +160,7 @@ export function SetupScreen({ onStart, onChooseDevice, previous }: Props) {
               </label>
             </span>
           </label>
-          <label className="field">
-            <span>Range (optional)</span>
-            <input aria-label="Range" placeholder="e.g. C4-C6" value={setup.range} onChange={(event) => change({ range: event.target.value })} />
-          </label>
+          <RangeSelect value={setup.range} onChange={(range) => change({ range })} />
           <div className="checks">
             {!guess && (
             <label className="check">

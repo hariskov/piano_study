@@ -167,7 +167,8 @@ test("plays a short random-notes session to the results", async () => {
 test("plays a chord session with the computer keyboard", async () => {
   await click("button", "Change settings");
   fireEvent.click(await screen.findByText("Chords", { exact: true }));
-  await choose("Range", "C4-E5");
+  await choose("Range", "custom");
+  await choose("Custom range", "C4-E5");
   await choose("Number of notes", "1");
   await choose("Display", "staff");
   await click("button", "Start");

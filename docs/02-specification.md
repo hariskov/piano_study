@@ -165,7 +165,7 @@ Before starting, the user chooses:
 | Setting | Values | Default |
 |---|---|---|
 | Hands | right / left / both | right |
-| Range | lowest–highest note, or a preset (for example "C4–C5", "treble staff", "bass staff", "grand staff"); always limited to the keyboard range (KEY-6) | treble staff |
+| Range | lowest–highest note, or a preset by number of keys, from easiest to hardest: 1 octave (C4–C5), the usual keyboard sizes (25, 37, 49, 61, 73, 76) and 88, the whole piano; each level brings its own range; always limited to the keyboard range (KEY-6) | two octaves a hand |
 | Key | any major or minor key signature with up to 7 sharps or flats; only notes in that key (minor keys use the natural minor scale), or allow sharps and flats | C major, no sharps or flats |
 | Tempo | presets / slider / number field (section 1B) | Andante 90 |
 | Note value | how long each generated note or chord lasts: whole, half, quarter, eighth (or a mix, from level 3 up) | quarter |

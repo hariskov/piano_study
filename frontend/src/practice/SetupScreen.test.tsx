@@ -117,6 +117,16 @@ describe("SetupScreen", () => {
     expect(onStart).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ display: "lanes" }));
   });
 
+  it("plays over the whole piano when 88 keys is chosen", async () => {
+    const { onStart } = show(backend("jdk:Piano"));
+    await screen.findByLabelText("Tempo in BPM");
+
+    fireEvent.change(screen.getByLabelText("Range"), { target: { value: "A0-C8" } });
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ range: "A0-C8" }), expect.anything());
+  });
+
   it("starts at level 0 with a few neighbouring notes", async () => {
     const { onStart } = show(backend("jdk:Piano"));
     await screen.findByLabelText("Tempo in BPM");

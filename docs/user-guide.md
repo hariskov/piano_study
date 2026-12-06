@@ -30,7 +30,8 @@ To remove it, run the file with `--uninstall`. Songs and settings are kept.
 2. Pick a **Level** from 0 to 10. Level 0 is five neighbouring notes, slow and short: the best place to start. Each level up adds something harder (bigger jumps, sharps and flats, both hands, faster). You can still change the settings one by one afterwards.
 3. **Wait** mode waits for the right key: best for beginners. **Tempo** mode keeps going with the metronome.
 4. **Display:** notes on the staff (like real sheet music) or note lanes (coloured blocks with note names). Both grow with the window: make it full screen to see the notes from the piano stool. On the staff, the key you are holding shows too: green when it is the right note, orange when it isn't, so you see where that key is written.
-5. Press the green **Start** (▶).
+5. **Range:** how many keys the notes can be on, from **1 octave** (13 keys, the easiest) through the usual keyboard sizes (25, 37, 49, 61, 73, 76 keys) to **88 keys**, the whole piano (the hardest). **Automatic** gives each hand two octaves, and each level brings its own range. **Custom…** takes any range, such as C3-G5. The range never goes past the keys your piano has.
+6. Press the green **Start** (▶).
 
 While playing, the keyboard at the bottom shows which key to press. The **Pause** (orange) and **Stop** (red) buttons are at the top. At the end, the results show how many were right, with **Practise again** (the green circular arrow).
 
