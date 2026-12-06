@@ -29,7 +29,7 @@ To remove it, run the file with `--uninstall`. Songs and settings are kept.
 1. Choose **Random notes** (one note) or **Chords** (stacked notes).
 2. Pick a **Level** from 0 to 10. Level 0 is five neighbouring notes, slow and short: the best place to start. Each level up adds something harder (bigger jumps, sharps and flats, both hands, faster). You can still change the settings one by one afterwards.
 3. **Wait** mode waits for the right key: best for beginners. **Tempo** mode keeps going with the metronome.
-4. **Display:** notes on the staff (like real sheet music) or note lanes (coloured blocks with note names).
+4. **Display:** notes on the staff (like real sheet music) or note lanes (coloured blocks with note names). Both grow with the window: make it full screen to see the notes from the piano stool.
 5. Press the green **Start** (▶).
 
 While playing, the keyboard at the bottom shows which key to press. The **Pause** (orange) and **Stop** (red) buttons are at the top. At the end, the results show how many were right, with **Practise again** (the green circular arrow).

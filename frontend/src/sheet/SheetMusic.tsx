@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
 import { followTo, type StepCursor } from "./scorePosition";
+import { sheetZoom } from "./sheetZoom";
 
 interface Props {
   xml: string;
@@ -32,7 +33,7 @@ export function SheetMusic({ xml, position }: Props) {
           setDisplay(
             new OpenSheetMusicDisplay(container.current, {
               backend: "svg",
-              autoResize: true,
+              autoResize: false,
               drawTitle: false,
               drawPartNames: true,
               followCursor: true,
@@ -51,6 +52,11 @@ export function SheetMusic({ xml, position }: Props) {
     };
   }, []);
 
+  const draw = (shown: OpenSheetMusicDisplay) => {
+    shown.zoom = sheetZoom(container.current?.clientWidth ?? 0);
+    shown.render();
+  };
+
   // The same display is reused when the score changes, as it does after every note on the exercise staff.
   useEffect(() => {
     if (!display) {
@@ -62,7 +68,7 @@ export function SheetMusic({ xml, position }: Props) {
     display.load(xml).then(
       () => {
         if (current) {
-          display.render();
+          draw(display);
           setOsmd(display);
         }
       },
@@ -76,6 +82,22 @@ export function SheetMusic({ xml, position }: Props) {
       current = false;
     };
   }, [display, xml]);
+
+  useEffect(() => {
+    if (!osmd) {
+      return;
+    }
+    let frame = 0;
+    const resized = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => draw(osmd));
+    };
+    window.addEventListener("resize", resized);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", resized);
+    };
+  }, [osmd]);
 
   useEffect(() => {
     if (!osmd) {

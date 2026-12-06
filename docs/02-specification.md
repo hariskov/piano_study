@@ -312,3 +312,4 @@ A style can instead be practised as a **left-hand pattern** on its chords, the p
 | NF-8 | **Testability:** the engine, importers and generator have automated tests that run without a MIDI device. |
 | NF-9 | **For young children:** the app is used by a 4-year-old who can't read yet, so every menu item and action button MUST carry a clear, colourful picture next to its words (play, pause, stop, songs, settings, …), large in the main menu. |
 | NF-10 | **Screen stays on:** while the app is open the screen does not dim, blank or lock for being idle, because playing the piano doesn't touch the computer. |
+| NF-11 | **Readable from the piano:** the notes (the staff, a song's sheet music and the note lanes) grow with the window, so on a full screen they can be read from the piano stool, not just at a laptop's size. |
