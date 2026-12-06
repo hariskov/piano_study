@@ -34,6 +34,7 @@ function show(onStart = vi.fn(), input: string | null = "jdk:Piano") {
     latencyOffsetMs: 0,
     instrument: 0,
     keySound: false,
+    hidden: [],
   }));
   render(
     <BackendContext.Provider value={fake.client}>

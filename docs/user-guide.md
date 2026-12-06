@@ -33,7 +33,7 @@ To remove it, run the file with `--uninstall`. Songs and settings are kept.
 5. **Range:** how many keys the notes can be on, from **1 octave** (13 keys, the easiest) through the usual keyboard sizes (25, 37, 49, 61, 73, 76 keys) to **88 keys**, the whole piano (the hardest). **Automatic** gives each hand two octaves, and each level brings its own range. **Custom…** takes any range, such as C3-G5. The range never goes past the keys your piano has.
 6. Press the green **Start** (▶).
 
-While playing, the keyboard at the bottom shows which key to press. The **Pause** (orange) and **Stop** (red) buttons are at the top. At the end, the results show how many were right, with **Practise again** (the green circular arrow).
+While playing, the keyboard at the bottom shows which key to press. The **Pause** (orange) and **Stop** (red) buttons are at the top, next to **Notes** and **Keyboard**: press them to hide or show the notes and the keyboard (a hidden one's button is greyed and struck through). Piano Player remembers this for next time. At the end, the results show how many were right, with **Practise again** (the green circular arrow).
 
 ## 3b. Chord styles
 

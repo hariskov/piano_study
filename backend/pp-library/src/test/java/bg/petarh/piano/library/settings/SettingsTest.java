@@ -3,6 +3,8 @@ package bg.petarh.piano.library.settings;
 import bg.petarh.piano.model.keyboard.KeyboardRange;
 import org.junit.jupiter.api.Test;
 
+import java.util.Set;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
@@ -19,6 +21,7 @@ class SettingsTest {
         assertThat(defaults.latencyOffsetMs()).isZero();
         assertThat(defaults.instrument()).isZero();
         assertThat(defaults.keySound()).isFalse();
+        assertThat(defaults.hidden()).isEmpty();
     }
 
     @Test
@@ -27,6 +30,16 @@ class SettingsTest {
 
         assertThat(settings.instrument()).isEqualTo(19);
         assertThat(settings.keySound()).isTrue();
+    }
+
+    @Test
+    void remembersWhatIsHiddenOnThePracticeScreen() {
+        assertThat(defaults.withHidden(Set.of("keyboard", "sheet")).hidden()).containsExactly("keyboard", "sheet");
+    }
+
+    @Test
+    void rejectsHidingSomethingThePracticeScreenDoesNotHave() {
+        assertThatIllegalArgumentException().isThrownBy(() -> defaults.withHidden(Set.of("tempo")));
     }
 
     @Test

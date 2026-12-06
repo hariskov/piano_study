@@ -187,6 +187,7 @@ export interface SettingsUpdate {
   latencyOffsetMs?: number;
   instrument?: number;
   keySound?: boolean;
+  hidden?: string[];
 }
 
 export interface SettingsView {
@@ -197,6 +198,7 @@ export interface SettingsView {
   latencyOffsetMs: number;
   instrument: number;
   keySound: boolean;
+  hidden: string[];
 }
 
 export interface SongDetails {

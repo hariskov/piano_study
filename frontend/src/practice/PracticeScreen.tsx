@@ -38,6 +38,8 @@ const EVENTS: readonly (keyof ApiEvents)[] = [
 
 const STAFF_HISTORY = 7;
 
+type Hideable = "keyboard" | "sheet";
+
 // Held keys show on the current note, or, with no note to show (as when guessing it), on a note of their own.
 function staffItems(history: readonly PlayedTarget[], target: TargetEvent | undefined, pressed: ReadonlySet<number>): StaffItem[] {
   const played: StaffItem[] = history.slice(-STAFF_HISTORY).map((item) => ({ target: item.target, state: item.result }));
@@ -64,6 +66,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
   const [history, setHistory] = useState<PastSession[]>([]);
   const [problem, setProblem] = useState<string>();
   const [range, setRange] = useState<KeyRange>(keyboardRange(undefined));
+  const [hidden, setHidden] = useState<readonly Hideable[]>([]);
   const virtual = params.input === VIRTUAL_KEYBOARD;
 
   useEffect(() => {
@@ -89,6 +92,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
 
   useEffect(() => {
     void client.request("settings.get", {}).then((settings) => {
+      setHidden(settings.hidden.filter((part): part is Hideable => part === "keyboard" || part === "sheet"));
       try {
         setRange(keyboardRange(params.input ? settings.keyboards[params.input] : undefined));
       } catch {
@@ -188,6 +192,13 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
     setTempo(bpm);
     void client.request("session.changeTempo", { bpm }).catch(() => undefined);
   };
+  const toggle = (part: Hideable) => {
+    const next = hidden.includes(part) ? hidden.filter((shown) => shown !== part) : [...hidden, part].sort();
+    setHidden(next);
+    void client.request("settings.update", { hidden: [...next] }).catch(() => undefined);
+  };
+  const showNotes = !hidden.includes("sheet");
+  const showKeyboard = !hidden.includes("keyboard");
   const target = practice.target;
   // Guess the note keeps the note to find hidden; notes already found are shown as usual.
   const guessing = params.playTargets === true;
@@ -205,6 +216,14 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
           {songTempo !== undefined && <span className="muted">{Math.round((tempo * 100) / songTempo)}% of the song</span>}
         </div>
         <div className="practice-buttons">
+          <button type="button" className="toggle" aria-pressed={showNotes} onClick={() => toggle("sheet")}>
+            <Icon name="sheet" />
+            Notes
+          </button>
+          <button type="button" className="toggle" aria-pressed={showKeyboard} onClick={() => toggle("keyboard")}>
+            <Icon name="devices" />
+            Keyboard
+          </button>
           {guessing && (
             <button type="button" className="primary" onClick={() => void client.request("session.replay", {}).catch(() => undefined)}>
               <Icon name="speaker" />
@@ -235,7 +254,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
           ))}
         </ul>
       )}
-      {sheet !== undefined && (
+      {sheet !== undefined && showNotes && (
         <SheetMusic xml={sheet} position={target ? scorePosition(target.start, section.start, section.passLength) : undefined} />
       )}
       <div className="practice-main">
@@ -253,7 +272,8 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
             </small>
           </div>
         )}
-        {onStaff ? <SheetMusic xml={staffMusicXml(staffItems(practice.history, shownTarget, practice.pressed))} /> : <NoteLanes history={practice.history} target={shownTarget} />}
+        {showNotes &&
+          (onStaff ? <SheetMusic xml={staffMusicXml(staffItems(practice.history, shownTarget, practice.pressed))} /> : <NoteLanes history={practice.history} target={shownTarget} />)}
         {practice.state === "COUNT_IN" && <div className="overlay">Get ready…</div>}
         {practice.state === "PAUSED" && <div className="overlay">Paused</div>}
         {practice.inputLost && (
@@ -281,6 +301,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
       </aside>
       )}
       </div>
+      {showKeyboard && (
       <div className="card keyboard-card">
         <PianoKeyboard
           low={range.low}
@@ -293,6 +314,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
         />
         {virtual && <p className="muted hint">Computer keys: A S D F G H J K L ; play C4–E5, W E T Y U O P the black keys.</p>}
       </div>
+      )}
     </section>
   );
 }

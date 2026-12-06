@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CHORD_LEVELS, EAR_LEVELS, NOTE_LEVELS, applyLevel, levelName } from "./levels";
 import { defaultSetup } from "./setupForm";
 
-const SETTINGS = { keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false };
+const SETTINGS = { keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: [] };
 
 describe("levels", () => {
   it("has levels 0 to 10 for random notes and for chords", () => {
