@@ -107,6 +107,20 @@ describe("LibraryScreen", () => {
     expect(fake.callsOf("library.preview")).toEqual([]);
   });
 
+  it("reads a PDF with the note reader before importing it", async () => {
+    const fake = backend([]).answer("pdf.status", () => ({ installed: true, downloadBytes: 78_048_872 }));
+    show(fake, vi.fn(async () => "/home/me/minuet.pdf"));
+    await screen.findByText(/No songs yet/);
+
+    fireEvent.click(screen.getByRole("button", { name: "Import…" }));
+
+    expect(await screen.findByLabelText("Import a PDF")).toBeTruthy();
+    await waitFor(() => expect(fake.callsOf("pdf.read")).toEqual([{ path: "/home/me/minuet.pdf" }]));
+    expect(fake.callsOf("library.import")).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByLabelText("Import a PDF")).toBeNull();
+  });
+
   it("shows a MIDI file's parts before importing it", async () => {
     const fake = midiBackend();
     show(fake, vi.fn(async () => "/home/me/Sonatina.mid"));

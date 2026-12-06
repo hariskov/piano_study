@@ -50,8 +50,9 @@ An ear game: the app plays a note and your child finds it on the keyboard. It's 
 
 ## 4. Songs (the books picture)
 
-- **Import…** (the folder with a plus) adds a song: a MIDI file (`.mid`) or MusicXML (`.musicxml`, `.mxl`). Free classics: see section 6.
+- **Import…** (the folder with a plus) adds a song: a MIDI file (`.mid`), MusicXML (`.musicxml`, `.mxl`) or printed sheet music as a PDF. Free classics: see section 6.
 - For a MIDI file, an import screen first shows the parts: untick the ones you don't want (for example the drums or a flute). If the piece starts with an **upbeat** (a few notes before the first full bar, like Für Elise), choose it, so the bar lines are right.
+- For a PDF, Piano Player reads the notes off the page with its note reader. The first time, it asks to download the note reader (about 78 MB, once; it works offline after that) and shows the progress. Reading takes about 20 seconds a page. Then it shows the notes it read: compare them with the PDF and press **Keep** (the green tick) to add the song, or **Discard**. Clean PDFs exported from a music program work best; scans and photos give more mistakes.
 - Click a song to see it, **Show sheet music** to see its notes, and **Practise** (▶) to play it:
   - **Part** and **Hands:** a child usually starts with the right hand only.
   - **Tempo:** start slowly (50–70 %) and speed up later.
@@ -80,4 +81,5 @@ These sites have free, public-domain classics that work with Piano Player:
 - **No sound:** choose an output on the Devices screen and press **Try it**. Check the computer's volume.
 - **The screen goes dark while playing:** Piano Player keeps the screen on while it is open. With some desktops this only works while its window is showing.
 - **"The music engine stopped":** Piano Player restarts its engine on its own and says so; a session in progress ends. If it keeps happening, close and restart Piano Player. The details are in `~/.local/state/piano-player/backend.log`.
+- **A PDF reads badly:** the note reader works best on clean, printed music. Try a sharper copy of the PDF, or look for the piece as MusicXML or MIDI instead (section 6). If the download of the note reader fails, press **Try again**.
 - **A converted MIDI song looks odd:** try a different **Snap notes to** value (1/8 for simple pieces) or set the upbeat, then import again.

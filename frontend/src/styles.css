@@ -1039,3 +1039,16 @@ label:has(> input[type="radio"]) > .icon {
   opacity: 0.55;
   text-decoration: line-through;
 }
+
+.pdf-progress {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.pdf-progress progress {
+  flex: 1;
+  height: 1rem;
+  accent-color: var(--accent);
+}
