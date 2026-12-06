@@ -208,6 +208,9 @@ function openWindow(app) {
 
   view.load_uri(screen ? `${page}#${screen}` : page);
   window.present();
+  // A child playing along doesn't touch the computer, so the screen would otherwise blank or lock mid-song.
+  // On Wayland GTK turns this into an idle inhibitor on the window, which holds while it is visible.
+  app.inhibit(window, Gtk.ApplicationInhibitFlags.IDLE, "Practising the piano");
 }
 
 const app = new Gtk.Application({ application_id: "bg.petarh.piano.Player", flags: Gio.ApplicationFlags.NON_UNIQUE });
