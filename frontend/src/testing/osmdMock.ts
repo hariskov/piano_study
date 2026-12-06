@@ -5,6 +5,7 @@ const STOPS = [0, 0.25, 0.5, 0.75, 1, 1.25];
 export class FakeOsmd {
   loaded?: string;
   rendered = false;
+  zoom = 1;
   readonly cursor = {
     shown: false,
     index: 0,

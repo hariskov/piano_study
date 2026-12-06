@@ -68,7 +68,7 @@ select {
 .app > main {
   flex: 1;
   padding: 1.5rem 2rem 2rem;
-  max-width: 1400px;
+  max-width: 1840px;
   width: 100%;
   margin: 0 auto;
 }
@@ -496,13 +496,13 @@ button:disabled {
 
 .lane {
   display: grid;
-  grid-template-columns: 6.5rem 1fr;
+  grid-template-columns: clamp(6.5rem, 9vw, 10rem) 1fr;
   align-items: center;
 }
 
 .lane-label {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: clamp(0.9rem, 1.1vw, 1.4rem);
 }
 
 .lane-track {
@@ -512,15 +512,17 @@ button:disabled {
   justify-content: flex-end;
   gap: 0.4rem;
   padding-right: 45%;
-  height: 3.2rem;
+  height: clamp(3.2rem, 6vw, 7rem);
   border-radius: 8px;
   background: var(--panel-raised);
   overflow: hidden;
 }
 
+/* The notes grow with the window, so they stay easy to read on a full screen. */
 .block {
   flex: none;
   min-width: 3.2rem;
+  font-size: clamp(1rem, 1.8vw, 2.4rem);
   padding: 0.35rem 0.6rem;
   border-radius: 6px;
   text-align: center;
@@ -548,7 +550,7 @@ button:disabled {
   background: var(--accent-soft);
   color: var(--accent);
   border: 1px solid var(--accent);
-  font-size: 1.15rem;
+  font-size: clamp(1.15rem, 2.3vw, 3rem);
 }
 
 .now-line {
@@ -666,6 +668,11 @@ button:disabled {
 
 .practice-main .stage {
   margin-bottom: 0;
+}
+
+/* Below a song's sheet music the stage needs no room of its own, so the keyboard stays on the screen. */
+.sheet-music + .practice-main .stage {
+  min-height: 0;
 }
 
 .adjust h3 {
@@ -901,7 +908,7 @@ fieldset.card {
 
 .sheet-music {
   margin-bottom: 1rem;
-  max-height: 22rem;
+  max-height: max(22rem, 50vh);
   overflow-y: auto;
   background: #f7f5ef;
   color: #14161b;
@@ -909,7 +916,7 @@ fieldset.card {
 
 .song-details .sheet-music {
   margin-top: 1rem;
-  max-height: 32rem;
+  max-height: max(32rem, 60vh);
 }
 
 .progress-note {

@@ -38,6 +38,25 @@ describe("SheetMusic", () => {
     expect(osmdInstances.at(-1)?.options.autoBeam).toBe(true);
   });
 
+  it("draws larger in a wider space and again when the window is resized", async () => {
+    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1200);
+    const before = osmdInstances.length;
+    render(<SheetMusic xml="<score-partwise/>" />);
+    await waitFor(() => expect(osmdInstances.length).toBeGreaterThan(before));
+    const osmd = osmdInstances.at(-1)!;
+    await waitFor(() => expect(osmd.rendered).toBe(true));
+    expect(osmd.zoom).toBe(1.5);
+    expect(osmd.options.autoResize).toBe(false);
+
+    width.mockReturnValue(1440);
+    osmd.rendered = false;
+    window.dispatchEvent(new Event("resize"));
+
+    await waitFor(() => expect(osmd.rendered).toBe(true));
+    expect(osmd.zoom).toBe(1.8);
+    width.mockRestore();
+  });
+
   it("hides the cursor without a position", async () => {
     render(<SheetMusic xml="<score-partwise/>" />);
 
