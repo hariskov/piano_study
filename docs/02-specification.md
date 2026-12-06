@@ -94,6 +94,7 @@ Tempo is set the same way everywhere (random mode and songs).
 | ID | Requirement |
 |---|---|
 | PDF-1 | (v2) The app MUST convert PDF → MusicXML using Audiveris. |
+| PDF-3 | (v2) Audiveris is not part of the app: the first PDF import MUST ask before downloading it (about 78 MB), show the progress, and check the download against a known checksum before using it. Later imports use the downloaded copy and work offline. |
 | PDF-2 | (v2) The app MUST show the recognised result for review before saving, and MAY offer basic fixes. |
 
 ---
@@ -306,7 +307,7 @@ A style can instead be practised as a **left-hand pattern** on its chords, the p
 | NF-1 | **Latency:** from a key press arriving in the backend to the feedback appearing in the UI should take under 20 ms in normal conditions. Scoring itself does not depend on UI delay (DEV-8). |
 | NF-2 | **Platform:** Linux x86-64 (any modern distribution with ALSA). |
 | NF-3 | **Packaging:** one self-contained executable file (a self-extracting shell script) that includes the Java runtime, the backend and the UI. The only system requirement is the desktop's web engine: GJS and WebKitGTK 6.0, which most current distributions ship (on openSUSE `gjs` and `typelib-1_0-WebKit-6_0`). |
-| NF-4 | **Offline and private:** works fully offline. The backend opens no network port; the UI talks to it only through the pipes of the child process it started. |
+| NF-4 | **Offline and private:** works fully offline, except for the one download of the note reader the first time a PDF is imported (PDF-3). The backend opens no network port; the UI talks to it only through the pipes of the child process it started. |
 | NF-5 | **Startup:** the main window appears within 3 s on a normal laptop. |
 | NF-6 | **Robustness:** a broken or unsupported file must never crash the app. It produces an error or import report instead. |
 | NF-7 | **Storage:** settings in `~/.config/piano-player/`, and the songs (`musicFiles/`) and progress in `~/.local/share/piano-player/`. Plain files and JSON, no database. |
