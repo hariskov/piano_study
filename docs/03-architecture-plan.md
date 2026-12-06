@@ -42,7 +42,7 @@ The backend does all the work: device handling, importing, generating notes, tim
 | Desktop window | **WebKitGTK 6.0**, opened by a ~130-line GJS script (`frontend/shell/piano-player.js`) | Uses the system's web engine, so the app ships no browser: Electron was 274 of the 340 MB unpacked. Needs `gjs` and WebKitGTK 6.0 installed on the user's system (openSUSE `typelib-1_0-WebKit-6_0`); decided 2026-11-28, when Electron was removed |
 | Notation (v1) | **VexFlow** or **OpenSheetMusicDisplay** (renders MusicXML directly, built on VexFlow) | Proper staff notation in canvas/SVG without writing a music engraver ourselves |
 | Packaging | **jlink** (trimmed Java runtime) + a self-extracting shell script | One self-contained executable built by a short script with only `tar` and `xz` (electron-builder was dropped: it added 266 npm packages; then the AppImage, which needed appimagetool) |
-| OMR (v2) | **Audiveris** | Open-source Java OMR, outputs MusicXML |
+| OMR (v2) | **Audiveris**, downloaded on first use | Open-source Java OMR, outputs MusicXML. It is 78 MB to download (187 MB unpacked) and AGPL-3.0, so it isn't in the bundle: the app fetches a pinned release once, when the user first imports a PDF (decided 2026-12-06) |
 
 ### 2.1 Why a web UI in a desktop window, and not a browser
 
@@ -83,7 +83,7 @@ domain        pp-model                        pure types, no I/O
 ports         pp-midi                         MIDI interfaces and virtual devices
 application   pp-engine, pp-generator         use cases; define ports (interfaces)
 adapters      pp-midi-jdk, pp-musicxml,       implement the ports
-              pp-import-midi, pp-library, pp-api
+              pp-import-midi, pp-import-pdf, pp-library, pp-api
 bootstrap     pp-app                          wiring, main()
 ```
 
@@ -117,7 +117,7 @@ piano-player/                      root parent pom: shared coordinates, Maven ve
 │   ├── pp-library/                song library, metadata, settings, progress
 │   ├── pp-api/                    JSON-RPC messages, dispatcher, stdio transport
 │   ├── pp-app/                    main(): wires everything together, CLI options
-│   └── pp-import-pdf/             (v2) Audiveris integration
+│   └── pp-import-pdf/             (v2) PDF → MusicXML: downloads and runs Audiveris
 └── frontend/                      React + TypeScript; shell/ (GJS window), e2e/; Maven runs npm
 
 ```
@@ -376,6 +376,14 @@ Implemented so far (`pp-import-midi`, step 1):
     - **Split:** every other piano part gets two staves, split by pitch at `MidiImportOptions.splitPoint` (default 60, middle C).
     - Other instruments keep one staff. Voices are assigned per staff.
   - Every step uses a fixed order, so the same file and options always give the same score (MID-7).
+
+## 6A. PDF import (`pp-import-pdf`)
+
+Audiveris reads the PDF and writes MusicXML; the library then imports that like any MusicXML file. The module depends only on the JDK (`java.net.http`); the network and the programs it runs sit behind `Downloader` and `Commands`, so its tests need neither.
+
+- `HttpDownloader`: Java's HTTP client, following redirects, writing to a file and reporting the bytes so far.
+- `DebArchive.extractData`: a `.deb` is an `ar` archive; this takes out its `data.tar.*` member in plain Java.
+- `ProcessCommands`: runs a program, reading its output while it runs, and stops it (with its child processes) after a timeout.
 
 ## 7. API (backend ↔ UI)
 
