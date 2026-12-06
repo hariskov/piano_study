@@ -218,6 +218,13 @@ test("practises the imported song to the results", async () => {
         if (nowPlaying() === shown) throw new Error("target did not move on");
       });
     }
+    if (played === 0) {
+      await waitFor(() => {
+        const heads = [...screen.getByLabelText("Sheet music").querySelectorAll<SVGElement>("svg *")];
+        if (!heads.some((head) => head.style.fill === "rgb(46, 158, 91)")) throw new Error("the played note isn't green on the sheet");
+      });
+      await screenshot("8b-song-played");
+    }
   }
 
   await expectText("Accuracy", "100%");

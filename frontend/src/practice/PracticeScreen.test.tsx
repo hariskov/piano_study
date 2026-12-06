@@ -310,6 +310,32 @@ describe("PracticeScreen", () => {
     await waitFor(() => expect(osmd.cursor.position).toBe(0.25));
   });
 
+  it("colours the played notes on a song's sheet music", async () => {
+    const fake = new FakeBackend()
+      .answer("session.start", () => ({ seed: 0, tempo: 120, songTempo: 120, notices: [] }))
+      .answer("library.musicXml", () => ({ xml: "<score-partwise>colours</score-partwise>" }))
+      .answer("settings.get", () => ({ input: "virtual:keyboard", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: [] }));
+    render(
+      <BackendContext.Provider value={fake.client}>
+        <PracticeScreen params={{ input: "virtual:keyboard", exercise: "song", songId: "x" }} onChangeSettings={vi.fn()} />
+      </BackendContext.Provider>,
+    );
+    await waitFor(() => expect(osmdInstances.at(-1)?.loaded).toBe("<score-partwise>colours</score-partwise>"));
+    const osmd = osmdInstances.at(-1)!;
+    const head = document.createElement("span");
+    osmd.cursor.under = [{ sourceNote: { halfTone: 55, isRest: () => false }, getNoteheadSVGs: () => [head] }];
+
+    act(() => fake.emit("session.target", { start: "0", notes: [{ pitch: "G4", midi: 67, hand: "RIGHT" }] }));
+    act(() => fake.emit("input", { type: "NOTE_ON", pitch: "G4", midi: 67, velocity: 70, t: 1 }));
+    await waitFor(() => expect(head.style.fill).toBe(STAFF_COLOURS.correct));
+    act(() => fake.emit("eval", { result: "CORRECT", pitch: "G4" }));
+    act(() => fake.emit("input", { type: "NOTE_OFF", pitch: "G4", midi: 67, velocity: 0, t: 2 }));
+    act(() => fake.emit("session.target", { start: "1/4", notes: [{ pitch: "E4", midi: 64, hand: "RIGHT" }] }));
+
+    await waitFor(() => expect(osmd.cursor.position).toBe(0.25));
+    expect(head.style.fill).toBe(STAFF_COLOURS.correct);
+  });
+
   it("loads the exercise's history for the results", async () => {
     const fake = backend();
     show(fake);

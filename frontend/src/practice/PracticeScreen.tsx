@@ -1,5 +1,5 @@
 import { Icon } from "../icons/Icon";
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useState } from "react";
 import { useBackend } from "../app/backendContext";
 import type { AdjustParams, ApiEvents, PastSession, SessionStartParams, TargetEvent } from "../api/protocol";
 import { PianoKeyboard } from "../keyboard/PianoKeyboard";
@@ -11,6 +11,7 @@ import { AccidentalsCheck, ChordLabelSelect, ChordTypeChecks, DisplaySelect, Han
 import { NoteLanes } from "./NoteLanes";
 import { SheetMusic } from "../sheet/SheetMusic";
 import { scorePosition } from "../sheet/scorePosition";
+import type { SheetMark } from "../sheet/sheetFeedback";
 import { staffMusicXml, type StaffItem } from "../sheet/staffMusicXml";
 import { targetLabel } from "./chordLabel";
 import { initialPractice, practiceReducer, type PlayedTarget, type PracticeAction } from "./practiceState";
@@ -155,6 +156,21 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
     };
   }, [client, virtual]);
 
+  const lastPlayed = practice.history.at(-1);
+  const sheetMark = useMemo<SheetMark | undefined>(
+    () =>
+      lastPlayed && {
+        position: scorePosition(lastPlayed.target.start, section.start, section.passLength),
+        state: lastPlayed.result,
+        midis: lastPlayed.target.notes.map((note) => note.midi),
+      },
+    [lastPlayed, section],
+  );
+  const heldTargetKeys = useMemo(() => {
+    const wanted = new Set(practice.target?.notes.map((note) => note.midi));
+    return new Set([...practice.pressed].filter((midi) => wanted.has(midi)));
+  }, [practice.pressed, practice.target]);
+
   if (problem) {
     return (
       <section className="screen">
@@ -255,7 +271,12 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
         </ul>
       )}
       {sheet !== undefined && showNotes && (
-        <SheetMusic xml={sheet} position={target ? scorePosition(target.start, section.start, section.passLength) : undefined} />
+        <SheetMusic
+          xml={sheet}
+          position={target ? scorePosition(target.start, section.start, section.passLength) : undefined}
+          mark={sheetMark}
+          held={heldTargetKeys}
+        />
       )}
       <div className="practice-main">
       <div className="stage card">

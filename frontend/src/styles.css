@@ -402,11 +402,12 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 1.25rem;
+  flex-wrap: wrap;
   margin-bottom: 1rem;
 }
 
 .practice-tempo {
-  flex: 1;
+  flex: 1 1 24rem;
 }
 
 .practice-tempo .tempo-presets {

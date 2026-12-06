@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { SheetMusic } from "./SheetMusic";
 import { osmdInstances } from "../testing/osmdMock";
+import { STAFF_COLOURS } from "./staffMusicXml";
 
 describe("SheetMusic", () => {
   it("draws the score and shows the cursor at the position", async () => {
@@ -55,6 +56,25 @@ describe("SheetMusic", () => {
     await waitFor(() => expect(osmd.rendered).toBe(true));
     expect(osmd.zoom).toBe(1.8);
     width.mockRestore();
+  });
+
+  it("colours the played note and the held key on the sheet", async () => {
+    const before = osmdInstances.length;
+    const head = document.createElement("span");
+    const { rerender } = render(<SheetMusic xml="<score-partwise/>" position={0} />);
+    await waitFor(() => expect(osmdInstances.length).toBeGreaterThan(before));
+    const osmd = osmdInstances.at(-1)!;
+    await waitFor(() => expect(osmd.cursor.shown).toBe(true));
+    osmd.cursor.under = [{ sourceNote: { halfTone: 48, isRest: () => false }, getNoteheadSVGs: () => [head] }];
+
+    rerender(<SheetMusic xml="<score-partwise/>" position={0} held={new Set([60])} />);
+    await waitFor(() => expect(head.style.fill).toBe(STAFF_COLOURS.correct));
+
+    rerender(<SheetMusic xml="<score-partwise/>" position={0} held={new Set()} />);
+    await waitFor(() => expect(head.style.fill).toBe(""));
+
+    rerender(<SheetMusic xml="<score-partwise/>" position={0.25} mark={{ position: 0, state: "missed", midis: [60] }} />);
+    await waitFor(() => expect(head.style.fill).toBe(STAFF_COLOURS.missed));
   });
 
   it("hides the cursor without a position", async () => {

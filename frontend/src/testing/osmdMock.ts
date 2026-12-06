@@ -24,6 +24,10 @@ export class FakeOsmd {
     reset() {
       this.index = 0;
     },
+    under: [] as { sourceNote: { halfTone: number; isRest(): boolean }; getNoteheadSVGs(): HTMLElement[] }[],
+    GNotesUnderCursor() {
+      return this.under;
+    },
     get Iterator() {
       const index = this.index;
       return { currentTimeStamp: { RealValue: STOPS[index] }, EndReached: index >= STOPS.length - 1 };
