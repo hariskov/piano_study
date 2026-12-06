@@ -6,7 +6,7 @@ import { FakeBackend } from "../testing/fakeBackend";
 import type { SettingsView } from "../api/protocol";
 
 function backend(): FakeBackend {
-  let saved: SettingsView = { input: "jdk:Piano", output: "jdk:Gervill", keyboards: { "jdk:Piano": "61" }, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false };
+  let saved: SettingsView = { input: "jdk:Piano", output: "jdk:Gervill", keyboards: { "jdk:Piano": "61" }, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: [] };
   return new FakeBackend()
     .answer("devices.list", () => ({
       inputs: [
@@ -65,7 +65,7 @@ describe("DevicesScreen", () => {
   });
 
   it("saves the input it shows as chosen when none was saved", async () => {
-    const fake = backend().answer("settings.get", () => ({ keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false }));
+    const fake = backend().answer("settings.get", () => ({ keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: [] }));
     show(fake);
     await screen.findByLabelText("Piano");
 

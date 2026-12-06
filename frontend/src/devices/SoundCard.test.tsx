@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { SoundCard } from "./SoundCard";
 import type { SettingsView } from "../api/protocol";
 
-const SETTINGS: SettingsView = { output: "jdk:Gervill", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 19, keySound: false };
+const SETTINGS: SettingsView = { output: "jdk:Gervill", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 19, keySound: false, hidden: [] };
 
 function show(settings: SettingsView = SETTINGS) {
   const onSave = vi.fn();

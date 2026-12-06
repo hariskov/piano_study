@@ -2,17 +2,20 @@ package bg.petarh.piano.library.settings;
 
 import bg.petarh.piano.model.keyboard.KeyboardRange;
 
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 record SettingsFile(String input, String output, Map<String, String> keyboards, Map<String, Integer> tempos,
-                    Integer latencyOffsetMs, Integer instrument, Boolean keySound) {
+                    Integer latencyOffsetMs, Integer instrument, Boolean keySound, List<String> hidden) {
 
     static SettingsFile of(Settings settings) {
         Map<String, String> keyboards = new TreeMap<>();
         settings.keyboards().forEach((device, range) -> keyboards.put(device, range.toString()));
         return new SettingsFile(settings.input().orElse(null), settings.output().orElse(null), keyboards,
-                new TreeMap<>(settings.tempos()), settings.latencyOffsetMs(), settings.instrument(), settings.keySound());
+                new TreeMap<>(settings.tempos()), settings.latencyOffsetMs(), settings.instrument(), settings.keySound(),
+                List.copyOf(settings.hidden()));
     }
 
     Settings toSettings() {
@@ -41,6 +44,9 @@ record SettingsFile(String input, String output, Map<String, String> keyboards, 
         }
         if (keySound != null) {
             settings = settings.withKeySound(keySound);
+        }
+        if (hidden != null) {
+            settings = settings.withHidden(hidden.stream().filter(Settings.HIDEABLE::contains).collect(Collectors.toSet()));
         }
         return settings;
     }

@@ -14,10 +14,10 @@ function backend(): FakeBackend {
   return new FakeBackend()
     .answer("session.start", () => ({ seed: 42, tempo: 80, notices: [] }))
     .answer("progress.history", () => ({ sessions: [] }))
-    .answer("settings.get", () => ({ input: "virtual:keyboard", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false }));
+    .answer("settings.get", () => ({ input: "virtual:keyboard", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: [] }));
 }
 
-const SETUP = { ...defaultSetup({ keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false }), tempo: 80 };
+const SETUP = { ...defaultSetup({ keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: [] }), tempo: 80 };
 
 function show(fake: FakeBackend, onSettings = vi.fn(), setup: Setup = SETUP, onSetupChange = vi.fn()) {
   const view = render(
@@ -96,6 +96,43 @@ describe("PracticeScreen", () => {
     await waitFor(() => expect(osmdInstances.at(-1)?.loaded).toContain(`<step>G</step>`));
     expect(osmdInstances.at(-1)?.loaded).toContain(`color="${STAFF_COLOURS.correct}"`);
     expect(osmdInstances.at(-1)?.loaded).toContain(`color="${STAFF_COLOURS.current}"`);
+  });
+
+  it("hides and shows the keyboard and the notes, and remembers it", async () => {
+    const fake = backend().answer("settings.update", (update) => ({
+      keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: update.hidden ?? [],
+    }));
+    show(fake);
+    await waitFor(() => expect(fake.callsOf("session.start")).toHaveLength(1));
+    act(() => fake.emit("session.target", { start: "0", notes: [{ pitch: "E4", midi: 64, hand: "RIGHT" }] }));
+    expect(await screen.findByLabelText(/^Keyboard /)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Keyboard" }));
+
+    expect(screen.queryByLabelText(/^Keyboard /)).toBeNull();
+    expect(screen.getByRole("button", { name: "Keyboard" }).getAttribute("aria-pressed")).toBe("false");
+    expect(fake.callsOf("settings.update")).toEqual([{ hidden: ["keyboard"] }]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Notes" }));
+
+    expect(screen.queryByLabelText("Sheet music")).toBeNull();
+    expect(fake.callsOf("settings.update").at(-1)).toEqual({ hidden: ["keyboard", "sheet"] });
+
+    fireEvent.click(screen.getByRole("button", { name: "Keyboard" }));
+
+    expect(screen.getByLabelText(/^Keyboard /)).toBeTruthy();
+  });
+
+  it("starts with what was hidden last time", async () => {
+    const fake = new FakeBackend()
+      .answer("session.start", () => ({ seed: 42, tempo: 80, notices: [] }))
+      .answer("settings.get", () => ({ keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: ["sheet"] }));
+    show(fake);
+    act(() => fake.emit("session.target", { start: "0", notes: [{ pitch: "E4", midi: 64, hand: "RIGHT" }] }));
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Notes" }).getAttribute("aria-pressed")).toBe("false"));
+    expect(screen.queryByLabelText("Sheet music")).toBeNull();
+    expect(screen.getByLabelText(/^Keyboard /)).toBeTruthy();
   });
 
   it("shows the key being held on the staff", async () => {
@@ -241,7 +278,7 @@ describe("PracticeScreen", () => {
     const fake = new FakeBackend()
       .answer("session.start", () => ({ seed: 0, tempo: 84, songTempo: 120, notices: ["3 notes outside your keyboard were moved by an octave"] }))
       .answer("library.musicXml", () => ({ xml: "<score-partwise/>" }))
-      .answer("settings.get", () => ({ input: "virtual:keyboard", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false }));
+      .answer("settings.get", () => ({ input: "virtual:keyboard", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: [] }));
     render(
       <BackendContext.Provider value={fake.client}>
         <PracticeScreen params={{ input: "virtual:keyboard", exercise: "song", songId: "x" }} onChangeSettings={vi.fn()} />
@@ -257,7 +294,7 @@ describe("PracticeScreen", () => {
     const fake = new FakeBackend()
       .answer("session.start", () => ({ seed: 0, tempo: 120, songTempo: 120, notices: [], sectionStart: "1/4", passLength: "1/2" }))
       .answer("library.musicXml", () => ({ xml: "<score-partwise>song</score-partwise>" }))
-      .answer("settings.get", () => ({ input: "virtual:keyboard", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false }));
+      .answer("settings.get", () => ({ input: "virtual:keyboard", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: [] }));
     render(
       <BackendContext.Provider value={fake.client}>
         <PracticeScreen params={{ input: "virtual:keyboard", exercise: "song", songId: "duet" }} onChangeSettings={vi.fn()} />

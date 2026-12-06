@@ -1032,3 +1032,9 @@ label:has(> input[type="radio"]) > .icon {
   margin: 0.25rem 0 0.5rem;
   line-height: 1.5;
 }
+
+/* A part that is hidden keeps its button, greyed and struck through, so it is clear how to bring it back. */
+.toggle[aria-pressed="false"] {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
