@@ -311,4 +311,4 @@ A style can instead be practised as a **left-hand pattern** on its chords, the p
 | NF-7 | **Storage:** settings in `~/.config/piano-player/`, and the songs (`musicFiles/`) and progress in `~/.local/share/piano-player/`. Plain files and JSON, no database. |
 | NF-8 | **Testability:** the engine, importers and generator have automated tests that run without a MIDI device. |
 | NF-9 | **For young children:** the app is used by a 4-year-old who can't read yet, so every menu item and action button MUST carry a clear, colourful picture next to its words (play, pause, stop, songs, settings, …), large in the main menu. |
-| NF-10 | **Screen stays on:** while the window is open and visible the screen does not dim, blank or lock for being idle, because playing the piano doesn't touch the computer. |
+| NF-10 | **Screen stays on:** while the app is open the screen does not dim, blank or lock for being idle, because playing the piano doesn't touch the computer. |
