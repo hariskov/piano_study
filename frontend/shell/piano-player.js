@@ -132,6 +132,22 @@ function chooseSong(window, view, id) {
   });
 }
 
+// Shells with their own idle timer, such as Noctalia, ignore Wayland idle inhibitors but honour logind's.
+// logind releases it when the returned file descriptor closes, so the descriptor list is kept for the app's lifetime.
+function inhibitIdleInLogind(log) {
+  try {
+    const [, fds] = Gio.DBus.system.call_with_unix_fd_list_sync(
+      "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Inhibit",
+      new GLib.Variant("(ssss)", ["idle", "Piano Player", "Practising the piano", "block"]),
+      new GLib.VariantType("(h)"), Gio.DBusCallFlags.NONE, -1, null, null,
+    );
+    return fds;
+  } catch (error) {
+    log(`Could not keep the screen awake through logind: ${error.message}`);
+    return null;
+  }
+}
+
 // PP_E2E names a test script to run in the page; see e2e/runner.ts.
 function runTests(content, view, backend) {
   const script = GLib.getenv("PP_E2E");
@@ -211,6 +227,7 @@ function openWindow(app) {
   // A child playing along doesn't touch the computer, so the screen would otherwise blank or lock mid-song.
   // On Wayland GTK turns this into an idle inhibitor on the window, which holds while it is visible.
   app.inhibit(window, Gtk.ApplicationInhibitFlags.IDLE, "Practising the piano");
+  app.logindInhibitor = inhibitIdleInLogind(log);
 }
 
 const app = new Gtk.Application({ application_id: "bg.petarh.piano.Player", flags: Gio.ApplicationFlags.NON_UNIQUE });
