@@ -21,6 +21,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.UnaryOperator;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -101,9 +102,6 @@ public final class MusicXmlReader {
         private final Map<String, String> partNames = new LinkedHashMap<>();
         private final Map<String, Integer> programs = new LinkedHashMap<>();
         private final List<PartReader> parts = new ArrayList<>();
-        private final TreeMap<Fraction, TimeSignature> timeSignatures = new TreeMap<>();
-        private final TreeMap<Fraction, KeySignature> keys = new TreeMap<>();
-        private final TreeMap<Fraction, Tempo> tempos = new TreeMap<>();
         private String workTitle;
         private String movementTitle;
         private String composer;
@@ -156,7 +154,7 @@ public final class MusicXmlReader {
         private void part(XMLStreamReader xml) throws XMLStreamException {
             String id = xml.getAttributeValue(null, "id");
             PartReader part = new PartReader(id, partNames.getOrDefault(id, id), programs.getOrDefault(id, 0), report,
-                    timeSignatures, keys, tempos);
+                    parts.isEmpty() ? List.of() : parts.getFirst().barSignatures());
             part.read(xml);
             parts.add(part);
         }
@@ -171,17 +169,59 @@ public final class MusicXmlReader {
             }
         }
 
+        // Each bar is as long as its longest part, and every part's bars start there, so a bar that is too long in
+        // one part delays all of them instead of pushing that part out of step for the rest of the piece.
         private Score score() {
             Score.Builder builder = Score.builder(title()).composer(blankToNull(composer));
-            Fraction length = parts.stream().map(PartReader::end).max(Fraction::compareTo).orElse(Fraction.ZERO);
-            parts.forEach(part -> builder.part(part.part()));
-            timeSignatures.forEach((at, signature) -> keepInside(at, length, () -> builder.timeSignature(at, signature)));
-            keys.forEach((at, key) -> keepInside(at, length, () -> builder.key(at, key)));
-            tempos.forEach((at, tempo) -> keepInside(at, length, () -> builder.tempo(at, tempo)));
-            if (!parts.isEmpty()) {
-                builder.measureStarts(parts.getFirst().measureStarts());
+            List<Fraction> starts = new ArrayList<>();
+            Fraction length = Fraction.ZERO;
+            for (Fraction bar : longestBars()) {
+                starts.add(length);
+                length = length.plus(bar);
+            }
+            TreeMap<Fraction, TimeSignature> timeSignatures = new TreeMap<>();
+            TreeMap<Fraction, KeySignature> keys = new TreeMap<>();
+            TreeMap<Fraction, Tempo> tempos = new TreeMap<>();
+            for (PartReader part : parts) {
+                UnaryOperator<Fraction> place = placer(part.measureStarts(), starts);
+                builder.part(part.part(place));
+                part.timeSignatures().forEach((at, signature) -> timeSignatures.put(place.apply(at), signature));
+                part.keys().forEach((at, key) -> keys.put(place.apply(at), key));
+                part.tempos().forEach((at, tempo) -> tempos.put(place.apply(at), tempo));
+            }
+            Fraction end = length;
+            timeSignatures.forEach((at, signature) -> keepInside(at, end, () -> builder.timeSignature(at, signature)));
+            keys.forEach((at, key) -> keepInside(at, end, () -> builder.key(at, key)));
+            tempos.forEach((at, tempo) -> keepInside(at, end, () -> builder.tempo(at, tempo)));
+            if (!starts.isEmpty()) {
+                builder.measureStarts(starts);
             }
             return builder.length(length).build();
+        }
+
+        private List<Fraction> longestBars() {
+            List<Fraction> longest = new ArrayList<>();
+            for (PartReader part : parts) {
+                List<Fraction> lengths = part.measureLengths();
+                for (int bar = 0; bar < lengths.size(); bar++) {
+                    if (bar == longest.size()) {
+                        longest.add(lengths.get(bar));
+                    } else if (lengths.get(bar).compareTo(longest.get(bar)) > 0) {
+                        longest.set(bar, lengths.get(bar));
+                    }
+                }
+            }
+            return longest;
+        }
+
+        private static UnaryOperator<Fraction> placer(List<Fraction> ownStarts, List<Fraction> starts) {
+            return at -> {
+                int bar = ownStarts.size() - 1;
+                while (bar > 0 && ownStarts.get(bar).compareTo(at) > 0) {
+                    bar--;
+                }
+                return bar < 0 ? at : starts.get(bar).plus(at.minus(ownStarts.get(bar)));
+            };
         }
 
         private static void keepInside(Fraction at, Fraction length, Runnable add) {
