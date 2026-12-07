@@ -66,7 +66,7 @@ No params. Result: `{"installed":false,"downloadBytes":78048872}`: whether the n
 No params. Result `null` straight away; the download and install run in the background and report `pdf.installProgress` (at most once per whole percent) and then `pdf.installed`. If it is already installed, `pdf.installed` follows at once.
 
 ### `pdf.read`
-Params `{"path":"/home/me/minuet.pdf"}`. Result `null` straight away; the note reader runs in the background (about 20 s a page) and sends `pdf.read`. A path that isn't a `.pdf` gives -32602, a missing file -32003, and -32005 if the note reader isn't installed. To keep the result, call `library.import` with the event's `musicXmlPath`.
+Params `{"path":"/home/me/minuet.pdf"}`. Result `null` straight away; the note reader runs in the background (about 20 s a page) and sends `pdf.read`. A path that isn't a `.pdf` gives -32602, a missing file -32003, and -32005 if the note reader isn't installed. To keep the result, call `library.import` with the event's `musicXmlPath`. That file stays until the next `pdf.read`, which removes it; readings left over from earlier days are removed when the backend starts.
 
 ### `settings.get`
 No params. Result: `{"input":"jdk:Piano","output":"jdk:Gervill","keyboards":{"jdk:Piano":"A0-C8"},"tempos":{"wait":72,"tempo":100},"latencyOffsetMs":0,"instrument":0,"keySound":false,"hidden":[]}`. `instrument` is the General MIDI program (0–127, 0 the grand piano) the keys you play sound with, and `keySound` whether they are played through the output (DEV-13/14). `hidden` lists the parts of the practice screen the user hid: `keyboard` and `sheet` (the notes), sorted. Fields that were never set are left out.

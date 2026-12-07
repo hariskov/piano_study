@@ -21,7 +21,12 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
+import java.util.stream.Stream;
+import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.Locale;
 import java.util.concurrent.Executor;
 
@@ -62,6 +67,7 @@ public final class PdfMethods {
     public static final ApiEvent<PdfRead> READ = ApiEvent.of("pdf.read", PdfRead.class);
 
     private static final int PERCENT = 100;
+    private static final String READING_PREFIX = "piano-player-pdf-";
 
     private PdfMethods() {
     }
@@ -93,6 +99,14 @@ public final class PdfMethods {
     }
 
     public static void register(RpcServer server, Tools tools, EventSink events, Executor background) {
+        register(server, tools, events, background, Path.of(System.getProperty("java.io.tmpdir")));
+    }
+
+    // A reading stays until the next one, as the review screen keeps it from its file; earlier ones, also those a
+    // closed app left behind, go.
+    public static void register(RpcServer server, Tools tools, EventSink events, Executor background, Path readings) {
+        clearOldReadings(readings);
+        List<Path> earlier = new ArrayList<>();
         server.register("pdf.status", Void.class, PdfStatus.class,
                 ignored -> new PdfStatus(tools.installed(), tools.downloadBytes()));
         server.register("pdf.install", Void.class, Void.class, ignored -> {
@@ -104,7 +118,7 @@ public final class PdfMethods {
             if (!tools.installed()) {
                 throw new RpcException(NOT_INSTALLED, "The note reader isn't installed yet");
             }
-            background.execute(() -> READ.send(events, read(tools, pdf)));
+            background.execute(() -> READ.send(events, read(tools, pdf, readings, earlier)));
             return null;
         });
     }
@@ -125,9 +139,16 @@ public final class PdfMethods {
         }
     }
 
-    private static PdfRead read(Tools tools, Path pdf) {
+    private static PdfRead read(Tools tools, Path pdf, Path readings, List<Path> earlier) {
         try {
-            Path folder = Files.createTempDirectory("piano-player-pdf-");
+            synchronized (earlier) {
+                earlier.forEach(PdfMethods::deleteQuietly);
+                earlier.clear();
+            }
+            Path folder = Files.createTempDirectory(readings, READING_PREFIX);
+            synchronized (earlier) {
+                earlier.add(folder);
+            }
             Path recognised = tools.read(pdf, folder);
             byte[] xml = OctaveShifts.toSoundingPitch(new MusicXmlReader().scoreXml(recognised));
             String name = recognised.getFileName().toString();
@@ -140,6 +161,33 @@ public final class PdfMethods {
         } catch (IOException | RuntimeException e) {
             return new PdfRead(pdf.toString(), null, null, List.of(),
                     "The music read from " + pdf.getFileName() + " couldn't be opened: " + e.getMessage());
+        }
+    }
+
+    private static void clearOldReadings(Path readings) {
+        Instant dayAgo = Instant.now().minus(Duration.ofDays(1));
+        try (Stream<Path> found = Files.list(readings)) {
+            found.filter(path -> path.getFileName().toString().startsWith(READING_PREFIX))
+                    .filter(path -> modifiedBefore(path, dayAgo))
+                    .forEach(PdfMethods::deleteQuietly);
+        } catch (IOException ignored) {
+            // Clearing up is best effort; a missing or unreadable folder leaves nothing to do.
+        }
+    }
+
+    private static boolean modifiedBefore(Path path, Instant time) {
+        try {
+            return Files.getLastModifiedTime(path).toInstant().isBefore(time);
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private static void deleteQuietly(Path folder) {
+        try (Stream<Path> paths = Files.walk(folder)) {
+            paths.sorted(Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
+        } catch (IOException ignored) {
+            // Clearing up is best effort; what can't be deleted now goes a day later.
         }
     }
 
