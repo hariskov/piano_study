@@ -7,6 +7,7 @@ export class FakeOsmd {
   rendered = false;
   zoom = 1;
   readonly cursor = {
+    cursorElement: document.createElement("img"),
     shown: false,
     index: 0,
     get position() {

@@ -21,6 +21,21 @@ describe("SheetMusic", () => {
     expect(screen.getByLabelText("Sheet music")).toBeTruthy();
   });
 
+  it("scrolls only the sheet to keep the cursor in view, so the page stays where it is", async () => {
+    const { rerender } = render(<SheetMusic xml="<score-partwise/>" position={0} />);
+    await waitFor(() => expect(osmdInstances.at(-1)?.rendered).toBe(true));
+    const osmd = osmdInstances.at(-1)!;
+    expect(osmd.options.followCursor).toBe(false);
+    const sheet = screen.getByLabelText("Sheet music");
+    Object.defineProperty(sheet, "clientHeight", { value: 400 });
+    sheet.getBoundingClientRect = () => ({ top: 100, height: 400 }) as DOMRect;
+    osmd.cursor.cursorElement.getBoundingClientRect = () => ({ top: 600, height: 100 }) as DOMRect;
+
+    rerender(<SheetMusic xml="<score-partwise/>" position={1} />);
+
+    await waitFor(() => expect(sheet.scrollTop).toBe(350));
+  });
+
   it("draws a changed score in the same display", async () => {
     const { rerender } = render(<SheetMusic xml="<score-partwise>one</score-partwise>" />);
     await waitFor(() => expect(osmdInstances.at(-1)?.loaded).toBe("<score-partwise>one</score-partwise>"));
