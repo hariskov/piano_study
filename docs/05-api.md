@@ -106,6 +106,7 @@ Starts a random-notes or chord session. Only one session runs at a time. Leaving
 | `pattern` | none | chords with a `progression`: a left-hand pattern played on each bar's chord instead of the chords themselves, in 4/4 (needs the left hand; with both hands the right hand holds each bar's chord): `boogie` (walking bass root 3 5 6 ♭7 6 5 3 in eighths), `shuffle` (quarter-note pairs root+5, root+6, root+♭7, root+6), `stride` (quarters: bass root, chord, bass fifth, chord), `alberti` (eighths root 5 3 5 of the chord's own notes), `rootfifth` (half notes). Every target is named with its bar's chord, and notes of the chord are spelled from it. Without a `progression`, or with an unknown pattern, -32602 |
 | `inversions` | `[0]` | chords: 0–3 (a chord only uses the inversions it has: a power chord 0–1, a triad 0–2) |
 | `songId` | required for songs | song id from `library.list` |
+| `songFile` | none | songs, `listen` mode only: a MusicXML file to play instead of a library song, such as the `musicXmlPath` of a `pdf.read` result, to hear it before keeping it. Another mode gives -32602, an unreadable file -32003. Nothing is saved to the history |
 | `part` | first part | songs: part id from `library.open` |
 | `tempoPercent` | 100 | songs: the song's own tempos, scaled (its tempo changes stay in proportion) |
 | `outOfRange` | `"shift"` | songs: notes outside the keyboard are moved by octaves (`"shift"`) or left out (`"skip"`) |

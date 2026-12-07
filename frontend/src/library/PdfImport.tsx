@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "../icons/Icon";
 import { useBackend } from "../app/backendContext";
 import type { PdfRead, SongSummary } from "../api/protocol";
 import { SheetMusic } from "../sheet/SheetMusic";
+import { scorePosition } from "../sheet/scorePosition";
+import { practiceDevices, type PracticeDevices } from "../devices/practiceDevices";
 
 interface Props {
   path: string;
@@ -28,6 +30,10 @@ export function PdfImport({ path, onImported, onCancel }: Props) {
   const client = useBackend();
   const [stage, setStage] = useState<Stage>({ kind: "checking" });
   const [busy, setBusy] = useState(false);
+  const [devices, setDevices] = useState<PracticeDevices>();
+  const [listening, setListening] = useState(false);
+  const [position, setPosition] = useState<number>();
+  const playing = useRef(false);
 
   const read = () => {
     setStage({ kind: "reading" });
@@ -66,8 +72,65 @@ export function PdfImport({ path, onImported, onCancel }: Props) {
     return () => stops.forEach((stop) => stop());
   }, [client, path]);
 
+  const reviewing = stage.kind === "review";
+  useEffect(() => {
+    if (!reviewing) {
+      return;
+    }
+    void Promise.all([client.request("settings.get", {}), client.request("devices.list", {})]).then(([saved, connected]) =>
+      setDevices(practiceDevices(saved, {
+        inputs: connected.inputs.map((device) => device.id),
+        outputs: connected.outputs.map((device) => device.id),
+      })),
+    );
+    const stops = [
+      client.on("session.target", (target) => playing.current && setPosition(scorePosition(target.start, undefined, undefined))),
+      client.on("session.summary", () => {
+        playing.current = false;
+        setListening(false);
+        setPosition(undefined);
+      }),
+    ];
+    return () => {
+      stops.forEach((stop) => stop());
+      if (playing.current) {
+        void client.request("session.stop", {});
+      }
+    };
+  }, [client, reviewing]);
+
+  const listen = async (musicXmlPath: string) => {
+    if (!devices?.output) {
+      return;
+    }
+    try {
+      await client.request("session.start", {
+        input: devices.input, exercise: "song", songFile: musicXmlPath, mode: "listen", countIn: 0, playback: devices.output,
+      });
+      playing.current = true;
+      setListening(true);
+    } catch (error) {
+      setStage({ kind: "failed", message: (error as Error).message, retry: "read" });
+    }
+  };
+
+  const stopListening = async () => {
+    if (playing.current) {
+      playing.current = false;
+      setListening(false);
+      setPosition(undefined);
+      await client.request("session.stop", {});
+    }
+  };
+
+  const discard = () => {
+    void stopListening();
+    onCancel();
+  };
+
   const keep = async (musicXmlPath: string) => {
     setBusy(true);
+    await stopListening();
     try {
       onImported(await client.request("library.import", { path: musicXmlPath }));
     } catch (error) {
@@ -109,14 +172,30 @@ export function PdfImport({ path, onImported, onCancel }: Props) {
               ))}
             </ul>
           )}
-          {stage.read.xml && <SheetMusic xml={stage.read.xml} />}
+          {devices && !devices.output && (
+            <p className="muted">To listen first, choose a sound output on the Devices screen.</p>
+          )}
+          {stage.read.xml && <SheetMusic xml={stage.read.xml} position={position} />}
         </>
       )}
       <div className="actions">
-        <button type="button" onClick={onCancel}>
+        <button type="button" onClick={discard}>
           <Icon name="cancel" />
           {stage.kind === "review" ? "Discard" : "Cancel"}
         </button>
+        {stage.kind === "review" && stage.read.musicXmlPath && (
+          listening ? (
+            <button type="button" onClick={() => void stopListening()}>
+              <Icon name="stop" />
+              Stop
+            </button>
+          ) : (
+            <button type="button" disabled={!devices?.output} onClick={() => void listen(stage.read.musicXmlPath!)}>
+              <Icon name="speaker" />
+              Listen
+            </button>
+          )
+        )}
         {stage.kind === "offer" && (
           <button type="button" className="primary" onClick={install}>
             <Icon name="import" />

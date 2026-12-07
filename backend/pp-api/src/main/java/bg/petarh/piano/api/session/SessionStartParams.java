@@ -23,6 +23,7 @@ public record SessionStartParams(
         List<String> chordTypes,
         List<Integer> inversions,
         String songId,
+        String songFile,
         String part,
         String outOfRange,
         Integer tempoPercent,
@@ -40,7 +41,7 @@ public record SessionStartParams(
         return new SessionStartParams(input, exercise, mode, tempo, key, or(change.hands(), hands), range, keyboard,
                 noteValue, time, notes, countIn, seed, metronome, or(change.level(), level),
                 or(change.accidentals(), accidentals), or(change.mixed(), mixed),
-                or(change.chordTypes(), chordTypes), or(change.inversions(), inversions), songId, part, outOfRange,
+                or(change.chordTypes(), chordTypes), or(change.inversions(), inversions), songId, songFile, part, outOfRange,
                 tempoPercent, playback, fromBar, toBar, repeats, playOtherHand, playbackVolume, playTargets, progression, pattern);
     }
 

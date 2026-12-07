@@ -182,6 +182,7 @@ export interface SessionStartParams {
   chordTypes?: string[];
   inversions?: number[];
   songId?: string;
+  songFile?: string;
   part?: string;
   outOfRange?: string;
   tempoPercent?: number;

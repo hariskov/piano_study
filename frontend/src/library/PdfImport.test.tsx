@@ -23,10 +23,28 @@ function show(fake: FakeBackend) {
   return { onImported, onCancel };
 }
 
-function backend(installed: boolean): FakeBackend {
+function backend(installed: boolean, speakers = true): FakeBackend {
+  const output = speakers ? "jdk:Gervill" : undefined;
   return new FakeBackend()
     .answer("pdf.status", () => ({ installed, downloadBytes: 78_048_872 }))
-    .answer("library.import", () => SONG);
+    .answer("library.import", () => SONG)
+    .answer("settings.get", () => ({ output, keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: [] }))
+    .answer("devices.list", () => ({
+      inputs: [{ id: "jdk:Piano", name: "Piano", description: "" }],
+      outputs: output ? [{ id: output, name: "Gervill", description: "" }] : [],
+    }));
+}
+
+const READ = {
+  pdf: PDF, musicXmlPath: "/tmp/pdf-1/minuet.musicxml", xml: "<score-partwise>minuet</score-partwise>", warnings: [],
+};
+
+async function review(fake: FakeBackend) {
+  const shown = show(fake);
+  await waitFor(() => expect(fake.callsOf("pdf.read")).toHaveLength(1));
+  act(() => fake.emit("pdf.read", READ));
+  await screen.findByRole("button", { name: "Keep" });
+  return shown;
 }
 
 describe("PdfImport", () => {
@@ -88,6 +106,46 @@ describe("PdfImport", () => {
 
     expect(screen.queryByText("No music")).toBeNull();
     expect(screen.getByText(/Reading the notes/)).toBeTruthy();
+  });
+
+  it("plays the recognised music before it is kept", async () => {
+    const fake = backend(true);
+    await review(fake);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Listen" }));
+
+    await waitFor(() => expect(fake.callsOf("session.start")).toEqual([{
+      input: "jdk:Piano", exercise: "song", songFile: "/tmp/pdf-1/minuet.musicxml", mode: "listen", countIn: 0,
+      playback: "jdk:Gervill",
+    }]));
+    fireEvent.click(await screen.findByRole("button", { name: "Stop" }));
+    await waitFor(() => expect(fake.callsOf("session.stop")).toHaveLength(1));
+    act(() => fake.emit("session.summary", {
+      timed: false, completedTargets: 0, correctNotes: 0, wrongKeys: 0, perfect: 0, good: 0, ok: 0, missed: 0,
+      accuracyPercent: 0, elapsedMs: 0, passes: [],
+    }));
+    expect(await screen.findByRole("button", { name: "Listen" })).toBeTruthy();
+  });
+
+  it("stops playing before keeping or discarding", async () => {
+    const fake = backend(true);
+    const { onImported } = await review(fake);
+    fireEvent.click(await screen.findByRole("button", { name: "Listen" }));
+    await screen.findByRole("button", { name: "Stop" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Keep" }));
+
+    await waitFor(() => expect(onImported).toHaveBeenCalled());
+    expect(fake.calls.map((call) => call.method).filter((method) => method === "session.stop" || method === "library.import"))
+      .toEqual(["session.stop", "library.import"]);
+  });
+
+  it("can't play without a sound output", async () => {
+    await review(backend(true, false));
+
+    const listen = await screen.findByRole("button", { name: "Listen" });
+    await waitFor(() => expect((listen as HTMLButtonElement).disabled).toBe(true));
+    expect(screen.getByText(/choose a sound output on the Devices screen/i)).toBeTruthy();
   });
 
   it("says when the download fails", async () => {
