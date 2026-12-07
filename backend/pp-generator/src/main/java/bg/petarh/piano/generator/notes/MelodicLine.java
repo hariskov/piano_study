@@ -1,6 +1,5 @@
 package bg.petarh.piano.generator.notes;
 
-import bg.petarh.piano.model.note.Hand;
 import bg.petarh.piano.model.pitch.Pitch;
 
 import java.util.List;
@@ -9,7 +8,6 @@ import java.util.stream.IntStream;
 
 final class MelodicLine {
 
-    private static final int SMALL_RANGE_NOTES = 8;
     private static final int LARGEST_STEP = 2;
     private static final int LARGEST_JUMP_SEMITONES = 12;
 
@@ -22,8 +20,8 @@ final class MelodicLine {
         this.level = level;
     }
 
-    static MelodicLine of(List<Pitch> handPitches, Hand hand, Level level) {
-        return new MelodicLine(level == Level.ONE ? nearMiddle(handPitches, hand) : handPitches, level);
+    static MelodicLine of(List<Pitch> handPitches, Level level) {
+        return new MelodicLine(handPitches, level);
     }
 
     Pitch next(RandomGenerator random) {
@@ -43,10 +41,5 @@ final class MelodicLine {
             case TWO, THREE, FOUR, FIVE -> Math.abs(pitches.get(candidate).midiNumber() - pitches.get(position).midiNumber())
                     <= LARGEST_JUMP_SEMITONES;
         };
-    }
-
-    private static List<Pitch> nearMiddle(List<Pitch> pitches, Hand hand) {
-        int size = Math.min(SMALL_RANGE_NOTES, pitches.size());
-        return hand == Hand.RIGHT ? pitches.subList(0, size) : pitches.subList(pitches.size() - size, pitches.size());
     }
 }

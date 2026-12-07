@@ -192,7 +192,7 @@ While playing, random notes can change their hands, level, sharps and flats and 
 | 5 | Both hands moving independently, any chord from the chosen chord types |
 
 Level details:
-- Level 1: the first note is anywhere in a window of 8 notes of the key (an octave). For the right hand the window starts at the bottom of the range; for the left hand it ends at the top. Each next note is a 2nd or 3rd away (one or two notes of the key), never the same note again.
+- Level 1: the first note is anywhere in the range, and each next note is a 2nd or 3rd away (one or two notes of the key), never the same note again, so the notes wander over the whole range by steps. The easiest difficulties keep the range small themselves (C4–G4, then C4–C5); a range the player chooses is used in full.
 - Level 2: any note in the range, up to an octave (12 semitones) away from the previous one, never the same note again.
 - Level 3: like level 2, and about 1 in 4 notes gets a second note of the key played with it, a 3rd to a 6th away (below it for the right hand, above it for the left hand).
 - Level 4: like level 3, and about 1 in 4 notes is a 3-note chord built in 3rds from the notes of the key (below for the right hand, above for the left hand). If a 2nd or 3rd note doesn't fit in the range, the note is played alone.

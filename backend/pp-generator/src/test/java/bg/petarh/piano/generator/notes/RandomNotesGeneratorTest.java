@@ -99,10 +99,17 @@ class RandomNotesGeneratorTest {
     }
 
     @Test
-    void levelOneStaysWithinAnOctaveOfNotes() {
-        List<NoteEvent> notes = notes(rightHand(Level.ONE, KeySignature.major("C")), 9, 32);
+    void levelOneWandersOverTheWholeChosenRange() {
+        RandomNotesSettings settings = new RandomNotesSettings(Set.of(Hand.RIGHT), range("C3", "C6"),
+                KeyboardRange.fullPiano(), KeySignature.major("C"), NoteValue.QUARTER,
+                TimeSignature.COMMON_TIME, Level.ONE);
 
-        assertThat(notes).extracting(NoteEvent::pitch).allMatch(pitch -> pitch.compareTo(Pitch.parse("C5")) <= 0);
+        List<NoteEvent> notes = notes(settings, 9, 64);
+
+        assertThat(notes).extracting(NoteEvent::pitch)
+                .allMatch(pitch -> pitch.compareTo(Pitch.parse("C3")) >= 0 && pitch.compareTo(Pitch.parse("C6")) <= 0)
+                .anyMatch(pitch -> pitch.compareTo(Pitch.parse("C4")) < 0)
+                .anyMatch(pitch -> pitch.compareTo(Pitch.parse("C5")) > 0);
     }
 
     @Test

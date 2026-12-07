@@ -33,7 +33,7 @@ public final class RandomNotesGenerator {
         for (Hand hand : handOrder) {
             List<Pitch> scale = HandPitches.forHand(settings, hand);
             List<Pitch> allPitches = HandPitches.allForHand(settings, hand);
-            lines.put(hand, MelodicLine.of(settings.playsAccidentals() ? allPitches : scale, hand, settings.level()));
+            lines.put(hand, MelodicLine.of(settings.playsAccidentals() ? allPitches : scale, settings.level()));
             KeyboardRange handRange = KeyboardRange.of(allPitches.getFirst(), allPitches.getLast());
             harmonies.put(hand, Harmony.of(scale, handRange, hand, settings.level(),
                     settings.options().chordTypes(), settings.playsAccidentals()));
