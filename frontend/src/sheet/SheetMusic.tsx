@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
 import { SheetFeedback, type NoteCursor, type SheetMark } from "./sheetFeedback";
+import { ownHead } from "./ownHead";
 import { sheetScrollTop } from "./sheetScroll";
+import { ledgerLines, staffStepsBetween } from "./staffSteps";
 import { sheetZoom } from "./sheetZoom";
 
 interface Props {
@@ -9,6 +11,7 @@ interface Props {
   position?: number;
   mark?: SheetMark;
   held?: ReadonlySet<number>;
+  wrong?: ReadonlySet<number>;
 }
 
 const NO_KEYS: ReadonlySet<number> = new Set();
@@ -16,8 +19,72 @@ const NO_KEYS: ReadonlySet<number> = new Set();
 const MIDI_OF_HALF_TONE = 12;
 
 interface DrawnNote {
-  sourceNote: { halfTone: number; isRest(): boolean };
+  sourceNote: { halfTone: number; isRest(): boolean; Pitch?: { FundamentalNote: number; Octave: number } };
   getNoteheadSVGs(): HTMLElement[];
+  Clef?(): { ClefType: number; Line: number };
+  parentVoiceEntry?: { notes: { sourceNote: { halfTone: number } }[] };
+}
+
+function headOf(note: DrawnNote): HTMLElement | undefined {
+  const chord = note.parentVoiceEntry?.notes.map((other) => other.sourceNote.halfTone) ?? [note.sourceNote.halfTone];
+  return ownHead(note.getNoteheadSVGs(), chord, note.sourceNote.halfTone);
+}
+
+// OSMD counts octaves from 3 below MusicXML's, and draws a staff space 10 units high.
+const OCTAVE_XML_DIFFERENCE = 3;
+const HALF_SPACE = 5;
+const BLACK_KEYS = new Set([1, 3, 6, 8, 10]);
+const SVG = "http://www.w3.org/2000/svg";
+
+function paintHead(head: Element, colour: string | undefined) {
+  (head as HTMLElement).style.fill = colour ?? "";
+  (head as HTMLElement).style.stroke = colour ?? "";
+}
+
+function svg(name: string, attributes: Record<string, string | number>): SVGElement {
+  const element = document.createElementNS(SVG, name);
+  Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, String(value)));
+  return element;
+}
+
+function ghostOf(note: DrawnNote, midi: number, colour: string, aside: boolean): () => void {
+  const head = headOf(note);
+  const pitch = note.sourceNote.Pitch;
+  if (!head?.parentNode || !pitch) {
+    return () => undefined;
+  }
+  const written = { letter: pitch.FundamentalNote, octave: pitch.Octave + OCTAVE_XML_DIFFERENCE };
+  const box = "getBBox" in head ? (head as unknown as SVGGraphicsElement).getBBox() : undefined;
+  const shift = box && aside ? box.width * 1.1 : 0;
+  const ghost = svg("g", { class: "wrong-key" });
+  const placed = svg("g", { transform: `translate(${shift} ${-staffStepsBetween(written, midi) * HALF_SPACE})` });
+  const copy = head.cloneNode(true) as Element;
+  paintHead(copy, colour);
+  placed.appendChild(copy);
+  if (box) {
+    if (BLACK_KEYS.has(midi % 12)) {
+      const sharp = svg("text", { x: box.x - box.width * 0.9, y: box.y + box.height * 0.9, "font-size": box.height * 2, fill: colour });
+      sharp.textContent = "♯";
+      placed.appendChild(sharp);
+    }
+    const clef = note.Clef?.();
+    const middle = box.y + box.height / 2;
+    (clef ? ledgerLines(written, { sign: clef.ClefType, line: clef.Line }, midi) : []).forEach((step) =>
+      ghost.appendChild(
+        svg("line", {
+          x1: shift + box.x - box.width * 0.3,
+          x2: shift + box.x + box.width * 1.3,
+          y1: middle - step * HALF_SPACE,
+          y2: middle - step * HALF_SPACE,
+          stroke: colour,
+          "stroke-width": 1.4,
+        }),
+      ),
+    );
+  }
+  ghost.appendChild(placed);
+  head.parentNode.appendChild(ghost);
+  return () => ghost.remove();
 }
 
 function noteCursor(osmd: OpenSheetMusicDisplay): NoteCursor {
@@ -32,16 +99,18 @@ function noteCursor(osmd: OpenSheetMusicDisplay): NoteCursor {
         .filter((note) => !note.sourceNote.isRest())
         .map((note) => ({
           midi: note.sourceNote.halfTone + MIDI_OF_HALF_TONE,
-          paint: (colour) =>
-            note.getNoteheadSVGs().forEach((head) => {
-              head.style.fill = colour ?? "";
-              head.style.stroke = colour ?? "";
-            }),
+          paint: (colour) => {
+            const head = headOf(note);
+            if (head) {
+              paintHead(head, colour);
+            }
+          },
+          ghost: (midi, colour, aside) => ghostOf(note, midi, colour, aside),
         })),
   };
 }
 
-export function SheetMusic({ xml, position, mark, held = NO_KEYS }: Props) {
+export function SheetMusic({ xml, position, mark, held = NO_KEYS, wrong = NO_KEYS }: Props) {
   const sheet = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const [display, setDisplay] = useState<OpenSheetMusicDisplay>();
@@ -135,7 +204,7 @@ export function SheetMusic({ xml, position, mark, held = NO_KEYS }: Props) {
       return;
     }
     osmd.cursor.show();
-    feedback.current.update(noteCursor(osmd), position, mark, held);
+    feedback.current.update(noteCursor(osmd), position, mark, held, wrong);
     const view = sheet.current;
     const cursor = osmd.cursor.cursorElement;
     if (view && cursor) {
@@ -147,7 +216,7 @@ export function SheetMusic({ xml, position, mark, held = NO_KEYS }: Props) {
         view.scrollTop = top;
       }
     }
-  }, [osmd, position, mark, held]);
+  }, [osmd, position, mark, held, wrong]);
 
   return (
     <div ref={sheet} className="card sheet-music" aria-label="Sheet music">

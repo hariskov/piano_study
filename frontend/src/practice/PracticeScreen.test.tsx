@@ -336,6 +336,37 @@ describe("PracticeScreen", () => {
     expect(head.style.fill).toBe(STAFF_COLOURS.correct);
   });
 
+  it("shows a wrong held key on a song's sheet music beside the note to play", async () => {
+    const fake = new FakeBackend()
+      .answer("session.start", () => ({ seed: 0, tempo: 120, songTempo: 120, notices: [] }))
+      .answer("library.musicXml", () => ({ xml: "<score-partwise>wrong</score-partwise>" }))
+      .answer("settings.get", () => ({ input: "virtual:keyboard", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: [] }));
+    render(
+      <BackendContext.Provider value={fake.client}>
+        <PracticeScreen params={{ input: "virtual:keyboard", exercise: "song", songId: "x" }} onChangeSettings={vi.fn()} />
+      </BackendContext.Provider>,
+    );
+    await waitFor(() => expect(osmdInstances.at(-1)?.loaded).toBe("<score-partwise>wrong</score-partwise>"));
+    const osmd = osmdInstances.at(-1)!;
+    const staff = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    const head = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    staff.appendChild(head);
+    osmd.cursor.under = [
+      { sourceNote: { halfTone: 55, isRest: () => false, Pitch: { FundamentalNote: 7, Octave: 1 } }, getNoteheadSVGs: () => [head as unknown as HTMLElement] },
+    ];
+
+    act(() => fake.emit("session.target", { start: "0", notes: [{ pitch: "G4", midi: 67, hand: "RIGHT" }] }));
+    act(() => fake.emit("input", { type: "NOTE_ON", pitch: "B4", midi: 71, velocity: 70, t: 1 }));
+
+    await waitFor(() => expect(staff.querySelector(".wrong-key")).not.toBeNull());
+    expect(staff.querySelector(".wrong-key > g")?.getAttribute("transform")).toBe("translate(0 -10)");
+    expect((staff.querySelector(".wrong-key > g > g") as SVGElement).style.fill).toBe(STAFF_COLOURS.played);
+
+    act(() => fake.emit("input", { type: "NOTE_OFF", pitch: "B4", midi: 71, velocity: 0, t: 2 }));
+
+    await waitFor(() => expect(staff.querySelector(".wrong-key")).toBeNull());
+  });
+
   it("loads the exercise's history for the results", async () => {
     const fake = backend();
     show(fake);

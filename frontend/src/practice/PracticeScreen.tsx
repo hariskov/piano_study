@@ -166,9 +166,10 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
       },
     [lastPlayed, section],
   );
-  const heldTargetKeys = useMemo(() => {
+  const [heldTargetKeys, heldWrongKeys] = useMemo(() => {
     const wanted = new Set(practice.target?.notes.map((note) => note.midi));
-    return new Set([...practice.pressed].filter((midi) => wanted.has(midi)));
+    const pressed = [...practice.pressed];
+    return [new Set(pressed.filter((midi) => wanted.has(midi))), new Set(pressed.filter((midi) => !wanted.has(midi)))];
   }, [practice.pressed, practice.target]);
 
   if (problem) {
@@ -276,6 +277,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
           position={target ? scorePosition(target.start, section.start, section.passLength) : undefined}
           mark={sheetMark}
           held={heldTargetKeys}
+          wrong={heldWrongKeys}
         />
       )}
       <div className="practice-main">

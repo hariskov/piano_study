@@ -25,6 +25,7 @@ describe("SheetMusic", () => {
     const { rerender } = render(<SheetMusic xml="<score-partwise/>" position={0} />);
     await waitFor(() => expect(osmdInstances.at(-1)?.rendered).toBe(true));
     const osmd = osmdInstances.at(-1)!;
+    await waitFor(() => expect(osmd.cursor.shown).toBe(true));
     expect(osmd.options.followCursor).toBe(false);
     const sheet = screen.getByLabelText("Sheet music");
     Object.defineProperty(sheet, "clientHeight", { value: 400 });
