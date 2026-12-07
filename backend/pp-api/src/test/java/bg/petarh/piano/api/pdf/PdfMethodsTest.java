@@ -3,6 +3,7 @@ package bg.petarh.piano.api.pdf;
 import bg.petarh.piano.api.rpc.RpcServer;
 import bg.petarh.piano.importpdf.Downloader;
 import bg.petarh.piano.importpdf.PdfImportException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import tools.jackson.databind.JsonNode;
@@ -12,6 +13,9 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,9 +41,48 @@ class PdfMethodsTest {
     private final List<JsonNode> events = new ArrayList<>();
     private final FakeTools tools = new FakeTools();
 
-    PdfMethodsTest() {
-        PdfMethods.register(server, tools, (method, params) -> events.add(JSON.readTree(server.notification(method, params))),
-                Runnable::run);
+    private Path scratch;
+
+    @BeforeEach
+    void register() throws IOException {
+        scratch = Files.createDirectories(folder.resolve("scratch"));
+        registerIn(server, scratch);
+    }
+
+    private void registerIn(RpcServer target, Path readings) {
+        PdfMethods.register(target, tools, (method, params) -> events.add(JSON.readTree(server.notification(method, params))),
+                Runnable::run, readings);
+    }
+
+    @Test
+    void removesTheFolderOfAnEarlierReading() throws IOException {
+        tools.installed = true;
+        Path pdf = Files.writeString(folder.resolve("minuet.pdf"), "%PDF");
+
+        call("pdf.read", "{\"path\":\"" + pdf + "\"}");
+        Path first = Path.of(events.getLast().at("/params/musicXmlPath").asString()).getParent();
+        call("pdf.read", "{\"path\":\"" + pdf + "\"}");
+        Path second = Path.of(events.getLast().at("/params/musicXmlPath").asString()).getParent();
+
+        assertThat(first).doesNotExist();
+        assertThat(second).exists().hasParent(scratch);
+    }
+
+    @Test
+    void clearsReadingsLeftFromEarlierDays() throws IOException {
+        Path readings = Files.createDirectories(folder.resolve("other"));
+        Path old = Files.createDirectories(readings.resolve("piano-player-pdf-1"));
+        Files.writeString(old.resolve("minuet.musicxml"), MELODY);
+        Files.setLastModifiedTime(old, FileTime.from(Instant.now().minus(Duration.ofDays(2))));
+        Path recent = Files.createDirectories(readings.resolve("piano-player-pdf-2"));
+        Path unrelated = Files.createDirectories(readings.resolve("something-else"));
+        Files.setLastModifiedTime(unrelated, FileTime.from(Instant.now().minus(Duration.ofDays(2))));
+
+        registerIn(new RpcServer(), readings);
+
+        assertThat(old).doesNotExist();
+        assertThat(recent).exists();
+        assertThat(unrelated).exists();
     }
 
     @Test
