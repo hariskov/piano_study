@@ -84,6 +84,20 @@ class PdfMethodsTest {
     }
 
     @Test
+    void playsNotesUnderAnOttavaWhereTheySound() throws IOException {
+        tools.installed = true;
+        tools.music = MELODY.replace("<note>", "<direction><direction-type><octave-shift type=\"down\" size=\"8\"/>"
+                + "</direction-type></direction><note>");
+        Path pdf = Files.writeString(folder.resolve("minuet.pdf"), "%PDF");
+
+        call("pdf.read", "{\"path\":\"" + pdf + "\"}");
+
+        JsonNode read = events.getLast().get("params");
+        assertThat(read.get("xml").asString()).contains("<octave>6</octave>");
+        assertThat(Files.readString(Path.of(read.get("musicXmlPath").asString()))).contains("<octave>6</octave>");
+    }
+
+    @Test
     void reportsWhenNoMusicCouldBeRead() throws IOException {
         tools.installed = true;
         tools.readFailure = "No music could be read from letter.pdf";
@@ -121,6 +135,7 @@ class PdfMethodsTest {
         boolean installed;
         String installFailure;
         String readFailure;
+        String music = MELODY;
 
         @Override
         public boolean installed() {
@@ -149,7 +164,7 @@ class PdfMethodsTest {
             }
             try {
                 Files.createDirectories(outputFolder);
-                return Files.writeString(outputFolder.resolve("minuet.musicxml"), MELODY);
+                return Files.writeString(outputFolder.resolve("minuet.xml"), music);
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }

@@ -10,6 +10,7 @@ import bg.petarh.piano.importpdf.AudiverisNoteReader;
 import bg.petarh.piano.importpdf.AudiverisRelease;
 import bg.petarh.piano.importpdf.Downloader;
 import bg.petarh.piano.importpdf.HttpDownloader;
+import bg.petarh.piano.importpdf.OctaveShifts;
 import bg.petarh.piano.importpdf.PdfImportException;
 import bg.petarh.piano.importpdf.ProcessCommands;
 import bg.petarh.piano.musicxml.ImportResult;
@@ -127,8 +128,10 @@ public final class PdfMethods {
     private static PdfRead read(Tools tools, Path pdf) {
         try {
             Path folder = Files.createTempDirectory("piano-player-pdf-");
-            Path musicXml = tools.read(pdf, folder);
-            byte[] xml = new MusicXmlReader().scoreXml(musicXml);
+            Path recognised = tools.read(pdf, folder);
+            byte[] xml = OctaveShifts.toSoundingPitch(new MusicXmlReader().scoreXml(recognised));
+            String name = recognised.getFileName().toString();
+            Path musicXml = Files.write(recognised.resolveSibling(name.substring(0, name.lastIndexOf('.')) + ".musicxml"), xml);
             ImportResult checked = new MusicXmlReader().read(new ByteArrayInputStream(xml), musicXml.getFileName().toString());
             return new PdfRead(pdf.toString(), musicXml.toString(), new String(xml, StandardCharsets.UTF_8),
                     checked.warnings(), null);
