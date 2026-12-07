@@ -3,7 +3,7 @@ import { Icon } from "../icons/Icon";
 import { useBackend } from "../app/backendContext";
 import type { PdfRead, SongSummary } from "../api/protocol";
 import { SheetMusic } from "../sheet/SheetMusic";
-import { scorePosition } from "../sheet/scorePosition";
+import { fraction, scorePosition } from "../sheet/scorePosition";
 import { practiceDevices, type PracticeDevices } from "../devices/practiceDevices";
 
 interface Props {
@@ -31,6 +31,7 @@ export function PdfImport({ path, onImported, onCancel }: Props) {
   const [stage, setStage] = useState<Stage>({ kind: "checking" });
   const [busy, setBusy] = useState(false);
   const [devices, setDevices] = useState<PracticeDevices>();
+  const [bars, setBars] = useState<number[]>();
   const [listening, setListening] = useState(false);
   const [position, setPosition] = useState<number>();
   const playing = useRef(false);
@@ -104,9 +105,10 @@ export function PdfImport({ path, onImported, onCancel }: Props) {
       return;
     }
     try {
-      await client.request("session.start", {
+      const started = await client.request("session.start", {
         input: devices.input, exercise: "song", songFile: musicXmlPath, mode: "listen", countIn: 0, playback: devices.output,
       });
+      setBars(started.barStarts?.map(fraction));
       playing.current = true;
       setListening(true);
     } catch (error) {
@@ -175,7 +177,7 @@ export function PdfImport({ path, onImported, onCancel }: Props) {
           {devices && !devices.output && (
             <p className="muted">To listen first, choose a sound output on the Devices screen.</p>
           )}
-          {stage.read.xml && <SheetMusic xml={stage.read.xml} position={position} />}
+          {stage.read.xml && <SheetMusic xml={stage.read.xml} position={position} bars={bars} />}
         </>
       )}
       <div className="actions">

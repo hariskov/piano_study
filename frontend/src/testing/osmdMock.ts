@@ -5,6 +5,7 @@ const STOPS = [0, 0.25, 0.5, 0.75, 1, 1.25];
 export class FakeOsmd {
   loaded?: string;
   rendered = false;
+  Sheet?: { SourceMeasures: { AbsoluteTimestamp: { RealValue: number }; Duration: { RealValue: number } }[] };
   zoom = 1;
   readonly cursor = {
     cursorElement: document.createElement("img"),

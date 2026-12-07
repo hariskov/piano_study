@@ -37,6 +37,23 @@ describe("SheetMusic", () => {
     await waitFor(() => expect(sheet.scrollTop).toBe(350));
   });
 
+  it("follows the song bar by bar where the sheet's bars are shorter", async () => {
+    const xml = "<score-partwise>short bar</score-partwise>";
+    const { rerender } = render(<SheetMusic xml={xml} bars={[0, 0.75]} />);
+    await waitFor(() => expect(osmdInstances.at(-1)?.loaded).toBe(xml));
+    const osmd = osmdInstances.at(-1)!;
+    osmd.Sheet = {
+      SourceMeasures: [
+        { AbsoluteTimestamp: { RealValue: 0 }, Duration: { RealValue: 0.5 } },
+        { AbsoluteTimestamp: { RealValue: 0.5 }, Duration: { RealValue: 0.75 } },
+      ],
+    };
+
+    rerender(<SheetMusic xml={xml} bars={[0, 0.75]} position={1} />);
+
+    await waitFor(() => expect(osmd.cursor.position).toBe(0.75));
+  });
+
   it("draws a changed score in the same display", async () => {
     const { rerender } = render(<SheetMusic xml="<score-partwise>one</score-partwise>" />);
     await waitFor(() => expect(osmdInstances.at(-1)?.loaded).toBe("<score-partwise>one</score-partwise>"));

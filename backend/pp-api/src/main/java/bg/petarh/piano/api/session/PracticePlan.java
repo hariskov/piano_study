@@ -204,6 +204,10 @@ final class PracticePlan {
         return Optional.ofNullable(sectionStart);
     }
 
+    Optional<List<Fraction>> barStarts() {
+        return Optional.ofNullable(song).map(Score::measureStarts);
+    }
+
     Optional<SectionLoop> loop() {
         return Optional.ofNullable(loop);
     }

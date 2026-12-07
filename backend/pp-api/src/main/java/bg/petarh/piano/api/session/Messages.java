@@ -24,7 +24,8 @@ public final class Messages {
     }
 
     public record SessionStarted(long seed, int tempo, @MayBeAbsent Integer songTempo, List<String> notices,
-                                 @MayBeAbsent String sectionStart, @MayBeAbsent String passLength) {
+                                 @MayBeAbsent String sectionStart, @MayBeAbsent String passLength,
+                                 @MayBeAbsent List<String> barStarts) {
     }
 
     public record TempoParams(int bpm) {

@@ -204,6 +204,7 @@ export interface SessionStarted {
   notices: string[];
   sectionStart?: string;
   passLength?: string;
+  barStarts?: string[];
 }
 
 export interface SettingsUpdate {
