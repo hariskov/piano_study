@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
 import { SheetFeedback, type NoteCursor, type SheetMark } from "./sheetFeedback";
+import { sheetScrollTop } from "./sheetScroll";
 import { sheetZoom } from "./sheetZoom";
 
 interface Props {
@@ -41,6 +42,7 @@ function noteCursor(osmd: OpenSheetMusicDisplay): NoteCursor {
 }
 
 export function SheetMusic({ xml, position, mark, held = NO_KEYS }: Props) {
+  const sheet = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const [display, setDisplay] = useState<OpenSheetMusicDisplay>();
   const [osmd, setOsmd] = useState<OpenSheetMusicDisplay>();
@@ -59,7 +61,7 @@ export function SheetMusic({ xml, position, mark, held = NO_KEYS }: Props) {
               autoResize: false,
               drawTitle: false,
               drawPartNames: true,
-              followCursor: true,
+              followCursor: false,
               autoBeam: true,
             }),
           );
@@ -134,10 +136,21 @@ export function SheetMusic({ xml, position, mark, held = NO_KEYS }: Props) {
     }
     osmd.cursor.show();
     feedback.current.update(noteCursor(osmd), position, mark, held);
+    const view = sheet.current;
+    const cursor = osmd.cursor.cursorElement;
+    if (view && cursor) {
+      const top = sheetScrollTop(
+        { top: view.getBoundingClientRect().top, height: view.clientHeight, scrollTop: view.scrollTop },
+        cursor.getBoundingClientRect(),
+      );
+      if (top !== undefined) {
+        view.scrollTop = top;
+      }
+    }
   }, [osmd, position, mark, held]);
 
   return (
-    <div className="card sheet-music" aria-label="Sheet music">
+    <div ref={sheet} className="card sheet-music" aria-label="Sheet music">
       {problem && <p className="problem">{problem}</p>}
       <div ref={container} />
     </div>
