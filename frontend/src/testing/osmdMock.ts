@@ -25,7 +25,7 @@ export class FakeOsmd {
     reset() {
       this.index = 0;
     },
-    under: [] as { sourceNote: { halfTone: number; isRest(): boolean }; getNoteheadSVGs(): HTMLElement[] }[],
+    under: [] as { sourceNote: { halfTone: number; isRest(): boolean; Pitch?: { FundamentalNote: number; Octave: number } }; getNoteheadSVGs(): HTMLElement[] }[],
     GNotesUnderCursor() {
       return this.under;
     },

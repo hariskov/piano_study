@@ -59,7 +59,7 @@ An ear game: the app plays a note and your child finds it on the keyboard. It's 
   - **Play the other parts** lets the computer play along, each part in its own instrument (a flute part sounds like a flute; this works best through the computer's speakers, as a digital piano has only a few sounds of its own); **Play the other hand** plays the hand your child isn't playing; the **volume** slider sets how loud.
   - **Bars** and **Play it … times** practise one short part again and again.
 - While playing a song, the screen fits the window: the sheet music takes the room above the note names and the keyboard, and scrolls by itself to follow the music.
-- While playing a song, each note on the sheet music turns green when it was played right and red when it was missed, and the key you are holding shows green on the note to play.
+- While playing a song, each note on the sheet music turns green when it was played right and red when it was missed, and the key you are holding shows green on the note to play. A wrong key shows orange beside it, where that key is written, so you can see how far off it is.
 - After a song, the results compare with the last time and name the bars with the most mistakes. Earlier sessions are listed under the song.
 
 ## 5. Tips for practising with a young child

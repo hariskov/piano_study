@@ -3,11 +3,15 @@ import { SheetFeedback, type NoteCursor } from "./sheetFeedback";
 import { STAFF_COLOURS } from "./staffMusicXml";
 
 // A score of one note per step: C4, E4, G4, C5 at 0, 1/4, 1/2, 3/4.
-function cursorOver(midis: number[]): NoteCursor & { colours: Map<number, string | undefined> } {
+type TestCursor = NoteCursor & { colours: Map<number, string | undefined>; ghosts: Map<string, string> };
+
+function cursorOver(midis: number[]): TestCursor {
   const colours = new Map<number, string | undefined>();
+  const ghosts = new Map<string, string>();
   return {
     index: 0,
     colours,
+    ghosts,
     timestamp() {
       return (this as unknown as { index: number }).index / 4;
     },
@@ -22,9 +26,19 @@ function cursorOver(midis: number[]): NoteCursor & { colours: Map<number, string
     },
     notes() {
       const index = (this as unknown as { index: number }).index;
-      return [{ midi: midis[index], paint: (colour?: string) => colours.set(index, colour) }];
+      return [
+        {
+          midi: midis[index],
+          paint: (colour?: string) => colours.set(index, colour),
+          ghost: (midi: number, colour: string, aside: boolean) => {
+            const key = `${midis[index]}:${midi}${aside ? " aside" : ""}`;
+            ghosts.set(key, colour);
+            return () => ghosts.delete(key);
+          },
+        },
+      ];
     },
-  } as NoteCursor & { colours: Map<number, string | undefined> };
+  } as TestCursor;
 }
 
 const SCORE = [60, 64, 67, 72];
@@ -84,5 +98,35 @@ describe("SheetFeedback", () => {
     feedback.update(cursor, 0.25, mark, new Set());
 
     expect(cursor.colours.size).toBe(0);
+  });
+
+  it("shows a held wrong key beside the note to play until it is let go", () => {
+    const cursor = cursorOver(SCORE);
+    const feedback = new SheetFeedback();
+
+    feedback.update(cursor, 0, undefined, new Set(), new Set([57]));
+    expect([...cursor.ghosts]).toEqual([["60:57", STAFF_COLOURS.played]]);
+
+    feedback.update(cursor, 0, undefined, new Set(), new Set());
+    expect(cursor.ghosts.size).toBe(0);
+  });
+
+  it("moves a held wrong key along with the cursor", () => {
+    const cursor = cursorOver(SCORE);
+    const feedback = new SheetFeedback();
+    feedback.update(cursor, 0, undefined, new Set(), new Set([57]));
+
+    feedback.update(cursor, 0.25, undefined, new Set(), new Set([57]));
+
+    expect([...cursor.ghosts.keys()]).toEqual(["64:57"]);
+  });
+
+  it("moves a held key aside when it is a second from the note or from another held key", () => {
+    const cursor = cursorOver(SCORE);
+    const feedback = new SheetFeedback();
+
+    feedback.update(cursor, 0, undefined, new Set(), new Set([62, 50, 52, 55]));
+
+    expect([...cursor.ghosts.keys()].sort()).toEqual(["60:50", "60:52 aside", "60:55", "60:62 aside"]);
   });
 });
