@@ -224,7 +224,7 @@ Depends only on `pp-model` and the JDK's `java.xml`. Exported package `bg.petarh
 - What is read (LIB-5):
   - Notes and rests: `<duration>` in `<divisions>` gives exact `Fraction`s, so tuplets need no special handling. Chords (`<chord/>`), `<backup>`/`<forward>` between voices and staves, ties (`<tie>`), voices and staves (1–2).
   - Signatures and tempo: key and time signature changes; tempo from `<sound tempo>` or else from `<metronome>`, kept within 20–240 BPM.
-  - Measures: a measure is as long as the furthest point reached in it, so pickup bars work; `Score.measureStarts` comes from the file.
+  - Measures (LIB-6): each `PartReader` keeps its own bar lengths, at least the time signature (a missed rest is padded) and at least its notes (a misread time signature cuts nothing). Only the first measure, one marked `implicit="yes"` (both for upbeats) and a short last measure keep the length of their notes. A part without time signatures uses the first part's, bar by bar. The score then makes each bar as long as its longest part and moves every part's notes, keys, times and tempos onto those bar lines, so a bar that is too long in one part can't push that part out of step for the rest of the piece. Measures that don't add up are listed in one warning per part, by their numbers in the file.
   - Title from `work-title`, then `movement-title`, then the file name; the composer from `creator type="composer"`.
 - Skipped and listed once each in the warnings:
   - grace notes

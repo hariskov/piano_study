@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.UnaryOperator;
 
 final class PartReader {
 
@@ -30,27 +31,29 @@ final class PartReader {
     private final String name;
     private final int program;
     private final ImportReport report;
-    private final TreeMap<Fraction, TimeSignature> timeSignatures;
-    private final TreeMap<Fraction, KeySignature> keys;
-    private final TreeMap<Fraction, Tempo> tempos;
+    private final TreeMap<Fraction, TimeSignature> timeSignatures = new TreeMap<>();
+    private final TreeMap<Fraction, KeySignature> keys = new TreeMap<>();
+    private final TreeMap<Fraction, Tempo> tempos = new TreeMap<>();
     private final List<ScoreNote> notes = new ArrayList<>();
     private final List<Fraction> measureStarts = new ArrayList<>();
+    private final List<Fraction> measureLengths = new ArrayList<>();
+    private final List<TimeSignature> barSignatures = new ArrayList<>();
+    private final List<TimeSignature> earlierPartSignatures;
     private int divisions = 1;
     private int staffCount = 1;
     private Fraction measureStart = Fraction.ZERO;
     private Fraction position = Fraction.ZERO;
     private Fraction furthest = Fraction.ZERO;
     private Fraction lastNoteStart = Fraction.ZERO;
+    private final List<String> unfittedBars = new ArrayList<>();
+    private Fraction lastShortBar;
 
-    PartReader(String id, String name, int program, ImportReport report, TreeMap<Fraction, TimeSignature> timeSignatures,
-               TreeMap<Fraction, KeySignature> keys, TreeMap<Fraction, Tempo> tempos) {
+    PartReader(String id, String name, int program, ImportReport report, List<TimeSignature> earlierPartSignatures) {
+        this.earlierPartSignatures = earlierPartSignatures;
         this.id = id;
         this.name = name;
         this.program = program;
         this.report = report;
-        this.timeSignatures = timeSignatures;
-        this.keys = keys;
-        this.tempos = tempos;
     }
 
     void read(XMLStreamReader xml) throws XMLStreamException {
@@ -59,21 +62,49 @@ final class PartReader {
                 measure(xml);
             }
         });
+        if (lastShortBar != null) {
+            unfittedBars.removeLast();
+            measureLengths.set(measureLengths.size() - 1, lastShortBar);
+        }
+        if (!unfittedBars.isEmpty()) {
+            report.warn(unfittedWarning());
+        }
     }
 
-    Part part() {
-        return new Part(id, name, staffCount, program, notes);
-    }
-
-    Fraction end() {
-        return measureStart;
+    Part part(UnaryOperator<Fraction> place) {
+        return new Part(id, name, staffCount, program, notes.stream()
+                .map(note -> new ScoreNote(note.spelling(), place.apply(note.start()), note.duration(), note.staff(),
+                        note.voice(), note.tie()))
+                .toList());
     }
 
     List<Fraction> measureStarts() {
         return List.copyOf(measureStarts);
     }
 
+    List<TimeSignature> barSignatures() {
+        return List.copyOf(barSignatures);
+    }
+
+    List<Fraction> measureLengths() {
+        return List.copyOf(measureLengths);
+    }
+
+    Map<Fraction, TimeSignature> timeSignatures() {
+        return timeSignatures;
+    }
+
+    Map<Fraction, KeySignature> keys() {
+        return keys;
+    }
+
+    Map<Fraction, Tempo> tempos() {
+        return tempos;
+    }
+
     private void measure(XMLStreamReader xml) throws XMLStreamException {
+        String number = xml.getAttributeValue(null, "number");
+        boolean implicit = "yes".equals(xml.getAttributeValue(null, "implicit"));
         measureStarts.add(measureStart);
         position = measureStart;
         furthest = measureStart;
@@ -89,10 +120,39 @@ final class PartReader {
                 default -> Xml.skip(xml);
             }
         });
+        endMeasure(number == null ? String.valueOf(measureStarts.size()) : number,
+                implicit || measureStarts.size() == 1);
+    }
+
+    // A bar whose notes don't fill its time signature has usually lost a rest (PDF import), and one that overflows it
+    // usually has a misread note length or time signature; either way the notes are kept where they are and the bar
+    // is at least as long as the signature. Upbeats (implicit, or first) and a short last bar keep their own length.
+    private void endMeasure(String number, boolean mayBeShort) {
+        TimeSignature signature = barSignature();
+        barSignatures.add(signature);
+        Fraction nominal = signature.measureLength();
         Fraction length = furthest.minus(measureStart);
-        measureStart = length.isPositive()
-                ? furthest
-                : measureStart.plus(timeSignatureAt(measureStart).measureLength());
+        lastShortBar = null;
+        Fraction kept = nominal;
+        int comparison = length.compareTo(nominal);
+        if (length.isPositive() && comparison < 0 && mayBeShort) {
+            kept = length;
+        } else if (length.isPositive() && comparison != 0) {
+            unfittedBars.add(number);
+            kept = comparison > 0 ? length : nominal;
+            lastShortBar = comparison < 0 ? length : null;
+        }
+        measureLengths.add(kept);
+        measureStart = measureStart.plus(kept);
+    }
+
+    private String unfittedWarning() {
+        if (unfittedBars.size() == 1) {
+            return "Bar " + unfittedBars.getFirst() + " of " + name
+                    + " doesn't add up to the time signature, so check how it sounds";
+        }
+        String bars = String.join(", ", unfittedBars.subList(0, unfittedBars.size() - 1)) + " and " + unfittedBars.getLast();
+        return "Bars " + bars + " of " + name + " don't add up to the time signature, so check how they sound";
     }
 
     private void attributes(XMLStreamReader xml) throws XMLStreamException {
@@ -302,6 +362,15 @@ final class PartReader {
         if (position.compareTo(furthest) > 0) {
             furthest = position;
         }
+    }
+
+    // Many files give the time signature in the first part only.
+    private TimeSignature barSignature() {
+        int bar = barSignatures.size();
+        if (timeSignatures.isEmpty() && bar < earlierPartSignatures.size()) {
+            return earlierPartSignatures.get(bar);
+        }
+        return timeSignatureAt(measureStart);
     }
 
     private TimeSignature timeSignatureAt(Fraction at) {

@@ -115,6 +115,22 @@ class MusicXmlReaderTest {
     }
 
     @Test
+    void keepsThePartsTogetherWhenABarDoesNotAddUpToTheTimeSignature() throws IOException {
+        ImportResult result = reader.read(SCORES.resolve("misread.musicxml"));
+        Score score = result.score();
+
+        assertThat(score.measureStarts()).containsExactly(Fraction.ZERO, Fraction.of(1, 8), Fraction.of(7, 8),
+                Fraction.of(11, 8), Fraction.of(15, 8));
+        assertThat(score.part("P1").orElseThrow().notes()).extracting(note -> note.spelling() + "@" + note.start())
+                .containsExactly("E5@0", "D4@1/8", "E4@1/4", "D4@3/8", "A4@5/8", "G5@7/8", "C5@11/8", "G4@15/8");
+        assertThat(score.part("P2").orElseThrow().notes()).extracting(note -> note.spelling() + "@" + note.start())
+                .containsExactly("C3@1/8", "B2@7/8", "E3@11/8", "G2@15/8");
+        assertThat(score.length()).isEqualTo(Fraction.whole(2));
+        assertThat(result.warnings()).containsExactly(
+                "Bars 1 and 2 of Prima don't add up to the time signature, so check how they sound");
+    }
+
+    @Test
     void skipsWhatItCannotPlayAndReportsIt() throws IOException {
         ImportResult result = reader.read(SCORES.resolve("unsupported.musicxml"));
         Part piano = result.score().part("P1").orElseThrow();
