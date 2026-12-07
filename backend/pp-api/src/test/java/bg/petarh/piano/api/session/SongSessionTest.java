@@ -28,6 +28,8 @@ import org.junit.jupiter.api.io.TempDir;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
@@ -174,6 +176,38 @@ class SongSessionTest {
         assertThat(silent.sentEvents()).filteredOn(event -> event instanceof OutputEvent.NoteOn)
                 .extracting(event -> ((OutputEvent.NoteOn) event).pitch().name())
                 .contains("E5", "G5", "C6");
+    }
+
+    @Test
+    void listensToASongFileThatIsNotInTheLibraryYet() throws IOException {
+        Path file = Files.writeString(folder.resolve("recognised.musicxml"), """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <score-partwise version="4.0">
+                  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+                  <part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>
+                    <note><pitch><step>B</step><alter>-1</alter><octave>5</octave></pitch><duration>2</duration></note>
+                    <note><pitch><step>D</step><octave>6</octave></pitch><duration>2</duration></note>
+                  </measure></part>
+                </score-partwise>
+                """);
+
+        call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"song\",\"songFile\":\"" + file
+                + "\",\"mode\":\"listen\",\"tempoPercent\":240,\"countIn\":0,\"playback\":\"virtual:silent\"}");
+
+        await("session.summary", 1);
+        assertThat(silent.sentEvents()).filteredOn(event -> event instanceof OutputEvent.NoteOn)
+                .extracting(event -> ((OutputEvent.NoteOn) event).pitch().name())
+                .contains("A#5", "D6");
+    }
+
+    @Test
+    void onlyListensToASongFileAndSaysWhenItCannotBeRead() throws IOException {
+        Path broken = Files.writeString(folder.resolve("broken.musicxml"), "<score-partwise>");
+
+        assertThat(call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"song\",\"songFile\":\""
+                + broken + "\",\"mode\":\"wait\"}").at("/error/code").asInt()).isEqualTo(-32602);
+        assertThat(call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"song\",\"songFile\":\""
+                + broken + "\",\"mode\":\"listen\"}").at("/error/code").asInt()).isEqualTo(-32003);
     }
 
     @Test

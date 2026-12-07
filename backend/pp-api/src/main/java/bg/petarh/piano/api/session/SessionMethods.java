@@ -22,6 +22,8 @@ import bg.petarh.piano.engine.run.Practice;
 import bg.petarh.piano.engine.run.Results;
 import bg.petarh.piano.engine.run.SessionListener;
 import bg.petarh.piano.library.settings.Settings;
+import bg.petarh.piano.musicxml.MusicXmlException;
+import bg.petarh.piano.musicxml.MusicXmlReader;
 import bg.petarh.piano.midi.device.DeviceId;
 import bg.petarh.piano.midi.device.DeviceUnavailableException;
 import bg.petarh.piano.midi.input.InputConnection;
@@ -39,6 +41,9 @@ import bg.petarh.piano.model.score.Score;
 import bg.petarh.piano.model.time.Fraction;
 import bg.petarh.piano.model.time.Tempo;
 
+import java.io.IOException;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -181,12 +186,27 @@ public final class SessionMethods implements AutoCloseable {
     }
 
     private PracticePlan songPlan(SessionStartParams params, Settings saved) {
+        if (params.songFile() != null) {
+            if (!"listen".equals(params.mode())) {
+                throw new IllegalArgumentException("A song file can only be listened to; keep it in the library to practise it");
+            }
+            return PracticePlan.fromSong(params, saved, songFromFile(Path.of(params.songFile())));
+        }
         if (params.songId() == null) {
             throw new IllegalArgumentException("songId is required for a song session");
         }
         Score song = songs.apply(params.songId())
                 .orElseThrow(() -> new RpcException(RpcException.NOT_FOUND, "No song with id " + params.songId()));
         return PracticePlan.fromSong(params, saved, song);
+    }
+
+    private static Score songFromFile(Path file) {
+        try {
+            return new MusicXmlReader().read(file).score();
+        } catch (IOException | MusicXmlException e) {
+            String reason = e instanceof NoSuchFileException ? "the file does not exist" : e.getMessage();
+            throw new RpcException(RpcException.FILE_ERROR, file.getFileName() + ": " + reason);
+        }
     }
 
     private Object changeTempo(TempoParams params) {

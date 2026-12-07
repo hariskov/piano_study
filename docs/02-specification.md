@@ -97,7 +97,7 @@ Tempo is set the same way everywhere (random mode and songs).
 | PDF-1 | (v2) The app MUST convert PDF → MusicXML using Audiveris. |
 | PDF-3 | (v2) Audiveris is not part of the app: the first PDF import MUST ask before downloading it (about 78 MB), show the progress, and check the download against a known checksum before using it. Later imports use the downloaded copy and work offline. |
 | PDF-4 | (v2) Notes under an octave mark (8va, 8vb, 15ma) MUST be played at the pitch they sound, and shown there on the review and practice screens. |
-| PDF-2 | (v2) The app MUST show the recognised result for review before saving, and MAY offer basic fixes. |
+| PDF-2 | (v2) The app MUST show the recognised result for review before saving, MUST let the user listen to it there, and MAY offer basic fixes. |
 
 ---
 
