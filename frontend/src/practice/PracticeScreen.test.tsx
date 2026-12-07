@@ -310,6 +310,30 @@ describe("PracticeScreen", () => {
     await waitFor(() => expect(osmd.cursor.position).toBe(0.25));
   });
 
+  it("follows the song bar by bar where the sheet's bars are shorter than the song's", async () => {
+    const fake = new FakeBackend()
+      .answer("session.start", () => ({ seed: 0, tempo: 120, songTempo: 120, notices: [], sectionStart: "0", passLength: "3/2", barStarts: ["0", "3/4"] }))
+      .answer("library.musicXml", () => ({ xml: "<score-partwise>bars</score-partwise>" }))
+      .answer("settings.get", () => ({ input: "virtual:keyboard", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: [] }));
+    render(
+      <BackendContext.Provider value={fake.client}>
+        <PracticeScreen params={{ input: "virtual:keyboard", exercise: "song", songId: "duet" }} onChangeSettings={vi.fn()} />
+      </BackendContext.Provider>,
+    );
+    await waitFor(() => expect(osmdInstances.at(-1)?.loaded).toBe("<score-partwise>bars</score-partwise>"));
+    const osmd = osmdInstances.at(-1)!;
+    osmd.Sheet = {
+      SourceMeasures: [
+        { AbsoluteTimestamp: { RealValue: 0 }, Duration: { RealValue: 0.5 } },
+        { AbsoluteTimestamp: { RealValue: 0.5 }, Duration: { RealValue: 0.75 } },
+      ],
+    };
+
+    act(() => fake.emit("session.target", { start: "1", notes: [{ pitch: "G4", midi: 67, hand: "RIGHT" }] }));
+
+    await waitFor(() => expect(osmd.cursor.position).toBe(0.75));
+  });
+
   it("colours the played notes on a song's sheet music", async () => {
     const fake = new FakeBackend()
       .answer("session.start", () => ({ seed: 0, tempo: 120, songTempo: 120, notices: [] }))

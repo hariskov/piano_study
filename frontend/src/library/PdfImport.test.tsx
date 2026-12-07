@@ -28,6 +28,7 @@ function backend(installed: boolean, speakers = true): FakeBackend {
   return new FakeBackend()
     .answer("pdf.status", () => ({ installed, downloadBytes: 78_048_872 }))
     .answer("library.import", () => SONG)
+    .answer("session.start", () => ({ seed: 0, tempo: 120, songTempo: 120, notices: [], sectionStart: "0", passLength: "3/4", barStarts: ["0"] }))
     .answer("settings.get", () => ({ output, keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: [] }))
     .answer("devices.list", () => ({
       inputs: [{ id: "jdk:Piano", name: "Piano", description: "" }],

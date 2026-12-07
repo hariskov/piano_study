@@ -10,7 +10,7 @@ import { midiForKey } from "./computerKeys";
 import { AccidentalsCheck, ChordLabelSelect, ChordTypeChecks, DisplaySelect, HandsSelect, LevelSelect, MixedCheck } from "./exerciseControls";
 import { NoteLanes } from "./NoteLanes";
 import { SheetMusic } from "../sheet/SheetMusic";
-import { scorePosition } from "../sheet/scorePosition";
+import { fraction, scorePosition } from "../sheet/scorePosition";
 import type { SheetMark } from "../sheet/sheetFeedback";
 import { staffMusicXml, type StaffItem } from "../sheet/staffMusicXml";
 import { targetLabel } from "./chordLabel";
@@ -63,6 +63,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
   const [songTempo, setSongTempo] = useState<number>();
   const [notices, setNotices] = useState<string[]>([]);
   const [section, setSection] = useState<{ start?: string; passLength?: string }>({});
+  const [bars, setBars] = useState<number[]>();
   const [sheet, setSheet] = useState<string>();
   const [history, setHistory] = useState<PastSession[]>([]);
   const [problem, setProblem] = useState<string>();
@@ -116,6 +117,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
         setSongTempo(started.songTempo);
         setNotices(started.notices);
         setSection({ start: started.sectionStart, passLength: started.passLength });
+        setBars(started.barStarts?.map(fraction));
       },
       (error: Error) => {
         finished = true;
@@ -278,6 +280,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
           mark={sheetMark}
           held={heldTargetKeys}
           wrong={heldWrongKeys}
+          bars={bars}
         />
       )}
       <div className="practice-main">

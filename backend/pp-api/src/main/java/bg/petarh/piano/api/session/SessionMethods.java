@@ -174,7 +174,8 @@ public final class SessionMethods implements AutoCloseable {
         practice.start().whenComplete((ignored, failure) -> finished(session, results, passes, mistakes));
         return new SessionStarted(plan.seed(), bpm, plan.songTempo(), plan.notices(),
                 plan.sectionStart().map(Fraction::toString).orElse(null),
-                plan.loop().map(loop -> loop.passLength().toString()).orElse(null));
+                plan.loop().map(loop -> loop.passLength().toString()).orElse(null),
+                plan.barStarts().map(starts -> starts.stream().map(Fraction::toString).toList()).orElse(null));
     }
 
     private Object adjust(AdjustParams change) {

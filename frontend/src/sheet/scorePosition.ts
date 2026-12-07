@@ -7,7 +7,7 @@ export interface StepCursor {
 
 const EPSILON = 1e-9;
 
-function fraction(text: string): number {
+export function fraction(text: string): number {
   const [numerator, denominator = "1"] = text.split("/");
   return Number(numerator) / Number(denominator);
 }

@@ -244,6 +244,7 @@ class SongSessionTest {
 
         assertThat(started.get("sectionStart").asString()).isEqualTo("0");
         assertThat(started.get("passLength").asString()).isEqualTo("3/4");
+        assertThat(started.get("barStarts").toString()).isEqualTo("[\"0\",\"3/4\"]");
     }
 
     @Test

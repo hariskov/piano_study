@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
 import { SheetFeedback, type NoteCursor, type SheetMark } from "./sheetFeedback";
+import { sheetPosition, type SheetBar } from "./barPosition";
 import { ownHead } from "./ownHead";
 import { sheetScrollTop } from "./sheetScroll";
 import { ledgerLines, staffStepsBetween } from "./staffSteps";
@@ -12,9 +13,19 @@ interface Props {
   mark?: SheetMark;
   held?: ReadonlySet<number>;
   wrong?: ReadonlySet<number>;
+  // Where the song's bars start, in whole notes, so the cursor can follow it bar by bar.
+  bars?: readonly number[];
 }
 
 const NO_KEYS: ReadonlySet<number> = new Set();
+const NO_BARS: readonly number[] = [];
+
+function sheetBars(osmd: OpenSheetMusicDisplay): SheetBar[] {
+  return (osmd.Sheet?.SourceMeasures ?? []).map((measure) => ({
+    start: measure.AbsoluteTimestamp.RealValue,
+    length: measure.Duration.RealValue,
+  }));
+}
 // OSMD counts half tones from C0, MIDI from C-1.
 const MIDI_OF_HALF_TONE = 12;
 
@@ -110,7 +121,7 @@ function noteCursor(osmd: OpenSheetMusicDisplay): NoteCursor {
   };
 }
 
-export function SheetMusic({ xml, position, mark, held = NO_KEYS, wrong = NO_KEYS }: Props) {
+export function SheetMusic({ xml, position, mark, held = NO_KEYS, wrong = NO_KEYS, bars = NO_BARS }: Props) {
   const sheet = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const [display, setDisplay] = useState<OpenSheetMusicDisplay>();
@@ -195,6 +206,12 @@ export function SheetMusic({ xml, position, mark, held = NO_KEYS, wrong = NO_KEY
     };
   }, [osmd]);
 
+  // The feedback colours a mark once, knowing it by identity, so it keeps one mapped mark per mark.
+  const sheetMark = useMemo(
+    () => mark && osmd && { ...mark, position: sheetPosition(mark.position, bars, sheetBars(osmd)) },
+    [mark, osmd, bars],
+  );
+
   useEffect(() => {
     if (!osmd) {
       return;
@@ -204,7 +221,7 @@ export function SheetMusic({ xml, position, mark, held = NO_KEYS, wrong = NO_KEY
       return;
     }
     osmd.cursor.show();
-    feedback.current.update(noteCursor(osmd), position, mark, held, wrong);
+    feedback.current.update(noteCursor(osmd), sheetPosition(position, bars, sheetBars(osmd)), sheetMark, held, wrong);
     const view = sheet.current;
     const cursor = osmd.cursor.cursorElement;
     if (view && cursor) {
@@ -216,7 +233,7 @@ export function SheetMusic({ xml, position, mark, held = NO_KEYS, wrong = NO_KEY
         view.scrollTop = top;
       }
     }
-  }, [osmd, position, mark, held, wrong]);
+  }, [osmd, position, sheetMark, held, wrong, bars]);
 
   return (
     <div ref={sheet} className="card sheet-music" aria-label="Sheet music">
