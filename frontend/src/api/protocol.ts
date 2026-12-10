@@ -163,6 +163,11 @@ export interface ReadParams {
   path?: string;
 }
 
+export interface Rename {
+  id?: string;
+  title?: string;
+}
+
 export interface SessionStartParams {
   input?: string;
   exercise?: string;
@@ -311,6 +316,7 @@ export interface ApiMethods {
   "library.musicXml": { params: SongId; result: MusicXml };
   "library.open": { params: SongId; result: SongDetails };
   "library.preview": { params: ImportParams; result: MidiPreview };
+  "library.rename": { params: Rename; result: SongSummary };
   "pdf.install": { params: Record<string, never>; result: null };
   "pdf.read": { params: ReadParams; result: null };
   "pdf.status": { params: Record<string, never>; result: PdfStatus };

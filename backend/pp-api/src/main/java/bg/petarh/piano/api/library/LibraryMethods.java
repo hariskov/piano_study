@@ -52,6 +52,9 @@ public final class LibraryMethods {
     public record SongId(String id) {
     }
 
+    public record Rename(String id, String title) {
+    }
+
     public record PartSummary(String id, String name, int staffCount, int noteCount, @MayBeAbsent String lowest,
                               @MayBeAbsent String highest) {
 
@@ -105,6 +108,9 @@ public final class LibraryMethods {
                 params -> MidiPreview.of(convertMidi(params)));
         server.register("library.open", SongId.class, SongDetails.class, params -> details(library, params.id()));
         server.register("library.musicXml", SongId.class, MusicXml.class, params -> musicXml(library, params.id()));
+        server.register("library.rename", Rename.class, SongSummary.class, params -> SongSummary.of(fileErrors(
+                required(params.id()), () -> library.rename(required(params.id()), required(params.title()))
+                        .orElseThrow(() -> notFound(params.id())))));
         server.register("library.delete", SongId.class, Void.class, params -> {
             if (!library.delete(required(params.id()))) {
                 throw notFound(params.id());
