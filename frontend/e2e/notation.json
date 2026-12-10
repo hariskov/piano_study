@@ -42,31 +42,31 @@
     "texts": 1
   },
   "changes": {
-    "vf-measure": 4,
+    "vf-measure": 3,
     "vf-stavebarline": 3,
-    "vf-clef": 2,
-    "vf-keysignature": 3,
-    "vf-timesignature": 3,
+    "vf-clef": 1,
+    "vf-keysignature": 2,
+    "vf-timesignature": 2,
     "vf-stavenote": 3,
     "vf-notehead": 3,
     "vf-stem": 2,
     "vf-beam": 0,
     "vf-modifiers": 1,
-    "paths": 40,
-    "texts": 4
+    "paths": 30,
+    "texts": 3
   },
   "bach-minuet-from-midi": {
     "vf-measure": 64,
     "vf-stavebarline": 64,
-    "vf-clef": 30,
-    "vf-keysignature": 30,
+    "vf-clef": 14,
+    "vf-keysignature": 14,
     "vf-timesignature": 2,
     "vf-stavenote": 205,
     "vf-notehead": 209,
     "vf-stem": 200,
     "vf-beam": 42,
     "vf-modifiers": 19,
-    "paths": 915,
+    "paths": 867,
     "texts": 19
   }
 }
