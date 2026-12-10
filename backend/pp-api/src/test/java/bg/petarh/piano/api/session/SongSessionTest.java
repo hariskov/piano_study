@@ -145,6 +145,19 @@ class SongSessionTest {
     }
 
     @Test
+    void playsThePianoPartsInTheChosenInstrument() {
+        call("settings.update", "{\"instrument\":19}");
+        call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"song\",\"songId\":\"" + songId
+                + "\",\"mode\":\"listen\",\"tempoPercent\":240,\"countIn\":0,\"playback\":\"virtual:silent\"}");
+
+        await("session.summary", 1);
+
+        assertThat(silent.sentEvents()).filteredOn(OutputEvent.ProgramChange.class::isInstance)
+                .extracting(event -> ((OutputEvent.ProgramChange) event).instrument())
+                .containsExactlyInAnyOrder(Instrument.of(19), Instrument.of(FLUTE));
+    }
+
+    @Test
     void leavesTheOtherHandToYouAndPlaysAsLoudlyAsAsked() {
         call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"song\",\"songId\":\"" + songId
                 + "\",\"mode\":\"tempo\",\"tempoPercent\":240,\"countIn\":0,\"playback\":\"virtual:silent\","

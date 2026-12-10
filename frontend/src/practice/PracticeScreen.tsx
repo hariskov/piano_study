@@ -97,14 +97,15 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
   useEffect(() => {
     void client.request("settings.get", {}).then((settings) => {
       setHidden(settings.hidden.filter((part): part is Hideable => part === "keyboard" || part === "sheet"));
-      setKeySound(settings.keySound && params.keysOutput !== undefined ? settings.instrument : undefined);
+      const heard = (settings.keySound && params.keysOutput !== undefined) || params.playback !== undefined;
+      setKeySound(heard ? settings.instrument : undefined);
       try {
         setRange(keyboardRange(params.input ? settings.keyboards[params.input] : undefined));
       } catch {
         setRange(keyboardRange(undefined));
       }
     });
-  }, [client, params.input, params.keysOutput]);
+  }, [client, params.input, params.keysOutput, params.playback]);
 
   useEffect(() => {
     dispatch("reset");
@@ -245,7 +246,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
           {keySound !== undefined && (
             <label className="practice-sound">
               <Icon name="speaker" />
-              <InstrumentSelect label="Sound of my keys" value={keySound} onChange={changeInstrument} />
+              <InstrumentSelect label="Instrument" value={keySound} onChange={changeInstrument} />
             </label>
           )}
           <button type="button" className="toggle" aria-pressed={showNotes} onClick={() => toggle("sheet")}>

@@ -4,6 +4,7 @@ import bg.petarh.piano.engine.evaluation.Evaluation;
 import bg.petarh.piano.engine.run.SessionListener;
 import bg.petarh.piano.midi.output.OutputConnection;
 import bg.petarh.piano.midi.output.OutputEvent;
+import bg.petarh.piano.midi.value.Instrument;
 import bg.petarh.piano.midi.value.MidiChannel;
 import bg.petarh.piano.midi.value.Velocity;
 import bg.petarh.piano.model.note.Target;
@@ -25,9 +26,14 @@ final class TargetSound implements SessionListener {
     private Set<Pitch> sounding = Set.of();
     private long played;
 
-    TargetSound(OutputConnection output, Velocity velocity) {
+    TargetSound(OutputConnection output, Velocity velocity, Instrument sound) {
         this.output = output;
         this.velocity = velocity;
+        changeSound(sound);
+    }
+
+    void changeSound(Instrument sound) {
+        output.send(new OutputEvent.ProgramChange(sound, CHANNEL));
     }
 
     @Override

@@ -20,6 +20,8 @@ class MidiNotesTest {
 
     private static final int VIOLIN = 40;
     private static final int FLUTE = 73;
+    private static final int ORGAN = 19;
+    private static final int ELECTRIC_PIANO = 5;
     private static final Velocity LOUDNESS = Velocity.of(72);
 
     private final SilentOutput silent = SilentOutput.create();
@@ -39,6 +41,37 @@ class MidiNotesTest {
                 new OutputEvent.NoteOn(Pitch.parse("C3"), LOUDNESS, MidiChannel.of(2)),
                 new OutputEvent.NoteOn(Pitch.parse("A4"), LOUDNESS, MidiChannel.of(1)),
                 new OutputEvent.NoteOff(Pitch.parse("G4"), MidiChannel.of(1)));
+    }
+
+    @Test
+    void playsEveryPianoPartInTheChosenSound() {
+        MidiNotes chosen = new MidiNotes(silent.port().open(DeviceId.of("virtual:silent")), LOUDNESS, Instrument.of(ORGAN));
+
+        chosen.noteOn(note("C4", ELECTRIC_PIANO));
+        chosen.noteOn(note("C3", NoteEvent.GRAND_PIANO));
+        chosen.noteOn(note("G5", VIOLIN));
+
+        assertThat(silent.sentEvents()).containsExactly(
+                new OutputEvent.ProgramChange(Instrument.of(ORGAN), MidiChannel.of(1)),
+                new OutputEvent.NoteOn(Pitch.parse("C4"), LOUDNESS, MidiChannel.of(1)),
+                new OutputEvent.NoteOn(Pitch.parse("C3"), LOUDNESS, MidiChannel.of(1)),
+                new OutputEvent.ProgramChange(Instrument.of(VIOLIN), MidiChannel.of(2)),
+                new OutputEvent.NoteOn(Pitch.parse("G5"), LOUDNESS, MidiChannel.of(2)));
+    }
+
+    @Test
+    void changesThePianoSoundWhilePlaying() {
+        MidiNotes chosen = new MidiNotes(silent.port().open(DeviceId.of("virtual:silent")), LOUDNESS, Instrument.of(ORGAN));
+        chosen.changePianoSound(Instrument.of(VIOLIN));
+        assertThat(silent.sentEvents()).isEmpty();
+
+        chosen.noteOn(note("C4", ELECTRIC_PIANO));
+        chosen.changePianoSound(Instrument.of(FLUTE));
+
+        assertThat(silent.sentEvents()).containsExactly(
+                new OutputEvent.ProgramChange(Instrument.of(VIOLIN), MidiChannel.of(1)),
+                new OutputEvent.NoteOn(Pitch.parse("C4"), LOUDNESS, MidiChannel.of(1)),
+                new OutputEvent.ProgramChange(Instrument.of(FLUTE), MidiChannel.of(1)));
     }
 
     @Test
