@@ -113,6 +113,7 @@ Before starting, the user chooses:
 - **Tempo**: presets, slider or number field (section 1B), defaulting to the song's tempo.
 - **Accompaniment**: play the parts you aren't playing (on/off, plus volume), and play the hand you aren't playing (on/off). Each part MUST sound as its own instrument (for example a flute part as a flute), on its own MIDI channel; parts without an instrument sound as a grand piano.
 - **Space bar**: starts the song from its setup, and pauses and resumes a running session.
+- **While playing a song**: the hands (for a two-staff part) and the follow mode can be changed; the song goes on with them from the start of the bar being played, to the end of the chosen section, as a new session (the part played so far is saved like a stopped session).
 - **Section**: a range of measures to play (default: the whole song), or any stretch chosen on the sheet music by turning on **Pick a part** and clicking its first and last note (without it the song plays from the start) (it may start and end inside a bar; the stretch is marked on the sheet and can be listened to straight away), and how many times to play it in a row (1–99). The passes follow each other with no new count-in, and the results show the accuracy of each pass.
 - **Count-in**: off, 1 bar or 2 bars, with a metronome on or off.
 
