@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 final class HandSplitter {
 
@@ -71,7 +72,14 @@ final class HandSplitter {
             spans.add(span);
             staves.add(2);
         }));
-        return new Draft("Piano", upper.getFirst().program(), true, spans, staves);
+        return new Draft("Piano", sharedProgram(upper, lower), true, spans, staves);
+    }
+
+    // Hands in different sounds (an electric piano right hand over a grand piano left) are one piano: the grand.
+    private static int sharedProgram(List<Draft> upper, List<Draft> lower) {
+        List<Integer> programs = Stream.concat(upper.stream(), lower.stream()).map(Draft::program)
+                .distinct().toList();
+        return programs.size() == 1 ? programs.getFirst() : GeneralMidi.DEFAULT_PROGRAM;
     }
 
     private static Draft splitAt(Draft draft, int splitPoint) {
