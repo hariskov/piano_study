@@ -1,8 +1,9 @@
 import { Icon } from "../icons/Icon";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { practiceDevices, type PracticeDevices } from "../devices/practiceDevices";
 import { useBackend } from "../app/backendContext";
 import { SheetMusic } from "../sheet/SheetMusic";
+import { useSpaceKey } from "../app/spaceKey";
 import { fraction } from "../sheet/scorePosition";
 import { describeSpot, pickNote, wholeNotes, type Stretch } from "../sheet/sectionPick";
 import type { SessionStartParams, SettingsView, SongDetails } from "../api/protocol";
@@ -41,6 +42,7 @@ export function SongSetup({ song, onStart, onBack }: Props) {
   const [toBar, setToBar] = useState(song.measureCount);
   const [repeats, setRepeats] = useState(1);
   const [xml, setXml] = useState<string>();
+  const [picking, setPicking] = useState(false);
   const [stretch, setStretch] = useState<Stretch>();
   const barStarts = useMemo(() => song.barStarts.map(fraction), [song.barStarts]);
 
@@ -54,6 +56,9 @@ export function SongSetup({ song, onStart, onBack }: Props) {
       setChosen(practiceDevices(saved, { inputs: devices.inputs.map((device) => device.id), outputs: devices.outputs.map((device) => device.id) }));
     });
   }, [client]);
+
+  const startRef = useRef<() => void>(undefined);
+  useSpaceKey(() => startRef.current?.());
 
   const chosenPart = song.parts.find((candidate) => candidate.id === part);
   const twoStaves = (chosenPart?.staffCount ?? 1) === 2;
@@ -69,7 +74,7 @@ export function SongSetup({ song, onStart, onBack }: Props) {
   }
   const section = () => {
     const times = clamp(repeats, 1, MOST_REPEATS);
-    if (stretch) {
+    if (stretch?.complete) {
       return { from: wholeNotes(stretch.from), to: wholeNotes(stretch.to), repeats: times };
     }
     const first = clamp(fromBar, 1, song.measureCount);
@@ -77,8 +82,13 @@ export function SongSetup({ song, onStart, onBack }: Props) {
   };
   const spot = (position: number) => describeSpot(position, barStarts, song.timeSignature);
   const chooseBars = (change: () => void) => {
+    setPicking(false);
     setStretch(undefined);
     change();
+  };
+  const togglePicking = () => {
+    setPicking(!picking);
+    setStretch(undefined);
   };
   const start = (chosenMode = mode) => {
     const params: SessionStartParams = {
@@ -108,6 +118,7 @@ export function SongSetup({ song, onStart, onBack }: Props) {
     }
     onStart(params);
   };
+  startRef.current = () => start();
 
   return (
     <section className="screen setup">
@@ -255,24 +266,21 @@ export function SongSetup({ song, onStart, onBack }: Props) {
         </div>
       </div>
       <div className="stretch-picker">
+        <button type="button" className="toggle" aria-pressed={picking} onClick={togglePicking}>
+          <Icon name="sheet" />
+          Pick a part
+        </button>
         <p aria-live="polite">
-          {!stretch && <span className="muted">Or click a note on the music to start there, then another to end there.</span>}
+          {!picking && <span className="muted">To play only part of the song, press Pick a part, then click its first and last note.</span>}
+          {picking && !stretch && <>Click the note to start on.</>}
           {stretch && !stretch.complete && <>From {spot(stretch.from)}: now click the last note.</>}
           {stretch?.complete && <strong>From {spot(stretch.from)} to the end of {spot(stretch.last)}</strong>}
         </p>
-        {stretch && (
-          <span className="inline">
-            {stretch.complete && chosen.output && (
-              <button type="button" onClick={() => start("listen")}>
-                <Icon name="speaker" />
-                Listen to this part
-              </button>
-            )}
-            <button type="button" onClick={() => setStretch(undefined)}>
-              <Icon name="cancel" />
-              Clear
-            </button>
-          </span>
+        {stretch?.complete && chosen.output && (
+          <button type="button" onClick={() => start("listen")}>
+            <Icon name="speaker" />
+            Listen to this part
+          </button>
         )}
       </div>
       {xml !== undefined && (
@@ -280,7 +288,7 @@ export function SongSetup({ song, onStart, onBack }: Props) {
           xml={xml}
           bars={barStarts}
           stretch={stretch}
-          onPick={(note) => setStretch((current) => pickNote(current, note))}
+          onPick={picking ? (note) => setStretch((current) => pickNote(current, note)) : undefined}
         />
       )}
       <div className="actions">
