@@ -27,6 +27,7 @@ describe("setup form", () => {
       notes: 10,
       countIn: 1,
       metronome: "jdk:Gervill",
+      keysOutput: "jdk:Gervill",
       range: "C4-G4",
       level: 4,
       accidentals: true,

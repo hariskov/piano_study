@@ -67,6 +67,22 @@ class KeySoundApiTest {
     }
 
     @Test
+    void playsYourKeysWhereThePracticeSoundsWhenTheSavedOutputIsUnplugged() {
+        call("settings.update", "{\"output\":\"jdk:Piano\",\"instrument\":56,\"keySound\":true}");
+        call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"random\",\"countIn\":0,\"keysOutput\":\""
+                + silent.device().id().value() + "\"}");
+
+        call("session.changeInstrument", "{\"instrument\":19}");
+        keyboard.press(MIDDLE_C, Velocity.of(70));
+        call("session.stop", "{}");
+
+        assertThat(keySounds()).startsWith(
+                new OutputEvent.ProgramChange(Instrument.of(56), KEYS),
+                new OutputEvent.ProgramChange(Instrument.of(19), KEYS),
+                new OutputEvent.NoteOn(MIDDLE_C, Velocity.of(70), KEYS));
+    }
+
+    @Test
     void savesTheInstrumentWithoutASession() {
         chooseSound(56, true);
 

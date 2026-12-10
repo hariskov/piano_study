@@ -121,6 +121,7 @@ Starts a random-notes or chord session. Only one session runs at a time. Leaving
 | `outOfRange` | `"shift"` | songs: notes outside the keyboard are moved by octaves (`"shift"`) or left out (`"skip"`) |
 | `playback` | none | songs: output id that plays the other hand and other parts (the whole song in `listen`). Can be the same output as `metronome` |
 | `playOtherHand` | true | songs: false leaves the hand you don't play silent; the other parts still play |
+| `keysOutput` | the saved output | output id your keys sound on when key sound is on (DEV-14); the UI sends the output it practises with, so with the saved piano unplugged your keys sound on the computer like the rest |
 | `playTargets` | false | Guess the note: each new target is played on the `playback` output (channel 2) and its name is for the UI to keep hidden; it is played again after a wrong key and on `session.replay`. Needs `playback`, else -32602 |
 | `playbackVolume` | 57 | songs: loudness of the playback, 1–100 (velocity 127 × volume / 100); anything else gives -32602 |
 | `fromBar`, `toBar` | the whole song | songs: the section to play, bars counted from 1 (a pickup is bar 1) |

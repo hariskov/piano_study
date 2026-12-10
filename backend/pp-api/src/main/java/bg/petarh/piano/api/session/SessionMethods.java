@@ -146,7 +146,7 @@ public final class SessionMethods implements AutoCloseable {
             throw new IllegalArgumentException("Guess the note needs a sound output to play the notes on");
         }
         Map<String, OutputConnection> outputs = openOutputs(params, plan, saved);
-        Optional<InputEcho> keySound = KeySound.echo(saved, this.outputs, outputs::get);
+        Optional<InputEcho> keySound = KeySound.echo(saved, this.outputs, Optional.ofNullable(params.keysOutput()), outputs::get);
         Optional<MidiClicks> clicks = Optional.ofNullable(params.metronome()).map(outputs::get).map(MidiClicks::new);
         Optional<Playback> playback = Optional.ofNullable(params.playback()).filter(id -> plan.isSong())
                 .map(id -> new Playback(plan.playbackNotes(), new MidiNotes(outputs.get(id), playbackVelocity), plan.mode() == FollowMode.WAIT));
@@ -322,7 +322,7 @@ public final class SessionMethods implements AutoCloseable {
         Optional.ofNullable(params.metronome()).ifPresent(wanted::add);
         Optional.ofNullable(params.playback()).filter(id -> plan.isSong() || Boolean.TRUE.equals(params.playTargets()))
                 .ifPresent(wanted::add);
-        KeySound.output(saved, this.outputs).ifPresent(wanted::add);
+        KeySound.output(saved, this.outputs, Optional.ofNullable(params.keysOutput())).ifPresent(wanted::add);
         try {
             for (String id : wanted) {
                 if (!outputs.containsKey(id)) {
