@@ -16,6 +16,7 @@ const MELODY: SongSummary = {
   format: "MusicXML",
   importedAt: "2026-11-28T08:00:00Z",
   warnings: [],
+  favourite: false,
 };
 const SONATINA: SongSummary = { ...MELODY, id: "sonatina", title: "Sonatina", fileName: "Sonatina.musicxml", format: "MIDI" };
 
@@ -74,7 +75,7 @@ describe("LibraryScreen", () => {
   it("lists the songs in a table that sorts by a column", async () => {
     show(backend([{ ...MELODY, measureCount: 8 }, { ...SONATINA, measureCount: 3 }]));
     await screen.findByText("Simple Melody");
-    const titles = () => screen.getAllByRole("row").slice(1).map((row) => row.querySelector("td")?.textContent);
+    const titles = () => screen.getAllByRole("row").slice(1).map((row) => row.querySelector("td:nth-child(2)")?.textContent);
 
     expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual(
       expect.arrayContaining([expect.stringContaining("Name"), expect.stringContaining("Bars"), expect.stringContaining("Added")]),
@@ -86,6 +87,18 @@ describe("LibraryScreen", () => {
     expect(titles()).toEqual(["Sonatina", "Simple Melody"]);
     fireEvent.click(screen.getByRole("button", { name: /Bars/ }));
     expect(titles()).toEqual(["Simple Melody", "Sonatina"]);
+  });
+
+  it("stars a favourite song", async () => {
+    const fake = backend().answer("library.favourite", (params) => ({ ...SONATINA, favourite: params.favourite! }));
+    show(fake);
+    await screen.findByText("Simple Melody");
+
+    fireEvent.click(screen.getByRole("button", { name: "Favourite: Sonatina" }));
+
+    await waitFor(() => expect(fake.callsOf("library.favourite")).toEqual([{ id: "sonatina", favourite: true }]));
+    await waitFor(() => expect(fake.callsOf("library.list")).toHaveLength(2));
+    expect(fake.callsOf("library.open")).toEqual([]);
   });
 
   it("finds songs by name", async () => {

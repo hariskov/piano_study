@@ -169,6 +169,28 @@ class SongLibraryTest {
     }
 
     @Test
+    void marksAndUnmarksAFavourite() throws IOException {
+        SongEntry entry = library().importMusicXml(write("one.musicxml", MELODY));
+        assertThat(entry.favourite()).isFalse();
+
+        assertThat(library().favourite(entry.id(), true).orElseThrow().favourite()).isTrue();
+        assertThat(library().list().getFirst().favourite()).isTrue();
+        assertThat(library().rename(entry.id(), "Other").orElseThrow().favourite()).isTrue();
+        assertThat(library().favourite(entry.id(), false).orElseThrow().favourite()).isFalse();
+        assertThat(library().favourite("missing", true)).isEmpty();
+    }
+
+    @Test
+    void readsAnIndexWrittenBeforeFavourites() throws IOException {
+        library().importMusicXml(write("one.musicxml", MELODY));
+        Path index = folder.resolve("library/index.json");
+        Files.writeString(index, Files.readString(index).replaceAll(",\\s*\"favourite\"\\s*:\\s*false", ""));
+
+        assertThat(Files.readString(index)).doesNotContain("favourite");
+        assertThat(library().list().getFirst().favourite()).isFalse();
+    }
+
+    @Test
     void refusesAnEmptyTitle() throws IOException {
         SongEntry entry = library().importMusicXml(write("one.musicxml", MELODY));
 

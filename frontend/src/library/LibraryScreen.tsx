@@ -79,6 +79,11 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
     await open(song.id);
   };
 
+  const star = async (song: SongSummary) => {
+    await client.request("library.favourite", { id: song.id, favourite: !song.favourite });
+    await refresh();
+  };
+
   const remove = async (song: SongDetails) => {
     if (!window.confirm(`Delete "${song.title}"? Its MusicXML and MIDI files will be removed.`)) {
       return;
@@ -135,6 +140,9 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
           <table aria-label="Songs">
             <thead>
               <tr>
+                <th className="star-column">
+                  <span className="sr-only">Favourite</span>
+                </th>
                 {COLUMNS.map(({ column, label }) => (
                   <th
                     key={column}
@@ -153,7 +161,7 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
             <tbody>
               {songs !== undefined && songs.length === 0 && (
                 <tr>
-                  <td colSpan={COLUMNS.length} className="muted">
+                  <td colSpan={COLUMNS.length + 1} className="muted">
                     No songs yet. Import a MIDI, MusicXML or PDF file to start.
                   </td>
                 </tr>
@@ -166,6 +174,20 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
                   className={details?.id === song.id ? "active" : undefined}
                   onClick={() => void open(song.id)}
                 >
+                  <td className="star-column">
+                    <button
+                      type="button"
+                      className={song.favourite ? "star on" : "star"}
+                      aria-label={`Favourite: ${song.title}`}
+                      aria-pressed={song.favourite}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        void star(song);
+                      }}
+                    >
+                      <Icon name="star" />
+                    </button>
+                  </td>
                   <td>
                     <button
                       type="button"

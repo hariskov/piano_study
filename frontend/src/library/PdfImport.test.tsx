@@ -9,7 +9,7 @@ import type { SongSummary } from "../api/protocol";
 const PDF = "/home/me/minuet.pdf";
 const SONG: SongSummary = {
   id: "minuet", title: "minuet", fileName: "minuet.musicxml", partCount: 1, measureCount: 32, sourceFile: "minuet.mxl",
-  format: "MusicXML (compressed)", importedAt: "2026-12-06T10:00:00Z", warnings: [],
+  format: "MusicXML (compressed)", importedAt: "2026-12-06T10:00:00Z", warnings: [], favourite: false,
 };
 
 function show(fake: FakeBackend) {

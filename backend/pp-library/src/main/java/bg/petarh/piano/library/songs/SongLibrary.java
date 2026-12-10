@@ -126,6 +126,19 @@ public final class SongLibrary {
         return true;
     }
 
+    public synchronized Optional<SongEntry> favourite(String id, boolean favourite) {
+        List<SongEntry> songs = new ArrayList<>(readIndex());
+        for (int index = 0; index < songs.size(); index++) {
+            if (songs.get(index).id().equals(id)) {
+                SongEntry changed = songs.get(index).withFavourite(favourite);
+                songs.set(index, changed);
+                writeIndex(songs);
+                return Optional.of(changed);
+            }
+        }
+        return Optional.empty();
+    }
+
     public synchronized Optional<SongEntry> rename(String id, String title) {
         String wanted = title.strip();
         if (wanted.isEmpty()) {
@@ -141,7 +154,7 @@ public final class SongLibrary {
         String base = safeFileName(wanted).equals(oldBase) ? oldBase : freeBaseName(wanted);
         SongEntry renamed = new SongEntry(old.id(), wanted, base + XML_EXTENSION,
                 old.midiFile().map(midi -> base + MIDI_EXTENSION), old.partCount(), old.measureCount(),
-                old.sourceFile(), old.format(), old.importedAt(), old.warnings());
+                old.sourceFile(), old.format(), old.importedAt(), old.warnings(), old.favourite());
         try {
             Files.write(songFile(renamed), editor.retitle(Files.readAllBytes(songFile(old)), wanted));
             if (!renamed.fileName().equals(old.fileName())) {
@@ -166,7 +179,7 @@ public final class SongLibrary {
         String base = freeBaseName(score.title());
         SongEntry entry = new SongEntry(freeId(songs, slug(score.title())), score.title(), base + XML_EXTENSION,
                 midi.map(bytes -> base + MIDI_EXTENSION), score.parts().size(), score.measureCount(), sourceFile,
-                format, clock.get(), warnings);
+                format, clock.get(), warnings, false);
         try {
             for (String subfolder : List.of(XML_FOLDER, MIDI_FOLDER, SHEETS_FOLDER)) {
                 Files.createDirectories(folder.resolve(subfolder));
