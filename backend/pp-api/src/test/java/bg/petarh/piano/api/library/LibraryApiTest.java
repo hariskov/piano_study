@@ -81,6 +81,11 @@ class LibraryApiTest {
         assertThat(call("library.favourite", "{\"id\":\"simple-melody\",\"favourite\":true}").at("/result/favourite")
                 .asBoolean()).isTrue();
         assertThat(call("library.list", "{}").at("/result/songs/0/favourite").asBoolean()).isTrue();
+        assertThat(call("library.changeKey", "{\"id\":\"simple-melody\",\"key\":\"Gm\"}").at("/result/id").asString())
+                .isEqualTo("simple-melody");
+        assertThat(call("library.open", "{\"id\":\"simple-melody\"}").at("/result/key").asString()).isEqualTo("G minor");
+        assertThat(call("library.changeKey", "{\"id\":\"simple-melody\",\"key\":\"H\"}").at("/error/code").asInt())
+                .isEqualTo(-32602);
 
         assertThat(call("library.delete", "{\"id\":\"simple-melody\"}").get("result").isNull()).isTrue();
         assertThat(call("library.list", "{}").at("/result/songs")).isEmpty();
@@ -188,6 +193,8 @@ class LibraryApiTest {
         assertThat(call("library.rename", "{\"id\":\"nothing\",\"title\":\"x\"}").at("/error/code").asInt())
                 .isEqualTo(-32004);
         assertThat(call("library.favourite", "{\"id\":\"nothing\",\"favourite\":true}").at("/error/code").asInt())
+                .isEqualTo(-32004);
+        assertThat(call("library.changeKey", "{\"id\":\"nothing\",\"key\":\"G\"}").at("/error/code").asInt())
                 .isEqualTo(-32004);
     }
 

@@ -14,6 +14,11 @@ export interface BeatEvent {
   accent: boolean;
 }
 
+export interface ChangeKey {
+  id?: string;
+  key?: string;
+}
+
 export interface DeviceInfo {
   id: string;
   name: string;
@@ -316,6 +321,7 @@ export interface ApiMethods {
   "devices.stopMonitor": { params: Record<string, never>; result: null };
   "keyboard.press": { params: KeyParams; result: null };
   "keyboard.release": { params: KeyParams; result: null };
+  "library.changeKey": { params: ChangeKey; result: SongSummary };
   "library.delete": { params: SongId; result: null };
   "library.favourite": { params: Favourite; result: SongSummary };
   "library.import": { params: ImportParams; result: SongSummary };

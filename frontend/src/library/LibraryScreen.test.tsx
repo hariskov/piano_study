@@ -330,6 +330,25 @@ describe("LibraryScreen", () => {
     expect(onPractise).toHaveBeenCalledWith(expect.objectContaining({ id: "simple-melody", key: "G major" }));
   });
 
+  it("changes a song's key", async () => {
+    const fake = backend().answer("library.changeKey", () => MELODY);
+    show(fake);
+    fireEvent.click(await screen.findByText("Simple Melody"));
+    await screen.findByText("G major");
+
+    fireEvent.click(screen.getByRole("button", { name: "Change key" }));
+    const key = screen.getByLabelText("New key") as HTMLSelectElement;
+    expect(key.value).toBe("G");
+    fireEvent.change(key, { target: { value: "Em" } });
+    expect(screen.getByText(/same notes/i)).toBeTruthy();
+    fireEvent.change(key, { target: { value: "F" } });
+    expect(screen.getByText(/down 2 semitones/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+
+    await waitFor(() => expect(fake.callsOf("library.changeKey")).toEqual([{ id: "simple-melody", key: "F" }]));
+    await waitFor(() => expect(fake.callsOf("library.open")).toHaveLength(2));
+  });
+
   it("renames a song", async () => {
     const fake = backend().answer("library.rename", (params) => ({ ...MELODY, title: params.title! }));
     show(fake);

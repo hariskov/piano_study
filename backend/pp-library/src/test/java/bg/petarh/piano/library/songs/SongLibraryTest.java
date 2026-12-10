@@ -1,5 +1,6 @@
 package bg.petarh.piano.library.songs;
 
+import bg.petarh.piano.model.key.KeySignature;
 import bg.petarh.piano.model.score.Part;
 import bg.petarh.piano.model.score.Score;
 import bg.petarh.piano.model.score.ScoreNote;
@@ -188,6 +189,19 @@ class SongLibraryTest {
 
         assertThat(Files.readString(index)).doesNotContain("favourite");
         assertThat(library().list().getFirst().favourite()).isFalse();
+    }
+
+    @Test
+    void changesTheKeyOfASavedSong() throws IOException {
+        SongEntry entry = library().importMusicXml(write("one.musicxml", MELODY));
+
+        assertThat(library().changeKey(entry.id(), KeySignature.major("D"))).isPresent();
+
+        Score score = library().load(entry.id()).orElseThrow().score();
+        assertThat(score.keyAt(Fraction.ZERO)).isEqualTo(KeySignature.major("D"));
+        assertThat(score.parts().getFirst().notes()).extracting(note -> note.spelling().toString())
+                .containsExactly("D4", "E4");
+        assertThat(library().changeKey("missing", KeySignature.major("D"))).isEmpty();
     }
 
     @Test

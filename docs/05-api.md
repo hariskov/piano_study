@@ -62,6 +62,9 @@ Params `{"id":"electric-piano","title":"Handel - Passacaglia"}`. Gives the song 
 ### `library.favourite`
 Params `{"id":"sonatina","favourite":true}`. Marks the song as a favourite, or not, in the index. Result: the song, as in `library.list` (whose songs all carry `favourite`). -32004 if there is no such song.
 
+### `library.changeKey`
+Params `{"id":"electric-piano","key":"Gm"}` (key names as for `library.import`). Moves the saved song into that key, editing its MusicXML in place: every note moves by the step between the first key signature (C major without one) and the new key, the nearer way (at most a tritone), spelled as the interval does; later key changes move by the same step; written accidentals are dropped. A key with the same signature (the relative key) only changes the mode. Result: the song, as in `library.list`. -32602 for an unknown key, or when a key change or note would need too many sharps or flats; -32004 if there is no such song.
+
 ### `library.delete`
 Params `{"id":"simple-melody"}`. Removes the song, its MusicXML and its MIDI file. Result `null`; -32004 if there is no such song.
 
