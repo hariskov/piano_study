@@ -68,6 +68,7 @@ public final class SessionMethods implements AutoCloseable {
         private final InputListener listener;
         private final Optional<TargetSound> targetSound;
         private Optional<InputEcho> keySound = Optional.empty();
+        private Optional<MidiNotes> songSound = Optional.empty();
         private InputConnection input;
         private boolean inputLost;
 
@@ -148,13 +149,15 @@ public final class SessionMethods implements AutoCloseable {
         Map<String, OutputConnection> outputs = openOutputs(params, plan, saved);
         Optional<InputEcho> keySound = KeySound.echo(saved, this.outputs, Optional.ofNullable(params.keysOutput()), outputs::get);
         Optional<MidiClicks> clicks = Optional.ofNullable(params.metronome()).map(outputs::get).map(MidiClicks::new);
-        Optional<Playback> playback = Optional.ofNullable(params.playback()).filter(id -> plan.isSong())
-                .map(id -> new Playback(plan.playbackNotes(), new MidiNotes(outputs.get(id), playbackVelocity), plan.mode() == FollowMode.WAIT));
+        Instrument pianoSound = Instrument.of(saved.instrument());
+        Optional<MidiNotes> songSound = Optional.ofNullable(params.playback()).filter(id -> plan.isSong())
+                .map(id -> new MidiNotes(outputs.get(id), playbackVelocity, pianoSound));
+        Optional<Playback> playback = songSound.map(notes -> new Playback(plan.playbackNotes(), notes, plan.mode() == FollowMode.WAIT));
         Results results = new Results();
         PassResults passes = new PassResults(position -> plan.loop().map(loop -> loop.passAt(position)).orElse(1));
         BarMistakes mistakes = new BarMistakes(plan::barAt);
         Optional<TargetSound> targetSound = playTargets
-                ? Optional.of(new TargetSound(outputs.get(params.playback()), playbackVelocity)) : Optional.empty();
+                ? Optional.of(new TargetSound(outputs.get(params.playback()), playbackVelocity, pianoSound)) : Optional.empty();
         List<SessionListener> listeners = new ArrayList<>(List.of(new SessionEvents(events, plan::describe), results, passes, mistakes));
         targetSound.ifPresent(listeners::add);
         Practice practice = Practice.prepare(plan.targets(), plan.timing(), plan.mode(), clock::nanos,
@@ -171,6 +174,7 @@ public final class SessionMethods implements AutoCloseable {
         List<OutputConnection> opened = List.copyOf(outputs.values());
         Active session = new Active(practice, params.input(), opened, plan, listener, targetSound);
         session.keySound = keySound;
+        session.songSound = songSound;
         session.input = openInput(params.input(), listener, opened);
         active = session;
         int bpm = plan.timing().tempo().bpm();
@@ -231,6 +235,8 @@ public final class SessionMethods implements AutoCloseable {
         settings.update(current -> current.withInstrument(instrument.program()));
         if (active != null) {
             active.keySound.ifPresent(sound -> sound.play(instrument));
+            active.songSound.ifPresent(sound -> sound.changePianoSound(instrument));
+            active.targetSound.ifPresent(sound -> sound.changeSound(instrument));
         }
         return null;
     }

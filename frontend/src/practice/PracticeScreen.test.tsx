@@ -39,7 +39,7 @@ describe("PracticeScreen", () => {
     expect(screen.getByLabelText("Now playing").textContent).toContain("E4");
   });
 
-  it("switches the sound of your keys while playing", async () => {
+  it("switches the instrument while playing", async () => {
     const fake = backend()
       .answer("settings.get", () => ({ output: "jdk:Piano", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: true, hidden: [] }))
       .answer("session.changeInstrument", () => null);
@@ -49,7 +49,7 @@ describe("PracticeScreen", () => {
       </BackendContext.Provider>,
     );
 
-    const instrument = (await screen.findByLabelText("Sound of my keys")) as HTMLSelectElement;
+    const instrument = (await screen.findByLabelText("Instrument")) as HTMLSelectElement;
     expect(instrument.value).toBe("0");
     fireEvent.change(instrument, { target: { value: "40" } });
 
@@ -57,12 +57,23 @@ describe("PracticeScreen", () => {
     expect(instrument.value).toBe("40");
   });
 
-  it("offers no sound menu while your keys are not played through an output", async () => {
+  it("offers no instrument menu while nothing is played through an output", async () => {
     show(backend());
     await screen.findByRole("button", { name: "Stop" });
     await act(async () => undefined);
 
-    expect(screen.queryByLabelText("Sound of my keys")).toBeNull();
+    expect(screen.queryByLabelText("Instrument")).toBeNull();
+  });
+
+  it("offers the instrument menu while a song plays along, even with key sound off", async () => {
+    const fake = backend();
+    render(
+      <BackendContext.Provider value={fake.client}>
+        <PracticeScreen params={{ ...PARAMS, playback: "jdk:Gervill" }} setup={SETUP} onChangeSettings={vi.fn()} />
+      </BackendContext.Provider>,
+    );
+
+    expect(await screen.findByLabelText("Instrument")).toBeTruthy();
   });
 
   it("names chords", async () => {
