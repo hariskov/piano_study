@@ -33,7 +33,7 @@ To remove it, run the file with `--uninstall`. Songs and settings are kept.
 5. **Range:** how many keys the notes can be on, from **1 octave** (13 keys, the easiest) through the usual keyboard sizes (25, 37, 49, 61, 73, 76 keys) to **88 keys**, the whole piano (the hardest). **Automatic** gives each hand two octaves, and each level brings its own range. **Custom…** takes any range, such as C3-G5. The range never goes past the keys your piano has.
 6. Press the green **Start** (▶).
 
-While playing, the keyboard at the bottom shows which key to press. The **Pause** (orange) and **Stop** (red) buttons are at the top, next to **Notes** and **Keyboard**: press them to hide or show the notes and the keyboard (a hidden one's button is greyed and struck through). Piano Player remembers this for next time. At the end, the results show how many were right, with **Practise again** (the green circular arrow).
+While playing, the keyboard at the bottom shows which key to press. The **Pause** (orange) and **Stop** (red) buttons are at the top (the space bar pauses and resumes too), next to **Notes** and **Keyboard**: press them to hide or show the notes and the keyboard (a hidden one's button is greyed and struck through). Piano Player remembers this for next time. At the end, the results show how many were right, with **Practise again** (the green circular arrow).
 
 ## 3b. Chord styles
 
@@ -61,7 +61,8 @@ An ear game: the app plays a note and your child finds it on the keyboard. It's 
   - **Tempo:** start slowly (50–70 %) and speed up later.
   - **Play the other parts** lets the computer play along, each part in its own instrument (a flute part sounds like a flute; this works best through the computer's speakers, as a digital piano has only a few sounds of its own); **Play the other hand** plays the hand your child isn't playing; the **volume** slider sets how loud.
   - **Bars** and **Play it … times** practise one short part again and again.
-  - Or pick the part on the music below: click the note to start on, then the note to end on (either order; they can be in the middle of a bar). The notes in between turn blue. **Listen to this part** (the speaker) plays just that stretch; **Start** practises it, as many times as **Play it** says. **Clear** (or changing the bars) goes back to bars.
+  - Or pick the part on the music below: press **Pick a part** (the sheet), then click the note to start on and the note to end on (either order; they can be in the middle of a bar). The notes in between turn blue. **Listen to this part** (the speaker) plays just that stretch; **Start** practises it, as many times as **Play it** says. Press **Pick a part** again (or change the bars) to go back to bars. Without it, clicking the music does nothing and the song plays from the start.
+  - The space bar starts the song, as **Start** does.
 - While playing a song, the screen fits the window: the sheet music takes the room above the note names and the keyboard, and scrolls by itself to follow the music.
 - While playing a song, each note on the sheet music turns green when it was played right and red when it was missed, and the key you are holding shows green on the note to play. A wrong key shows orange beside it, where that key is written, so you can see how far off it is.
 - After a song, the results compare with the last time and name the bars with the most mistakes. Earlier sessions are listed under the song.

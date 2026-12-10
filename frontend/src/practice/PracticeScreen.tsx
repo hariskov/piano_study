@@ -1,3 +1,4 @@
+import { useSpaceKey } from "../app/spaceKey";
 import { Icon } from "../icons/Icon";
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { useBackend } from "../app/backendContext";
@@ -136,6 +137,12 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
       }
     };
   }, [client, params, run]);
+
+  useSpaceKey(() => {
+    if (!practice.summary) {
+      void client.request(practice.state === "PAUSED" ? "session.resume" : "session.pause", {}).catch(() => undefined);
+    }
+  });
 
   useEffect(() => {
     if (!virtual) {

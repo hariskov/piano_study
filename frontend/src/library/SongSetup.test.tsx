@@ -198,22 +198,36 @@ describe("SongSetup", () => {
     };
 
     clickAt(1.5);
+    expect(screen.queryByText(/bar 2, beat 3/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Pick a part" }));
+    clickAt(1.5);
     expect(screen.getByText(/bar 2, beat 3/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(onStart.mock.lastCall![0].from).toBeUndefined();
     expect(screen.getByText(/now click the last note/)).toBeTruthy();
     clickAt(0.25);
     expect(screen.getByText("From bar 1, beat 2 to the end of bar 2, beat 3")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Listen to this part" }));
 
-    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ mode: "listen", from: "1/4", to: "7/4", playback: "jdk:Gervill" }));
-    expect(onStart.mock.calls[0][0].fromBar).toBeUndefined();
+    expect(onStart).toHaveBeenLastCalledWith(expect.objectContaining({ mode: "listen", from: "1/4", to: "7/4", playback: "jdk:Gervill" }));
+    expect(onStart.mock.lastCall![0].fromBar).toBeUndefined();
 
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(onStart).toHaveBeenLastCalledWith(expect.objectContaining({ mode: "wait", from: "1/4", to: "7/4" }));
 
-    fireEvent.change(screen.getByLabelText("From bar"), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Pick a part" }));
     expect(screen.queryByRole("button", { name: "Listen to this part" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("From bar"), { target: { value: "3" } });
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(onStart).toHaveBeenLastCalledWith(expect.objectContaining({ fromBar: 3 }));
     expect(onStart.mock.lastCall![0].from).toBeUndefined();
+  });
+  it("starts the whole song with the space bar", async () => {
+    const onStart = show();
+    await screen.findByText("Sonatina");
+
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ songId: "sonatina", fromBar: 1, toBar: 24 }));
   });
 });

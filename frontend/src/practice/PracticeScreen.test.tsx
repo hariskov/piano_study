@@ -39,6 +39,20 @@ describe("PracticeScreen", () => {
     expect(screen.getByLabelText("Now playing").textContent).toContain("E4");
   });
 
+  it("pauses and resumes with the space bar", async () => {
+    const fake = backend().answer("session.pause", () => null).answer("session.resume", () => null);
+    show(fake);
+    await waitFor(() => expect(fake.callsOf("session.start")).toHaveLength(1));
+    act(() => fake.emit("session.state", { state: "RUNNING" }));
+
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    act(() => fake.emit("session.state", { state: "PAUSED" }));
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+
+    expect(fake.callsOf("session.pause")).toHaveLength(1);
+    expect(fake.callsOf("session.resume")).toHaveLength(1);
+  });
+
   it("switches the instrument while playing", async () => {
     const fake = backend()
       .answer("settings.get", () => ({ output: "jdk:Piano", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: true, hidden: [] }))
