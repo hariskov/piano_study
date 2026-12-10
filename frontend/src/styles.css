@@ -1204,3 +1204,9 @@ label:has(> input[type="radio"]) > .icon {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.practice-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}

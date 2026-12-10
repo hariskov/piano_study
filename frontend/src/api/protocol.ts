@@ -94,6 +94,10 @@ export interface InstallProgress {
   total: number;
 }
 
+export interface InstrumentParams {
+  instrument?: number;
+}
+
 export interface KeyParams {
   pitch?: string;
   velocity?: number;
@@ -335,6 +339,7 @@ export interface ApiMethods {
   "pdf.status": { params: Record<string, never>; result: PdfStatus };
   "progress.history": { params: HistoryParams; result: History };
   "session.adjust": { params: AdjustParams; result: null };
+  "session.changeInstrument": { params: InstrumentParams; result: null };
   "session.changeTempo": { params: TempoParams; result: null };
   "session.pause": { params: Record<string, never>; result: null };
   "session.replay": { params: Record<string, never>; result: null };

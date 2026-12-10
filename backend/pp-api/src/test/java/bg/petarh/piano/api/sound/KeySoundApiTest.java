@@ -52,6 +52,31 @@ class KeySoundApiTest {
     }
 
     @Test
+    void switchesTheInstrumentOfYourKeysDuringASession() {
+        chooseSound(56, true);
+        call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"random\",\"countIn\":0}");
+
+        assertThat(call("session.changeInstrument", "{\"instrument\":19}").get("result").isNull()).isTrue();
+        keyboard.press(MIDDLE_C, Velocity.of(70));
+        call("session.stop", "{}");
+
+        assertThat(keySounds()).containsSubsequence(
+                new OutputEvent.ProgramChange(Instrument.of(19), KEYS),
+                new OutputEvent.NoteOn(MIDDLE_C, Velocity.of(70), KEYS));
+        assertThat(call("settings.get", "{}").at("/result/instrument").asInt()).isEqualTo(19);
+    }
+
+    @Test
+    void savesTheInstrumentWithoutASession() {
+        chooseSound(56, true);
+
+        call("session.changeInstrument", "{\"instrument\":40}");
+
+        assertThat(call("settings.get", "{}").at("/result/instrument").asInt()).isEqualTo(40);
+        assertThat(call("session.changeInstrument", "{\"instrument\":128}").at("/error/code").asInt()).isEqualTo(-32602);
+    }
+
+    @Test
     void keepsYourKeysSilentWhenKeySoundIsOff() {
         chooseSound(56, false);
         call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"random\",\"countIn\":0}");

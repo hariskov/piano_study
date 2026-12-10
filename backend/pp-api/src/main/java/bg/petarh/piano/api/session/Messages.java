@@ -31,6 +31,9 @@ public final class Messages {
     public record TempoParams(int bpm) {
     }
 
+    public record InstrumentParams(int instrument) {
+    }
+
     public record StateEvent(String state) {
     }
 
