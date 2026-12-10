@@ -14,9 +14,11 @@ public final class Settings {
 
     static final int LARGEST_LATENCY_OFFSET_MS = 500;
     static final int LAST_INSTRUMENT = 127;
+    /** The instrument that leaves the output in the sound chosen on it, such as a digital piano's own. */
+    public static final int OWN_SOUND = -1;
     static final Set<String> HIDEABLE = Set.of("keyboard", "sheet");
 
-    private static final Settings DEFAULTS = new Settings(null, null, Map.of(), Map.of(), 0, 0, false, Set.of());
+    private static final Settings DEFAULTS = new Settings(null, null, Map.of(), Map.of(), 0, OWN_SOUND, false, Set.of());
 
     private final String input;
     private final String output;
@@ -117,8 +119,8 @@ public final class Settings {
     }
 
     public Settings withInstrument(int program) {
-        if (program < 0 || program > LAST_INSTRUMENT) {
-            throw new IllegalArgumentException("Instrument must be a General MIDI program 0-127: " + program);
+        if (program < OWN_SOUND || program > LAST_INSTRUMENT) {
+            throw new IllegalArgumentException("Instrument must be a General MIDI program 0-127, or -1 for the output's own sound: " + program);
         }
         return new Settings(input, output, keyboards, tempos, latencyOffsetMs, program, keySound, hidden);
     }

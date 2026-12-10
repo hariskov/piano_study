@@ -149,9 +149,11 @@ public final class SessionMethods implements AutoCloseable {
         Map<String, OutputConnection> outputs = openOutputs(params, plan, saved);
         Optional<InputEcho> keySound = KeySound.echo(saved, this.outputs, Optional.ofNullable(params.keysOutput()), outputs::get);
         Optional<MidiClicks> clicks = Optional.ofNullable(params.metronome()).map(outputs::get).map(MidiClicks::new);
-        Instrument pianoSound = Instrument.of(saved.instrument());
+        Optional<Instrument> pianoSound = KeySound.instrument(saved);
         Optional<MidiNotes> songSound = Optional.ofNullable(params.playback()).filter(id -> plan.isSong())
-                .map(id -> new MidiNotes(outputs.get(id), playbackVelocity, pianoSound));
+                .map(outputs::get)
+                .map(output -> pianoSound.map(sound -> new MidiNotes(output, playbackVelocity, sound))
+                        .orElseGet(() -> MidiNotes.inOwnPianoSound(output, playbackVelocity)));
         Optional<Playback> playback = songSound.map(notes -> new Playback(plan.playbackNotes(), notes, plan.mode() == FollowMode.WAIT));
         Results results = new Results();
         PassResults passes = new PassResults(position -> plan.loop().map(loop -> loop.passAt(position)).orElse(1));
@@ -230,10 +232,12 @@ public final class SessionMethods implements AutoCloseable {
         return null;
     }
 
+    // Back to the output's own sound takes effect from the next session: what it was can't be asked of a device.
     private synchronized Object changeInstrument(InstrumentParams params) {
-        Instrument instrument = Instrument.of(params.instrument());
-        settings.update(current -> current.withInstrument(instrument.program()));
-        if (active != null) {
+        settings.update(current -> current.withInstrument(params.instrument()));
+        Optional<Instrument> chosen = KeySound.instrument(settings.current());
+        if (active != null && chosen.isPresent()) {
+            Instrument instrument = chosen.get();
             active.keySound.ifPresent(sound -> sound.play(instrument));
             active.songSound.ifPresent(sound -> sound.changePianoSound(instrument));
             active.targetSound.ifPresent(sound -> sound.changeSound(instrument));

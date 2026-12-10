@@ -60,6 +60,19 @@ class MidiNotesTest {
     }
 
     @Test
+    void playsPianoPartsInTheOutputsOwnSoundOnItsFirstChannel() {
+        MidiNotes own = MidiNotes.inOwnPianoSound(silent.port().open(DeviceId.of("virtual:silent")), LOUDNESS);
+
+        own.noteOn(note("C4", ELECTRIC_PIANO));
+        own.noteOn(note("G5", VIOLIN));
+
+        assertThat(silent.sentEvents()).containsExactly(
+                new OutputEvent.NoteOn(Pitch.parse("C4"), LOUDNESS, MidiChannel.of(0)),
+                new OutputEvent.ProgramChange(Instrument.of(VIOLIN), MidiChannel.of(1)),
+                new OutputEvent.NoteOn(Pitch.parse("G5"), LOUDNESS, MidiChannel.of(1)));
+    }
+
+    @Test
     void changesThePianoSoundWhilePlaying() {
         MidiNotes chosen = new MidiNotes(silent.port().open(DeviceId.of("virtual:silent")), LOUDNESS, Instrument.of(ORGAN));
         chosen.changePianoSound(Instrument.of(VIOLIN));

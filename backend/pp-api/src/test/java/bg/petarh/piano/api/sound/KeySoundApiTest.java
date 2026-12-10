@@ -90,6 +90,34 @@ class KeySoundApiTest {
 
         assertThat(call("settings.get", "{}").at("/result/instrument").asInt()).isEqualTo(40);
         assertThat(call("session.changeInstrument", "{\"instrument\":128}").at("/error/code").asInt()).isEqualTo(-32602);
+        assertThat(call("session.changeInstrument", "{\"instrument\":-2}").at("/error/code").asInt()).isEqualTo(-32602);
+    }
+
+    @Test
+    void leavesTheOutputInItsOwnSoundByDefault() {
+        call("settings.update", "{\"output\":\"" + silent.device().id().value() + "\",\"keySound\":true}");
+        call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"random\",\"countIn\":0}");
+
+        keyboard.press(MIDDLE_C, Velocity.of(70));
+        call("session.changeInstrument", "{\"instrument\":-1}");
+        call("session.stop", "{}");
+
+        assertThat(call("settings.get", "{}").at("/result/instrument").asInt()).isEqualTo(-1);
+        assertThat(silent.sentEvents()).noneMatch(OutputEvent.ProgramChange.class::isInstance);
+        assertThat(keySounds()).contains(new OutputEvent.NoteOn(MIDDLE_C, Velocity.of(70), KEYS));
+    }
+
+    @Test
+    void playsASampleInTheOutputsOwnSound() {
+        call("settings.update", "{\"output\":\"" + silent.device().id().value() + "\"}");
+
+        call("sound.test", "{}");
+
+        Instant deadline = Instant.now().plus(Duration.ofSeconds(5));
+        while (keySounds().stream().noneMatch(OutputEvent.NoteOn.class::isInstance) && Instant.now().isBefore(deadline)) {
+            Thread.onSpinWait();
+        }
+        assertThat(keySounds()).isNotEmpty().noneMatch(OutputEvent.ProgramChange.class::isInstance);
     }
 
     @Test

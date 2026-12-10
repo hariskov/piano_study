@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class GuessTheNoteTest {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final MidiChannel PLAYBACK = MidiChannel.of(1);
+    private static final MidiChannel OWN_SOUND = MidiChannel.of(0);
     private static final String GUESS = "{\"input\":\"virtual:keyboard\",\"exercise\":\"random\",\"countIn\":0,"
             + "\"seed\":7,\"range\":\"C4-G4\",\"playTargets\":true,\"playback\":\"virtual:silent\"}";
 
@@ -81,7 +81,7 @@ class GuessTheNoteTest {
 
     private List<Pitch> played() {
         return silent.sentEvents().stream()
-                .filter(event -> event instanceof OutputEvent.NoteOn on && on.channel().equals(PLAYBACK))
+                .filter(event -> event instanceof OutputEvent.NoteOn on && on.channel().equals(OWN_SOUND))
                 .map(event -> ((OutputEvent.NoteOn) event).pitch()).toList();
     }
 

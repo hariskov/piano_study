@@ -15,6 +15,7 @@ import bg.petarh.piano.model.pitch.Pitch;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 
 public final class SoundMethods {
 
@@ -32,7 +33,8 @@ public final class SoundMethods {
     public static void register(RpcServer server, MidiOutputPort outputs, SettingsService settings) {
         server.register("sound.test", SoundTestParams.class, Void.class, params -> {
             Settings saved = settings.current();
-            Instrument instrument = Instrument.of(params.instrument() == null ? saved.instrument() : params.instrument());
+            Optional<Instrument> instrument = KeySound.instrument(
+                    params.instrument() == null ? saved : saved.withInstrument(params.instrument()));
             String id = saved.output().orElseThrow(() -> new RpcException(RpcException.DEVICE_ERROR,
                     "Choose a sound output on the Devices screen first"));
             OutputConnection output = open(outputs, id);
@@ -49,9 +51,9 @@ public final class SoundMethods {
         }
     }
 
-    private static void play(OutputConnection output, Instrument instrument) {
+    private static void play(OutputConnection output, Optional<Instrument> instrument) {
         try (output) {
-            output.send(new OutputEvent.ProgramChange(instrument, KeySound.CHANNEL));
+            instrument.ifPresent(sound -> output.send(new OutputEvent.ProgramChange(sound, KeySound.CHANNEL)));
             for (Pitch pitch : ARPEGGIO) {
                 output.send(new OutputEvent.NoteOn(pitch, VELOCITY, KeySound.CHANNEL));
                 Thread.sleep(STEP);

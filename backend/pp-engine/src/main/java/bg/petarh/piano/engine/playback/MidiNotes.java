@@ -15,7 +15,8 @@ import java.util.stream.IntStream;
 
 /**
  * Plays each instrument on its own channel, set to its sound the first time it is heard. With a piano sound chosen,
- * every piano part (General MIDI programs 0-7) shares one channel in that sound, whatever piano the file names.
+ * every piano part (General MIDI programs 0-7) shares one channel in that sound, whatever piano the file names. In the
+ * output's own piano sound, piano parts play on the first channel, a digital piano's own, with no program change.
  */
 public final class MidiNotes implements NoteOutput {
 
@@ -25,10 +26,12 @@ public final class MidiNotes implements NoteOutput {
     private static final Velocity DEFAULT_VELOCITY = Velocity.of(72);
     private static final int LAST_PIANO = 7;
     private static final int PIANOS = -1;
+    private static final MidiChannel OWN_SOUND_CHANNEL = MidiChannel.of(0);
 
     private final OutputConnection output;
     private final Velocity velocity;
     private final Map<Integer, MidiChannel> channels = new LinkedHashMap<>();
+    private final boolean pianosTogether;
     private Optional<Instrument> pianoSound;
 
     public MidiNotes(OutputConnection output) {
@@ -36,17 +39,22 @@ public final class MidiNotes implements NoteOutput {
     }
 
     public MidiNotes(OutputConnection output, Velocity velocity) {
-        this(output, velocity, Optional.empty());
+        this(output, velocity, false, Optional.empty());
     }
 
     public MidiNotes(OutputConnection output, Velocity velocity, Instrument pianoSound) {
-        this(output, velocity, Optional.of(pianoSound));
+        this(output, velocity, true, Optional.of(pianoSound));
     }
 
-    private MidiNotes(OutputConnection output, Velocity velocity, Optional<Instrument> pianoSound) {
+    private MidiNotes(OutputConnection output, Velocity velocity, boolean pianosTogether, Optional<Instrument> pianoSound) {
         this.output = output;
         this.velocity = velocity;
+        this.pianosTogether = pianosTogether;
         this.pianoSound = pianoSound;
+    }
+
+    public static MidiNotes inOwnPianoSound(OutputConnection output, Velocity velocity) {
+        return new MidiNotes(output, velocity, true, Optional.empty());
     }
 
     public synchronized void changePianoSound(Instrument sound) {
@@ -74,10 +82,14 @@ public final class MidiNotes implements NoteOutput {
 
     // With more instruments than channels, the later ones share a channel and its sound.
     private MidiChannel channelOf(int program) {
-        boolean piano = pianoSound.isPresent() && program >= 0 && program <= LAST_PIANO;
+        boolean piano = pianosTogether && program >= 0 && program <= LAST_PIANO;
+        if (piano && pianoSound.isEmpty()) {
+            return channels.computeIfAbsent(PIANOS, added -> OWN_SOUND_CHANNEL);
+        }
         return channels.computeIfAbsent(piano ? PIANOS : program, added -> {
-            MidiChannel channel = CHANNELS.get(channels.size() % CHANNELS.size());
-            if (channels.size() < CHANNELS.size()) {
+            int used = (int) channels.values().stream().filter(channel -> !channel.equals(OWN_SOUND_CHANNEL)).count();
+            MidiChannel channel = CHANNELS.get(used % CHANNELS.size());
+            if (used < CHANNELS.size()) {
                 output.send(new OutputEvent.ProgramChange(piano ? pianoSound.orElseThrow() : Instrument.of(added), channel));
             }
             return channel;

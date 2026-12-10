@@ -158,6 +158,19 @@ class SongSessionTest {
     }
 
     @Test
+    void playsThePianoPartsInTheOutputsOwnSoundByDefault() {
+        call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"song\",\"songId\":\"" + songId
+                + "\",\"mode\":\"listen\",\"tempoPercent\":240,\"countIn\":0,\"playback\":\"virtual:silent\"}");
+
+        await("session.summary", 1);
+
+        assertThat(silent.sentEvents()).filteredOn(OutputEvent.ProgramChange.class::isInstance)
+                .extracting(event -> ((OutputEvent.ProgramChange) event).instrument()).containsExactly(Instrument.of(FLUTE));
+        assertThat(silent.sentEvents()).filteredOn(event -> event instanceof OutputEvent.NoteOn on && on.channel().equals(MidiChannel.of(0)))
+                .extracting(event -> ((OutputEvent.NoteOn) event).pitch().name()).contains("E5", "C3");
+    }
+
+    @Test
     void leavesTheOtherHandToYouAndPlaysAsLoudlyAsAsked() {
         call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"song\",\"songId\":\"" + songId
                 + "\",\"mode\":\"tempo\",\"tempoPercent\":240,\"countIn\":0,\"playback\":\"virtual:silent\","

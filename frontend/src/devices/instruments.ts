@@ -1,3 +1,6 @@
+// Leaves the output in the sound chosen on it, such as a digital piano's own; the app sends no program change.
+export const OWN_SOUND = -1;
+
 export interface InstrumentGroup {
   readonly name: string;
   readonly instruments: readonly (readonly [program: number, name: string])[];

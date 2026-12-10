@@ -36,7 +36,7 @@ class SettingsApiTest {
     @Test
     void startsWithDefaults() {
         assertThat(call("settings.get", "{}").get("result").toString())
-                .isEqualTo("{\"keyboards\":{},\"tempos\":{},\"latencyOffsetMs\":0,\"instrument\":0,\"keySound\":false,"
+                .isEqualTo("{\"keyboards\":{},\"tempos\":{},\"latencyOffsetMs\":0,\"instrument\":-1,\"keySound\":false,"
                         + "\"hidden\":[]}");
     }
 

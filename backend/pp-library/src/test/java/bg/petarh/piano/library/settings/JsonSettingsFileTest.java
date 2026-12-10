@@ -78,7 +78,7 @@ class JsonSettingsFileTest {
         assertThat(settings.keyboardFor("jdk:Piano")).isEmpty();
         assertThat(settings.keyboardFor("jdk:Other")).contains(KeyboardRange.parse("C2-C7"));
         assertThat(settings.latencyOffsetMs()).isZero();
-        assertThat(settings.instrument()).isZero();
+        assertThat(settings.instrument()).isEqualTo(Settings.OWN_SOUND);
         assertThat(settings.hidden()).containsExactly("sheet");
     }
 
