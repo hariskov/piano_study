@@ -78,6 +78,22 @@ class HandsAndKeyTest {
     }
 
     @Test
+    void playsHandsInDifferentPianoSoundsAsAGrandPiano() {
+        RawMidi raw = midi(List.of(note(1, 50, 0), note(2, 72, 0)), Map.of(),
+                Map.of(new RawMidi.TrackChannel(2, 0), 5, new RawMidi.TrackChannel(1, 0), 0));
+
+        assertThat(convert(raw).score().parts().getFirst().program()).isZero();
+    }
+
+    @Test
+    void keepsThePianoSoundBothHandsShare() {
+        RawMidi raw = midi(List.of(note(1, 50, 0), note(2, 72, 0)), Map.of(),
+                Map.of(new RawMidi.TrackChannel(1, 0), 6, new RawMidi.TrackChannel(2, 0), 6));
+
+        assertThat(convert(raw).score().parts().getFirst().program()).isEqualTo(6);
+    }
+
+    @Test
     void keepsTwoPianoTracksInTheSameRangeApart() {
         RawMidi raw = midi(List.of(note(1, 60, 0), note(1, 64, 1), note(2, 62, 0), note(2, 65, 1)), Map.of(), Map.of());
 
