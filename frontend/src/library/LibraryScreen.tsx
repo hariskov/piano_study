@@ -5,6 +5,16 @@ import { SheetMusic } from "../sheet/SheetMusic";
 import type { PastSession, SongDetails, SongSummary } from "../api/protocol";
 import { isMidiFile, MidiImport } from "./MidiImport";
 import { isPdfFile, PdfImport } from "./PdfImport";
+import { addedOn, sortSongs, type SongColumn, type SongOrder } from "./songTable";
+
+const COLUMNS: { column: SongColumn; label: string }[] = [
+  { column: "title", label: "Name" },
+  { column: "format", label: "Type" },
+  { column: "partCount", label: "Parts" },
+  { column: "measureCount", label: "Bars" },
+  { column: "importedAt", label: "Added" },
+  { column: "sourceFile", label: "From file" },
+];
 
 interface Props {
   chooseFile: () => Promise<string | undefined>;
@@ -15,6 +25,7 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
   const client = useBackend();
   const [songs, setSongs] = useState<SongSummary[]>();
   const [search, setSearch] = useState("");
+  const [order, setOrder] = useState<SongOrder>({ column: "title", ascending: true });
   const [details, setDetails] = useState<SongDetails>();
   const [imported, setImported] = useState<SongSummary>();
   const [problem, setProblem] = useState<string>();
@@ -78,7 +89,13 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
     await refresh();
   };
 
-  const shown = (songs ?? []).filter((song) => song.title.toLowerCase().includes(search.trim().toLowerCase()));
+  const wanted = search.trim().toLowerCase();
+  const shown = sortSongs(
+    (songs ?? []).filter((song) => song.title.toLowerCase().includes(wanted) || song.sourceFile.toLowerCase().includes(wanted)),
+    order,
+  );
+  const sortBy = (column: SongColumn) =>
+    setOrder({ column, ascending: order.column === column ? !order.ascending : column !== "importedAt" });
 
   return (
     <section className="screen library">
@@ -114,26 +131,64 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
         </div>
       )}
       <div className="library-body">
-        <ul className="card song-list" aria-label="Songs">
-          {songs !== undefined && songs.length === 0 && (
-            <li className="muted">No songs yet. Import a MIDI, MusicXML or PDF file to start.</li>
-          )}
-          {shown.map((song) => (
-            <li key={song.id}>
-              <button
-                type="button"
-                className={details?.id === song.id ? "song active" : "song"}
-                onClick={() => void open(song.id)}
-              >
-                <span className="song-title">{song.title}</span>
-                <span className="song-meta">
-                  {song.format} · {song.partCount} {song.partCount === 1 ? "part" : "parts"} · {song.measureCount}{" "}
-                  {song.measureCount === 1 ? "bar" : "bars"}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="card song-table">
+          <table aria-label="Songs">
+            <thead>
+              <tr>
+                {COLUMNS.map(({ column, label }) => (
+                  <th
+                    key={column}
+                    aria-sort={order.column === column ? (order.ascending ? "ascending" : "descending") : undefined}
+                  >
+                    <button type="button" className="sort" onClick={() => sortBy(column)}>
+                      {label}
+                      <span aria-hidden="true" className="sort-mark">
+                        {order.column === column ? (order.ascending ? "▲" : "▼") : "↕"}
+                      </span>
+                    </button>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {songs !== undefined && songs.length === 0 && (
+                <tr>
+                  <td colSpan={COLUMNS.length} className="muted">
+                    No songs yet. Import a MIDI, MusicXML or PDF file to start.
+                  </td>
+                </tr>
+              )}
+              {shown.map((song) => (
+                <tr
+                  key={song.id}
+                  aria-label={song.title}
+                  aria-selected={details?.id === song.id}
+                  className={details?.id === song.id ? "active" : undefined}
+                  onClick={() => void open(song.id)}
+                >
+                  <td>
+                    <button
+                      type="button"
+                      className="song-name"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        void open(song.id);
+                      }}
+                    >
+                      <Icon name="note" />
+                      {song.title}
+                    </button>
+                  </td>
+                  <td>{song.format}</td>
+                  <td className="number">{song.partCount}</td>
+                  <td className="number">{song.measureCount}</td>
+                  <td>{addedOn(song.importedAt)}</td>
+                  <td className="muted">{song.sourceFile}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         {pdfFile ? (
           <PdfImport key={pdfFile} path={pdfFile} onImported={(song) => void showImported(song)} onCancel={() => setPdfFile(undefined)} />
         ) : midiFile ? (

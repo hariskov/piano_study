@@ -71,6 +71,23 @@ describe("LibraryScreen", () => {
     expect(screen.getByText("Sonatina")).toBeTruthy();
   });
 
+  it("lists the songs in a table that sorts by a column", async () => {
+    show(backend([{ ...MELODY, measureCount: 8 }, { ...SONATINA, measureCount: 3 }]));
+    await screen.findByText("Simple Melody");
+    const titles = () => screen.getAllByRole("row").slice(1).map((row) => row.querySelector("td")?.textContent);
+
+    expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual(
+      expect.arrayContaining([expect.stringContaining("Name"), expect.stringContaining("Bars"), expect.stringContaining("Added")]),
+    );
+    expect(titles()).toEqual(["Simple Melody", "Sonatina"]);
+    expect(screen.getByRole("row", { name: /Sonatina/ }).textContent).toContain("MIDI");
+
+    fireEvent.click(screen.getByRole("button", { name: /Bars/ }));
+    expect(titles()).toEqual(["Sonatina", "Simple Melody"]);
+    fireEvent.click(screen.getByRole("button", { name: /Bars/ }));
+    expect(titles()).toEqual(["Simple Melody", "Sonatina"]);
+  });
+
   it("finds songs by name", async () => {
     show(backend());
     await screen.findByText("Simple Melody");
