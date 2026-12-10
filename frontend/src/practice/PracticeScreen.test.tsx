@@ -43,7 +43,11 @@ describe("PracticeScreen", () => {
     const fake = backend()
       .answer("settings.get", () => ({ output: "jdk:Piano", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: true, hidden: [] }))
       .answer("session.changeInstrument", () => null);
-    show(fake);
+    render(
+      <BackendContext.Provider value={fake.client}>
+        <PracticeScreen params={{ ...PARAMS, keysOutput: "jdk:Gervill" }} setup={SETUP} onChangeSettings={vi.fn()} />
+      </BackendContext.Provider>,
+    );
 
     const instrument = (await screen.findByLabelText("Sound of my keys")) as HTMLSelectElement;
     expect(instrument.value).toBe("0");

@@ -89,6 +89,9 @@ export function toStartParams(setup: Setup, input: string, output: string | unde
   if (setup.metronome && output !== undefined && !guess) {
     params.metronome = output;
   }
+  if (output !== undefined) {
+    params.keysOutput = output;
+  }
   if (setup.range.trim() !== "") {
     params.range = setup.range.trim();
   }

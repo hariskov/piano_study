@@ -20,11 +20,21 @@ public final class KeySound {
     }
 
     public static Optional<String> output(Settings settings, MidiOutputPort connected) {
-        return settings.keySound() ? settings.output().filter(id -> isConnected(id, connected)) : Optional.empty();
+        return output(settings, connected, Optional.empty());
+    }
+
+    // A session may name where its sounds go (the computer, while the saved piano is unplugged); keys go there too.
+    public static Optional<String> output(Settings settings, MidiOutputPort connected, Optional<String> chosen) {
+        return settings.keySound() ? chosen.or(settings::output).filter(id -> isConnected(id, connected)) : Optional.empty();
     }
 
     public static Optional<InputEcho> echo(Settings settings, MidiOutputPort connected, Function<String, OutputConnection> outputs) {
-        return output(settings, connected).map(outputs)
+        return echo(settings, connected, Optional.empty(), outputs);
+    }
+
+    public static Optional<InputEcho> echo(Settings settings, MidiOutputPort connected, Optional<String> chosen,
+                                           Function<String, OutputConnection> outputs) {
+        return output(settings, connected, chosen).map(outputs)
                 .map(output -> InputEcho.playing(Instrument.of(settings.instrument()), output, CHANNEL));
     }
 

@@ -216,6 +216,7 @@ export interface SessionStartParams {
   playTargets?: boolean;
   progression?: string;
   pattern?: string;
+  keysOutput?: string;
 }
 
 export interface SessionStarted {

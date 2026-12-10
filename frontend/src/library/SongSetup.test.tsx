@@ -62,6 +62,7 @@ describe("SongSetup", () => {
         hands: "both",
         tempoPercent: 70,
         metronome: "jdk:Gervill",
+        keysOutput: "jdk:Gervill",
         outOfRange: "shift",
       }),
     );

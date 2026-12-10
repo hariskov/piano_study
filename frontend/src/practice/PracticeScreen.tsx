@@ -97,14 +97,14 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
   useEffect(() => {
     void client.request("settings.get", {}).then((settings) => {
       setHidden(settings.hidden.filter((part): part is Hideable => part === "keyboard" || part === "sheet"));
-      setKeySound(settings.keySound && settings.output !== undefined ? settings.instrument : undefined);
+      setKeySound(settings.keySound && params.keysOutput !== undefined ? settings.instrument : undefined);
       try {
         setRange(keyboardRange(params.input ? settings.keyboards[params.input] : undefined));
       } catch {
         setRange(keyboardRange(undefined));
       }
     });
-  }, [client, params.input]);
+  }, [client, params.input, params.keysOutput]);
 
   useEffect(() => {
     dispatch("reset");

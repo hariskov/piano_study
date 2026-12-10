@@ -74,6 +74,9 @@ export function SongSetup({ song, onStart, onBack }: Props) {
       outOfRange,
       ...section(),
     };
+    if (chosen.output) {
+      params.keysOutput = chosen.output;
+    }
     if (metronome && chosen.output) {
       params.metronome = chosen.output;
     }
