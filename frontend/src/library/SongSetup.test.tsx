@@ -18,6 +18,7 @@ const SONG: SongDetails = {
     { id: "P2", name: "Flute", staffCount: 1, noteCount: 80, lowest: "D5", highest: "A6" },
   ],
   warnings: [],
+  barStarts: ["0", "1"],
 };
 
 function show(onStart = vi.fn(), input: string | null = "jdk:Piano") {

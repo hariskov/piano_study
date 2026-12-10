@@ -69,6 +69,7 @@ class LibraryApiTest {
         assertThat(opened.get("timeSignature").asString()).isEqualTo("4/4");
         assertThat(opened.get("key").asString()).isEqualTo("C major");
         assertThat(opened.get("tempo").asInt()).isEqualTo(120);
+        assertThat(opened.get("barStarts").get(0).asString()).isEqualTo("0");
         assertThat(opened.get("file").asString()).endsWith("musicFiles/xml/Simple Melody.musicxml");
         assertThat(opened.at("/parts/0").toString())
                 .isEqualTo("{\"id\":\"P1\",\"name\":\"Flute\",\"staffCount\":1,\"noteCount\":2,\"lowest\":\"C5\",\"highest\":\"G5\"}");

@@ -35,6 +35,7 @@ function backend(songs: SongSummary[] = [MELODY, SONATINA]): FakeBackend {
       tempo: 96,
       parts: [{ id: "P1", name: "Piano", staffCount: 2, noteCount: 120, lowest: "G2", highest: "D6" }],
       warnings: ["Repeats are played straight through"],
+      barStarts: ["0", "3/4"],
     }));
 }
 

@@ -112,7 +112,7 @@ Before starting, the user chooses:
 - **Follow mode**: Wait, Tempo, Listen or Play-along.
 - **Tempo**: presets, slider or number field (section 1B), defaulting to the song's tempo.
 - **Accompaniment**: play the parts you aren't playing (on/off, plus volume), and play the hand you aren't playing (on/off). Each part MUST sound as its own instrument (for example a flute part as a flute), on its own MIDI channel; parts without an instrument sound as a grand piano.
-- **Section**: a range of measures to play (default: the whole song), and how many times to play it in a row (1–99). The passes follow each other with no new count-in, and the results show the accuracy of each pass.
+- **Section**: a range of measures to play (default: the whole song), or any stretch chosen on the sheet music from one note to another (it may start and end inside a bar), and how many times to play it in a row (1–99). The passes follow each other with no new count-in, and the results show the accuracy of each pass.
 - **Count-in**: off, 1 bar or 2 bars, with a metronome on or off.
 
 ### 3.2 Follow modes

@@ -217,6 +217,8 @@ export interface SessionStartParams {
   progression?: string;
   pattern?: string;
   keysOutput?: string;
+  from?: string;
+  to?: string;
 }
 
 export interface SessionStarted {
@@ -263,6 +265,7 @@ export interface SongDetails {
   tempo: number;
   parts: PartSummary[];
   warnings: string[];
+  barStarts: string[];
 }
 
 export interface SongId {
