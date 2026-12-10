@@ -1,6 +1,6 @@
 import { Icon } from "../icons/Icon";
 import type { SettingsUpdate, SettingsView } from "../api/protocol";
-import { INSTRUMENT_GROUPS } from "./instruments";
+import { InstrumentSelect } from "./InstrumentSelect";
 
 interface Props {
   settings: SettingsView;
@@ -15,17 +15,7 @@ export function SoundCard({ settings, onSave, onTry }: Props) {
       <h3>Sound</h3>
       <label className="field">
         <span>Instrument</span>
-        <select aria-label="Instrument" value={settings.instrument} onChange={(event) => onSave({ instrument: Number(event.target.value) })}>
-          {INSTRUMENT_GROUPS.map((group) => (
-            <optgroup key={group.name} label={group.name}>
-              {group.instruments.map(([program, name]) => (
-                <option key={program} value={program}>
-                  {name}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+        <InstrumentSelect label="Instrument" value={settings.instrument} onChange={(instrument) => onSave({ instrument })} />
       </label>
       <label className="check">
         <input

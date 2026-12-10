@@ -10,6 +10,7 @@ import bg.petarh.piano.api.session.Messages.InputDeviceEvent;
 import bg.petarh.piano.api.session.Messages.SessionStarted;
 import bg.petarh.piano.api.session.Messages.SummaryEvent;
 import bg.petarh.piano.api.session.Messages.TempoParams;
+import bg.petarh.piano.api.session.Messages.InstrumentParams;
 import bg.petarh.piano.api.settings.SettingsService;
 import bg.petarh.piano.engine.evaluation.FollowMode;
 import bg.petarh.piano.engine.metronome.MidiClicks;
@@ -32,6 +33,7 @@ import bg.petarh.piano.midi.input.MidiInputPort;
 import bg.petarh.piano.midi.input.TimestampSource;
 import bg.petarh.piano.midi.output.MidiOutputPort;
 import bg.petarh.piano.midi.output.InputEcho;
+import bg.petarh.piano.midi.value.Instrument;
 import bg.petarh.piano.midi.output.OutputConnection;
 import bg.petarh.piano.midi.value.Velocity;
 import bg.petarh.piano.api.sound.KeySound;
@@ -65,6 +67,7 @@ public final class SessionMethods implements AutoCloseable {
         private final PracticePlan plan;
         private final InputListener listener;
         private final Optional<TargetSound> targetSound;
+        private Optional<InputEcho> keySound = Optional.empty();
         private InputConnection input;
         private boolean inputLost;
 
@@ -117,6 +120,7 @@ public final class SessionMethods implements AutoCloseable {
         server.register("session.pause", Void.class, Void.class, ignored -> methods.control(Practice::pause));
         server.register("session.resume", Void.class, Void.class, ignored -> methods.control(Practice::resume));
         server.register("session.changeTempo", TempoParams.class, Void.class, methods::changeTempo);
+        server.register("session.changeInstrument", InstrumentParams.class, Void.class, methods::changeInstrument);
         server.register("session.stop", Void.class, Void.class, ignored -> methods.control(Practice::stop));
         server.register("session.adjust", AdjustParams.class, Void.class, methods::adjust);
         server.register("session.replay", Void.class, Void.class, ignored -> methods.replay());
@@ -166,6 +170,7 @@ public final class SessionMethods implements AutoCloseable {
         };
         List<OutputConnection> opened = List.copyOf(outputs.values());
         Active session = new Active(practice, params.input(), opened, plan, listener, targetSound);
+        session.keySound = keySound;
         session.input = openInput(params.input(), listener, opened);
         active = session;
         int bpm = plan.timing().tempo().bpm();
@@ -217,6 +222,15 @@ public final class SessionMethods implements AutoCloseable {
         session.practice.changeTempo(tempo);
         if (!session.plan.isSong()) {
             settings.update(current -> current.withTempo(session.modeKey, tempo.bpm()));
+        }
+        return null;
+    }
+
+    private synchronized Object changeInstrument(InstrumentParams params) {
+        Instrument instrument = Instrument.of(params.instrument());
+        settings.update(current -> current.withInstrument(instrument.program()));
+        if (active != null) {
+            active.keySound.ifPresent(sound -> sound.play(instrument));
         }
         return null;
     }

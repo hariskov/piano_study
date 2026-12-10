@@ -39,6 +39,28 @@ describe("PracticeScreen", () => {
     expect(screen.getByLabelText("Now playing").textContent).toContain("E4");
   });
 
+  it("switches the sound of your keys while playing", async () => {
+    const fake = backend()
+      .answer("settings.get", () => ({ output: "jdk:Piano", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: true, hidden: [] }))
+      .answer("session.changeInstrument", () => null);
+    show(fake);
+
+    const instrument = (await screen.findByLabelText("Sound of my keys")) as HTMLSelectElement;
+    expect(instrument.value).toBe("0");
+    fireEvent.change(instrument, { target: { value: "40" } });
+
+    await waitFor(() => expect(fake.callsOf("session.changeInstrument")).toEqual([{ instrument: 40 }]));
+    expect(instrument.value).toBe("40");
+  });
+
+  it("offers no sound menu while your keys are not played through an output", async () => {
+    show(backend());
+    await screen.findByRole("button", { name: "Stop" });
+    await act(async () => undefined);
+
+    expect(screen.queryByLabelText("Sound of my keys")).toBeNull();
+  });
+
   it("names chords", async () => {
     const fake = backend();
     show(fake);

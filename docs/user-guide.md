@@ -22,7 +22,7 @@ To remove it, run the file with `--uninstall`. Songs and settings are kept.
 - **Sound and metronome (output):** where the metronome, the accompaniment and the instrument sounds play. Choose **Gervill** for the computer's speakers, or your piano.
 - **Keyboard size:** choose your piano's number of keys, or press **Detect from the piano** (the magic wand) and press its lowest and highest key.
 - **Latency offset:** leave it at 0. Only raise it if, in Tempo mode, notes played exactly on the beat are graded late.
-- **Sound:** choose an **Instrument** (grand piano, organ, guitar, trumpet, strings, space sounds…) and press **Try it** (the speaker). Tick **Play my keys through the output** to hear the keys in that instrument. A digital piano still plays its own sound too; turn its volume down to hear only the chosen instrument.
+- **Sound:** choose an **Instrument** (grand piano, organ, guitar, trumpet, strings, space sounds…) and press **Try it** (the speaker). Tick **Play my keys through the output** to hear the keys in that instrument. A digital piano still plays its own sound too; turn its volume down to hear only the chosen instrument. While practising, the **speaker menu** at the top changes the instrument straight away, without stopping.
 
 ## 3. Practice (the note picture): random notes and chords
 

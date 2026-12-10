@@ -16,8 +16,13 @@ public final class InputEcho implements InputListener {
     }
 
     public static InputEcho playing(Instrument instrument, OutputConnection output, MidiChannel channel) {
+        InputEcho echo = new InputEcho(output, channel);
+        echo.play(instrument);
+        return echo;
+    }
+
+    public void play(Instrument instrument) {
         output.send(new OutputEvent.ProgramChange(instrument, channel));
-        return new InputEcho(output, channel);
     }
 
     @Override

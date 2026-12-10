@@ -6,6 +6,7 @@ import { PianoKeyboard } from "../keyboard/PianoKeyboard";
 import { keyboardRange, type KeyRange } from "../keyboard/presets";
 import { pitchName } from "../music/pitch";
 import { TempoControl } from "../tempo/TempoControl";
+import { InstrumentSelect } from "../devices/InstrumentSelect";
 import { midiForKey } from "./computerKeys";
 import { AccidentalsCheck, ChordLabelSelect, ChordTypeChecks, DisplaySelect, HandsSelect, LevelSelect, MixedCheck } from "./exerciseControls";
 import { NoteLanes } from "./NoteLanes";
@@ -69,6 +70,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
   const [problem, setProblem] = useState<string>();
   const [range, setRange] = useState<KeyRange>(keyboardRange(undefined));
   const [hidden, setHidden] = useState<readonly Hideable[]>([]);
+  const [keySound, setKeySound] = useState<number>();
   const virtual = params.input === VIRTUAL_KEYBOARD;
 
   useEffect(() => {
@@ -95,6 +97,7 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
   useEffect(() => {
     void client.request("settings.get", {}).then((settings) => {
       setHidden(settings.hidden.filter((part): part is Hideable => part === "keyboard" || part === "sheet"));
+      setKeySound(settings.keySound && settings.output !== undefined ? settings.instrument : undefined);
       try {
         setRange(keyboardRange(params.input ? settings.keyboards[params.input] : undefined));
       } catch {
@@ -211,6 +214,10 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
     setTempo(bpm);
     void client.request("session.changeTempo", { bpm }).catch(() => undefined);
   };
+  const changeInstrument = (instrument: number) => {
+    setKeySound(instrument);
+    void client.request("session.changeInstrument", { instrument }).catch(() => undefined);
+  };
   const toggle = (part: Hideable) => {
     const next = hidden.includes(part) ? hidden.filter((shown) => shown !== part) : [...hidden, part].sort();
     setHidden(next);
@@ -235,6 +242,12 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
           {songTempo !== undefined && <span className="muted">{Math.round((tempo * 100) / songTempo)}% of the song</span>}
         </div>
         <div className="practice-buttons">
+          {keySound !== undefined && (
+            <label className="practice-sound">
+              <Icon name="speaker" />
+              <InstrumentSelect label="Sound of my keys" value={keySound} onChange={changeInstrument} />
+            </label>
+          )}
           <button type="button" className="toggle" aria-pressed={showNotes} onClick={() => toggle("sheet")}>
             <Icon name="sheet" />
             Notes
