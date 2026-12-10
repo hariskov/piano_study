@@ -19,7 +19,7 @@ class SettingsTest {
         assertThat(defaults.keyboardFor("jdk:Piano")).isEmpty();
         assertThat(defaults.tempoFor("wait")).isEmpty();
         assertThat(defaults.latencyOffsetMs()).isZero();
-        assertThat(defaults.instrument()).isZero();
+        assertThat(defaults.instrument()).isEqualTo(Settings.OWN_SOUND);
         assertThat(defaults.keySound()).isFalse();
         assertThat(defaults.hidden()).isEmpty();
     }
@@ -30,6 +30,7 @@ class SettingsTest {
 
         assertThat(settings.instrument()).isEqualTo(19);
         assertThat(settings.keySound()).isTrue();
+        assertThat(settings.withInstrument(Settings.OWN_SOUND).instrument()).isEqualTo(Settings.OWN_SOUND);
     }
 
     @Test
@@ -45,7 +46,7 @@ class SettingsTest {
     @Test
     void rejectsAnInstrumentOutsideGeneralMidi() {
         assertThatIllegalArgumentException().isThrownBy(() -> defaults.withInstrument(128));
-        assertThatIllegalArgumentException().isThrownBy(() -> defaults.withInstrument(-1));
+        assertThatIllegalArgumentException().isThrownBy(() -> defaults.withInstrument(-2));
     }
 
     @Test

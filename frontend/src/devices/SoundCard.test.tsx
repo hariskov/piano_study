@@ -22,6 +22,16 @@ describe("SoundCard", () => {
     expect(screen.getByRole("option", { name: "Trumpet" })).toBeTruthy();
   });
 
+  it("offers the output's own sound first", () => {
+    const { onSave } = show({ ...SETTINGS, instrument: 19 });
+
+    const select = screen.getByLabelText("Instrument") as HTMLSelectElement;
+    expect(select.options[0].textContent).toBe("The piano's own sound");
+    fireEvent.change(select, { target: { value: "-1" } });
+
+    expect(onSave).toHaveBeenCalledWith({ instrument: -1 });
+  });
+
   it("saves a chosen instrument", () => {
     const { onSave } = show();
 

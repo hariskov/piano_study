@@ -35,7 +35,12 @@ public final class KeySound {
     public static Optional<InputEcho> echo(Settings settings, MidiOutputPort connected, Optional<String> chosen,
                                            Function<String, OutputConnection> outputs) {
         return output(settings, connected, chosen).map(outputs)
-                .map(output -> InputEcho.playing(Instrument.of(settings.instrument()), output, CHANNEL));
+                .map(output -> instrument(settings).map(sound -> InputEcho.playing(sound, output, CHANNEL))
+                        .orElseGet(() -> new InputEcho(output, CHANNEL)));
+    }
+
+    public static Optional<Instrument> instrument(Settings settings) {
+        return settings.instrument() == Settings.OWN_SOUND ? Optional.empty() : Optional.of(Instrument.of(settings.instrument()));
     }
 
     private static boolean isConnected(String id, MidiOutputPort connected) {

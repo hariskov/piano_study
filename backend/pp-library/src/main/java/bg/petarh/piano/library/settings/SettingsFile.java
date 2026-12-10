@@ -39,7 +39,7 @@ record SettingsFile(String input, String output, Map<String, String> keyboards, 
         if (latencyOffsetMs != null && Math.abs(latencyOffsetMs) <= Settings.LARGEST_LATENCY_OFFSET_MS) {
             settings = settings.withLatencyOffset(latencyOffsetMs);
         }
-        if (instrument != null && instrument >= 0 && instrument <= Settings.LAST_INSTRUMENT) {
+        if (instrument != null && instrument >= Settings.OWN_SOUND && instrument <= Settings.LAST_INSTRUMENT) {
             settings = settings.withInstrument(instrument);
         }
         if (keySound != null) {
