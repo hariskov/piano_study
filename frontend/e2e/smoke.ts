@@ -203,6 +203,27 @@ test("practises the imported song to the results", async () => {
   await click("button", "Practise");
   await choose("Count-in", "0");
   await choose("Play it", "2");
+  const heads = () => [...screen.getByLabelText("Sheet music").querySelectorAll<SVGGraphicsElement>(".vf-notehead")];
+  await waitFor(() => {
+    if (heads().length < 3) throw new Error("the setup's sheet music isn't drawn");
+  });
+  const clickHead = (head: SVGGraphicsElement) => {
+    const box = head.getBoundingClientRect();
+    fireEvent.click(head, { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 });
+  };
+  // The sheet takes clicks once React has the drawn sheet, a moment after it appears.
+  await nextFrame();
+  await nextFrame();
+  clickHead(heads()[0]);
+  await nextFrame();
+  clickHead(heads().reduce((right, head) => (head.getBoundingClientRect().x > right.getBoundingClientRect().x ? head : right)));
+  await nextFrame();
+  await screen.findByText("From bar 1, beat 1 to the end of bar 1, beat 2");
+  await waitFor(() => {
+    if (!heads().some((head) => head.style.fill === "rgb(30, 111, 217)")) throw new Error("the picked stretch isn't marked");
+  });
+  await screenshot("7a-song-stretch");
+  await click("button", "Clear");
   await screenshot("7-song-setup");
   await click("button", "Start");
 

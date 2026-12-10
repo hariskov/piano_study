@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { osmdInstances } from "../testing/osmdMock";
 import { SongSetup } from "./SongSetup";
 import { BackendContext } from "../app/backendContext";
 import { FakeBackend } from "../testing/fakeBackend";
@@ -27,6 +28,7 @@ function show(onStart = vi.fn(), input: string | null = "jdk:Piano") {
       inputs: [{ id: "jdk:Piano", name: "Piano", description: "Piano" }, { id: "virtual:keyboard", name: "Virtual", description: "Virtual" }],
       outputs: [{ id: "jdk:Gervill", name: "Gervill", description: "Synth" }],
     }))
+    .answer("library.musicXml", () => ({ xml: "<score-partwise/>" }))
     .answer("settings.get", () => ({
     input: input ?? undefined,
     output: "jdk:Gervill",
@@ -181,5 +183,37 @@ describe("SongSetup", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
 
     expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ input: "jdk:Piano" }));
+  });
+  it("plays the stretch picked on the notes, from one note to another", async () => {
+    const onStart = show();
+    await screen.findByText("Sonatina");
+    await waitFor(() => expect(osmdInstances.at(-1)?.rendered).toBe(true));
+    const osmd = osmdInstances.at(-1)!;
+    const clickAt = (start: number) => {
+      osmd.GraphicSheet.nearest = {
+        getAbsoluteTimestamp: () => ({ RealValue: start }),
+        graphicalVoiceEntries: [{ notes: [{ sourceNote: { Length: { RealValue: 0.25 }, isRest: () => false } }] }],
+      };
+      fireEvent.click(screen.getByLabelText("Sheet music").lastElementChild!);
+    };
+
+    clickAt(1.5);
+    expect(screen.getByText(/bar 2, beat 3/)).toBeTruthy();
+    expect(screen.getByText(/now click the last note/)).toBeTruthy();
+    clickAt(0.25);
+    expect(screen.getByText("From bar 1, beat 2 to the end of bar 2, beat 3")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Listen to this part" }));
+
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ mode: "listen", from: "1/4", to: "7/4", playback: "jdk:Gervill" }));
+    expect(onStart.mock.calls[0][0].fromBar).toBeUndefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(onStart).toHaveBeenLastCalledWith(expect.objectContaining({ mode: "wait", from: "1/4", to: "7/4" }));
+
+    fireEvent.change(screen.getByLabelText("From bar"), { target: { value: "3" } });
+    expect(screen.queryByRole("button", { name: "Listen to this part" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(onStart).toHaveBeenLastCalledWith(expect.objectContaining({ fromBar: 3 }));
+    expect(onStart.mock.lastCall![0].from).toBeUndefined();
   });
 });

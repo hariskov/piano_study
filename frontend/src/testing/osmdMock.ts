@@ -7,6 +7,16 @@ export class FakeOsmd {
   rendered = false;
   Sheet?: { SourceMeasures: { AbsoluteTimestamp: { RealValue: number }; Duration: { RealValue: number } }[] };
   zoom = 1;
+  readonly GraphicSheet = {
+    nearest: undefined as
+      | { getAbsoluteTimestamp(): { RealValue: number }; graphicalVoiceEntries: { notes: { sourceNote: { Length: { RealValue: number }; isRest(): boolean } }[] }[] }
+      | undefined,
+    domToSvg: (point: { x: number; y: number }) => point,
+    svgToOsmd: (point: { x: number; y: number }) => point,
+    GetNearestStaffEntry() {
+      return this.nearest;
+    },
+  };
   readonly cursor = {
     cursorElement: document.createElement("img"),
     shown: false,

@@ -1,7 +1,10 @@
 import { Icon } from "../icons/Icon";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { practiceDevices, type PracticeDevices } from "../devices/practiceDevices";
 import { useBackend } from "../app/backendContext";
+import { SheetMusic } from "../sheet/SheetMusic";
+import { fraction } from "../sheet/scorePosition";
+import { describeSpot, pickNote, wholeNotes, type Stretch } from "../sheet/sectionPick";
 import type { SessionStartParams, SettingsView, SongDetails } from "../api/protocol";
 
 interface Props {
@@ -37,6 +40,13 @@ export function SongSetup({ song, onStart, onBack }: Props) {
   const [fromBar, setFromBar] = useState(1);
   const [toBar, setToBar] = useState(song.measureCount);
   const [repeats, setRepeats] = useState(1);
+  const [xml, setXml] = useState<string>();
+  const [stretch, setStretch] = useState<Stretch>();
+  const barStarts = useMemo(() => song.barStarts.map(fraction), [song.barStarts]);
+
+  useEffect(() => {
+    void client.request("library.musicXml", { id: song.id }).then((result) => setXml(result.xml));
+  }, [client, song.id]);
 
   useEffect(() => {
     void Promise.all([client.request("settings.get", {}), client.request("devices.list", {})]).then(([saved, devices]) => {
@@ -58,17 +68,26 @@ export function SongSetup({ song, onStart, onBack }: Props) {
     return <p className="muted">Loading…</p>;
   }
   const section = () => {
+    const times = clamp(repeats, 1, MOST_REPEATS);
+    if (stretch) {
+      return { from: wholeNotes(stretch.from), to: wholeNotes(stretch.to), repeats: times };
+    }
     const first = clamp(fromBar, 1, song.measureCount);
-    return { fromBar: first, toBar: clamp(toBar, first, song.measureCount), repeats: clamp(repeats, 1, MOST_REPEATS) };
+    return { fromBar: first, toBar: clamp(toBar, first, song.measureCount), repeats: times };
   };
-  const start = () => {
+  const spot = (position: number) => describeSpot(position, barStarts, song.timeSignature);
+  const chooseBars = (change: () => void) => {
+    setStretch(undefined);
+    change();
+  };
+  const start = (chosenMode = mode) => {
     const params: SessionStartParams = {
       input: chosen.input,
       exercise: "song",
       songId: song.id,
       part,
       hands,
-      mode,
+      mode: chosenMode,
       tempoPercent: percent,
       countIn,
       outOfRange,
@@ -80,7 +99,7 @@ export function SongSetup({ song, onStart, onBack }: Props) {
     if (metronome && chosen.output) {
       params.metronome = chosen.output;
     }
-    if ((accompany || mode === "listen") && chosen.output) {
+    if ((accompany || chosenMode === "listen") && chosen.output) {
       params.playback = chosen.output;
       params.playbackVolume = volume;
       if (!otherHand) {
@@ -211,12 +230,12 @@ export function SongSetup({ song, onStart, onBack }: Props) {
             <label className="field">
               <span>From bar</span>
               <input type="number" aria-label="From bar" min={1} max={song.measureCount} value={fromBar}
-                onChange={(event) => setFromBar(Number(event.target.value))} />
+                onChange={(event) => chooseBars(() => setFromBar(Number(event.target.value)))} />
             </label>
             <label className="field">
               <span>To bar</span>
               <input type="number" aria-label="To bar" min={1} max={song.measureCount} value={toBar}
-                onChange={(event) => setToBar(Number(event.target.value))} />
+                onChange={(event) => chooseBars(() => setToBar(Number(event.target.value)))} />
             </label>
             <label className="field">
               <span>Play it</span>
@@ -228,18 +247,48 @@ export function SongSetup({ song, onStart, onBack }: Props) {
                 ))}
               </select>
             </label>
-            <button type="button" onClick={() => { setFromBar(1); setToBar(song.measureCount); }}>
+            <button type="button" onClick={() => chooseBars(() => { setFromBar(1); setToBar(song.measureCount); })}>
+              <Icon name="songs" />
               Whole song
             </button>
           </fieldset>
         </div>
       </div>
+      <div className="stretch-picker">
+        <p aria-live="polite">
+          {!stretch && <span className="muted">Or click a note on the music to start there, then another to end there.</span>}
+          {stretch && !stretch.complete && <>From {spot(stretch.from)}: now click the last note.</>}
+          {stretch?.complete && <strong>From {spot(stretch.from)} to the end of {spot(stretch.last)}</strong>}
+        </p>
+        {stretch && (
+          <span className="inline">
+            {stretch.complete && chosen.output && (
+              <button type="button" onClick={() => start("listen")}>
+                <Icon name="speaker" />
+                Listen to this part
+              </button>
+            )}
+            <button type="button" onClick={() => setStretch(undefined)}>
+              <Icon name="cancel" />
+              Clear
+            </button>
+          </span>
+        )}
+      </div>
+      {xml !== undefined && (
+        <SheetMusic
+          xml={xml}
+          bars={barStarts}
+          stretch={stretch}
+          onPick={(note) => setStretch((current) => pickNote(current, note))}
+        />
+      )}
       <div className="actions">
         <button type="button" onClick={onBack}>
           <Icon name="back" />
           Back
         </button>
-        <button type="button" className="primary big" onClick={start}>
+        <button type="button" className="primary big" onClick={() => start()}>
           <Icon name="play" />
           Start
         </button>
