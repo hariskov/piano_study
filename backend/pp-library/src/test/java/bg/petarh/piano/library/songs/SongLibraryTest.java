@@ -151,6 +151,31 @@ class SongLibraryTest {
     }
 
     @Test
+    void renamesASongAndItsFilesButKeepsItsId() throws IOException {
+        Path midi = Files.write(folder.resolve("tune.mid"), new byte[]{'M', 'T', 'h', 'd'});
+        SongEntry entry = library().addMidi(Score.builder("Electric Piano").length(Fraction.whole(1)).build(), midi, List.of());
+
+        SongEntry renamed = library().rename(entry.id(), "  Handel: Passacaglia ").orElseThrow();
+
+        assertThat(renamed.id()).isEqualTo(entry.id());
+        assertThat(renamed.title()).isEqualTo("Handel: Passacaglia");
+        assertThat(renamed.fileName()).isEqualTo("Handel- Passacaglia.musicxml");
+        assertThat(renamed.midiFile()).contains("Handel- Passacaglia.mid");
+        assertThat(folder.resolve("library/xml/Electric Piano.musicxml")).doesNotExist();
+        assertThat(folder.resolve("library/midi/Handel- Passacaglia.mid")).exists();
+        assertThat(library().load(entry.id()).orElseThrow().score().title()).isEqualTo("Handel: Passacaglia");
+        assertThat(library().list()).extracting(SongEntry::title).containsExactly("Handel: Passacaglia");
+        assertThat(library().rename("missing", "Any")).isEmpty();
+    }
+
+    @Test
+    void refusesAnEmptyTitle() throws IOException {
+        SongEntry entry = library().importMusicXml(write("one.musicxml", MELODY));
+
+        assertThatThrownBy(() -> library().rename(entry.id(), "  ")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void deletesSongs() throws IOException {
         SongEntry entry = library().importMusicXml(write("one.musicxml", MELODY));
 

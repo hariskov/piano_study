@@ -73,6 +73,12 @@ class LibraryApiTest {
         assertThat(opened.at("/parts/0").toString())
                 .isEqualTo("{\"id\":\"P1\",\"name\":\"Flute\",\"staffCount\":1,\"noteCount\":2,\"lowest\":\"C5\",\"highest\":\"G5\"}");
 
+        JsonNode renamed = call("library.rename", "{\"id\":\"simple-melody\",\"title\":\"Tiny Tune\"}").get("result");
+        assertThat(renamed.get("id").asString()).isEqualTo("simple-melody");
+        assertThat(renamed.get("title").asString()).isEqualTo("Tiny Tune");
+        assertThat(call("library.rename", "{\"id\":\"simple-melody\",\"title\":\" \"}").at("/error/code").asInt())
+                .isEqualTo(-32602);
+
         assertThat(call("library.delete", "{\"id\":\"simple-melody\"}").get("result").isNull()).isTrue();
         assertThat(call("library.list", "{}").at("/result/songs")).isEmpty();
     }
@@ -176,6 +182,8 @@ class LibraryApiTest {
     void saysWhenASongIsNotThere() {
         assertThat(call("library.open", "{\"id\":\"nothing\"}").at("/error/code").asInt()).isEqualTo(-32004);
         assertThat(call("library.delete", "{\"id\":\"nothing\"}").at("/error/code").asInt()).isEqualTo(-32004);
+        assertThat(call("library.rename", "{\"id\":\"nothing\",\"title\":\"x\"}").at("/error/code").asInt())
+                .isEqualTo(-32004);
     }
 
     private JsonNode call(String method, String params) {

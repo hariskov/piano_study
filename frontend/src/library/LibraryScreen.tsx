@@ -193,7 +193,15 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
           <PdfImport key={pdfFile} path={pdfFile} onImported={(song) => void showImported(song)} onCancel={() => setPdfFile(undefined)} />
         ) : midiFile ? (
           <MidiImport key={midiFile} path={midiFile} onImported={(song) => void showImported(song)} onCancel={() => setMidiFile(undefined)} />
-        ) : details ? <SongView key={details.id} song={details} onDelete={() => void remove(details)} onPractise={() => onPractise(details)} /> : (
+        ) : details ? (
+          <SongView
+            key={details.id}
+            song={details}
+            onRenamed={() => void refresh().then(() => open(details.id))}
+            onDelete={() => void remove(details)}
+            onPractise={() => onPractise(details)}
+          />
+        ) : (
           <div className="card muted song-details">Choose a song to see its details.</div>
         )}
       </div>
@@ -201,8 +209,16 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
   );
 }
 
-function SongView({ song, onDelete, onPractise }: { song: SongDetails; onDelete: () => void; onPractise: () => void }) {
+interface SongViewProps {
+  song: SongDetails;
+  onRenamed: () => void;
+  onDelete: () => void;
+  onPractise: () => void;
+}
+
+function SongView({ song, onRenamed, onDelete, onPractise }: SongViewProps) {
   const client = useBackend();
+  const [newTitle, setNewTitle] = useState<string>();
   const [xml, setXml] = useState<string>();
   const [problem, setProblem] = useState<string>();
   const [sessions, setSessions] = useState<PastSession[]>([]);
@@ -212,6 +228,15 @@ function SongView({ song, onDelete, onPractise }: { song: SongDetails; onDelete:
       () => setSessions([]),
     );
   }, [client, song.id]);
+  const rename = async (title: string) => {
+    try {
+      await client.request("library.rename", { id: song.id, title });
+      setNewTitle(undefined);
+      onRenamed();
+    } catch (error) {
+      setProblem((error as Error).message);
+    }
+  };
   const showSheet = () =>
     void client.request("library.musicXml", { id: song.id }).then(
       (result) => setXml(result.xml),
@@ -219,7 +244,33 @@ function SongView({ song, onDelete, onPractise }: { song: SongDetails; onDelete:
     );
   return (
     <div className="card song-details">
-      <h3>{song.title}</h3>
+      {newTitle === undefined ? (
+        <div className="song-heading">
+          <h3>{song.title}</h3>
+          <button type="button" onClick={() => setNewTitle(song.title)}>
+            <Icon name="pencil" />
+            Rename
+          </button>
+        </div>
+      ) : (
+        <form
+          className="song-heading"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void rename(newTitle);
+          }}
+        >
+          <input aria-label="New title" autoFocus value={newTitle} onChange={(event) => setNewTitle(event.target.value)} />
+          <button type="submit" className="primary" disabled={newTitle.trim() === ""}>
+            <Icon name="ok" />
+            Save
+          </button>
+          <button type="button" onClick={() => setNewTitle(undefined)}>
+            <Icon name="cancel" />
+            Cancel
+          </button>
+        </form>
+      )}
       {song.composer && <p className="muted">{song.composer}</p>}
       <dl className="facts">
         <div>

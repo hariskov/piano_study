@@ -317,6 +317,23 @@ describe("LibraryScreen", () => {
     expect(onPractise).toHaveBeenCalledWith(expect.objectContaining({ id: "simple-melody", key: "G major" }));
   });
 
+  it("renames a song", async () => {
+    const fake = backend().answer("library.rename", (params) => ({ ...MELODY, title: params.title! }));
+    show(fake);
+    fireEvent.click(await screen.findByText("Simple Melody"));
+    await screen.findByText("G major");
+
+    fireEvent.click(screen.getByRole("button", { name: "Rename" }));
+    const title = screen.getByLabelText("New title") as HTMLInputElement;
+    expect(title.value).toBe("Simple Melody");
+    fireEvent.change(title, { target: { value: "Tiny Tune" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(fake.callsOf("library.rename")).toEqual([{ id: "simple-melody", title: "Tiny Tune" }]));
+    await waitFor(() => expect(fake.callsOf("library.list")).toHaveLength(2));
+    expect(screen.queryByLabelText("New title")).toBeNull();
+  });
+
   it("deletes a song after asking", async () => {
     const fake = backend();
     const confirm = vi.fn(() => true);

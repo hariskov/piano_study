@@ -127,6 +127,13 @@ const ICONS = {
       <path d="M13.5 7l-5 5 5 5M8.8 12h7.5" fill="none" stroke={WHITE} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
+  pencil: (
+    <>
+      <path d="M4 20l1.2-4.6L15.8 4.8a2.2 2.2 0 013.1 0l.3.3a2.2 2.2 0 010 3.1L8.6 18.8z" fill={ORANGE} />
+      <path d="M4 20l1.2-4.6 3.4 3.4z" fill="#8B5A2B" />
+      <path d="M14.3 6.3l3.4 3.4" stroke={WHITE} strokeWidth="1.4" />
+    </>
+  ),
   wand: (
     <>
       <path d="M3.5 20.5l11-11" stroke="#8B5A2B" strokeWidth="3" strokeLinecap="round" />

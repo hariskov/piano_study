@@ -2,6 +2,7 @@ package bg.petarh.piano.library.songs;
 
 import bg.petarh.piano.model.score.Score;
 import bg.petarh.piano.musicxml.ImportResult;
+import bg.petarh.piano.musicxml.MusicXmlEditor;
 import bg.petarh.piano.musicxml.MusicXmlReader;
 import bg.petarh.piano.musicxml.MusicXmlWriter;
 import tools.jackson.databind.SerializationFeature;
@@ -37,6 +38,7 @@ public final class SongLibrary {
     private final Supplier<Instant> clock;
     private final MusicXmlReader reader = new MusicXmlReader();
     private final MusicXmlWriter writer = new MusicXmlWriter();
+    private final MusicXmlEditor editor = new MusicXmlEditor();
     private final JsonMapper json = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
 
     public SongLibrary(Path folder, Supplier<Instant> clock) {
@@ -122,6 +124,40 @@ public final class SongLibrary {
             throw new UncheckedIOException("Could not delete " + removed.get().fileName(), e);
         }
         return true;
+    }
+
+    public synchronized Optional<SongEntry> rename(String id, String title) {
+        String wanted = title.strip();
+        if (wanted.isEmpty()) {
+            throw new IllegalArgumentException("A song needs a title");
+        }
+        List<SongEntry> songs = new ArrayList<>(readIndex());
+        Optional<SongEntry> found = songs.stream().filter(song -> song.id().equals(id)).findFirst();
+        if (found.isEmpty()) {
+            return Optional.empty();
+        }
+        SongEntry old = found.get();
+        String oldBase = old.fileName().substring(0, old.fileName().length() - XML_EXTENSION.length());
+        String base = safeFileName(wanted).equals(oldBase) ? oldBase : freeBaseName(wanted);
+        SongEntry renamed = new SongEntry(old.id(), wanted, base + XML_EXTENSION,
+                old.midiFile().map(midi -> base + MIDI_EXTENSION), old.partCount(), old.measureCount(),
+                old.sourceFile(), old.format(), old.importedAt(), old.warnings());
+        try {
+            Files.write(songFile(renamed), editor.retitle(Files.readAllBytes(songFile(old)), wanted));
+            if (!renamed.fileName().equals(old.fileName())) {
+                Files.delete(songFile(old));
+            }
+            Optional<Path> oldMidi = midiPath(old);
+            Optional<Path> newMidi = midiPath(renamed);
+            if (oldMidi.isPresent() && !oldMidi.equals(newMidi) && Files.exists(oldMidi.get())) {
+                Files.move(oldMidi.get(), newMidi.orElseThrow());
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not rename " + old.fileName(), e);
+        }
+        songs.set(songs.indexOf(old), renamed);
+        writeIndex(songs);
+        return Optional.of(renamed);
     }
 
     private SongEntry store(Score score, byte[] xml, String sourceFile, String format, List<String> warnings,
