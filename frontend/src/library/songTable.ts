@@ -25,7 +25,9 @@ function compare(a: SongSummary, b: SongSummary, column: SongColumn): number {
 
 export function sortSongs(songs: readonly SongSummary[], order: SongOrder): SongSummary[] {
   const direction = order.ascending ? 1 : -1;
-  return [...songs].sort((a, b) => direction * compare(a, b, order.column) || byName(a, b));
+  return [...songs].sort(
+    (a, b) => Number(b.favourite) - Number(a.favourite) || direction * compare(a, b, order.column) || byName(a, b),
+  );
 }
 
 export function addedOn(importedAt: string): string {

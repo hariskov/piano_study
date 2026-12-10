@@ -32,6 +32,11 @@ export interface EvalEvent {
   offsetMs?: number;
 }
 
+export interface Favourite {
+  id?: string;
+  favourite?: boolean;
+}
+
 export interface History {
   sessions: PastSession[];
 }
@@ -269,6 +274,7 @@ export interface SongSummary {
   format: string;
   importedAt: string;
   warnings: string[];
+  favourite: boolean;
 }
 
 export interface SoundTestParams {
@@ -311,6 +317,7 @@ export interface ApiMethods {
   "keyboard.press": { params: KeyParams; result: null };
   "keyboard.release": { params: KeyParams; result: null };
   "library.delete": { params: SongId; result: null };
+  "library.favourite": { params: Favourite; result: SongSummary };
   "library.import": { params: ImportParams; result: SongSummary };
   "library.list": { params: Record<string, never>; result: SongList };
   "library.musicXml": { params: SongId; result: MusicXml };

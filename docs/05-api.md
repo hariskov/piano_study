@@ -59,6 +59,9 @@ Params: `{"songId":"sonatina"}` or `{"exercise":"random"}` (or `"chords"`). Resu
 ### `library.rename`
 Params `{"id":"electric-piano","title":"Handel - Passacaglia"}`. Gives the song a new title: in the index, in its MusicXML (`work-title`, and `movement-title` if there is one; the rest of the file is kept as it is) and in its file names (MusicXML and MIDI). The id stays, so its practice history stays with it. Result: the song, as in `library.list`. -32602 for an empty title; -32004 if there is no such song.
 
+### `library.favourite`
+Params `{"id":"sonatina","favourite":true}`. Marks the song as a favourite, or not, in the index. Result: the song, as in `library.list` (whose songs all carry `favourite`). -32004 if there is no such song.
+
 ### `library.delete`
 Params `{"id":"simple-melody"}`. Removes the song, its MusicXML and its MIDI file. Result `null`; -32004 if there is no such song.
 

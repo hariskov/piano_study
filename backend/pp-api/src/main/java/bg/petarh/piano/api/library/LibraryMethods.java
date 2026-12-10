@@ -33,12 +33,12 @@ public final class LibraryMethods {
 
     public record SongSummary(String id, String title, String fileName, @MayBeAbsent String midiFile, int partCount,
                               int measureCount, String sourceFile, String format, String importedAt,
-                              List<String> warnings) {
+                              List<String> warnings, boolean favourite) {
 
         static SongSummary of(SongEntry entry) {
             return new SongSummary(entry.id(), entry.title(), entry.fileName(), entry.midiFile().orElse(null),
                     entry.partCount(), entry.measureCount(), entry.sourceFile(), entry.format(),
-                    entry.importedAt().toString(), entry.warnings());
+                    entry.importedAt().toString(), entry.warnings(), entry.favourite());
         }
     }
 
@@ -53,6 +53,9 @@ public final class LibraryMethods {
     }
 
     public record Rename(String id, String title) {
+    }
+
+    public record Favourite(String id, boolean favourite) {
     }
 
     public record PartSummary(String id, String name, int staffCount, int noteCount, @MayBeAbsent String lowest,
@@ -111,6 +114,8 @@ public final class LibraryMethods {
         server.register("library.rename", Rename.class, SongSummary.class, params -> SongSummary.of(fileErrors(
                 required(params.id()), () -> library.rename(required(params.id()), required(params.title()))
                         .orElseThrow(() -> notFound(params.id())))));
+        server.register("library.favourite", Favourite.class, SongSummary.class, params -> SongSummary.of(
+                library.favourite(required(params.id()), params.favourite()).orElseThrow(() -> notFound(params.id()))));
         server.register("library.delete", SongId.class, Void.class, params -> {
             if (!library.delete(required(params.id()))) {
                 throw notFound(params.id());

@@ -861,6 +861,28 @@ button:disabled {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
+.song-table .star-column {
+  width: 2.5rem;
+  padding: 0 0 0 0.4rem;
+}
+
+.star {
+  border: none;
+  background: transparent;
+  padding: 0.2rem;
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.star.on {
+  filter: none;
+  opacity: 1;
+}
+
+.star:hover {
+  opacity: 0.8;
+}
+
 .song-name {
   display: inline-flex;
   align-items: center;
@@ -1160,4 +1182,13 @@ label:has(> input[type="radio"]) > .icon {
   flex: 1;
   height: 1rem;
   accent-color: var(--accent);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

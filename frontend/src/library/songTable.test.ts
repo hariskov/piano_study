@@ -12,6 +12,7 @@ const song = (title: string, measureCount: number, importedAt: string, format = 
   format,
   importedAt,
   warnings: [],
+  favourite: false,
 });
 
 const SONGS = [
@@ -33,6 +34,14 @@ describe("sortSongs", () => {
 
   it("keeps songs of the same type in name order", () => {
     expect(sortSongs(SONGS, { column: "format", ascending: true }).map((s) => s.title)).toEqual(["beta", "gamma", "Alpha"]);
+  });
+});
+
+describe("favourites", () => {
+  it("come first in any order", () => {
+    const starred = [...SONGS, { ...song("zeta", 1, "2026-01-01T00:00:00Z"), favourite: true }];
+    expect(sortSongs(starred, { column: "title", ascending: true }).map((s) => s.title)).toEqual(["zeta", "Alpha", "beta", "gamma"]);
+    expect(sortSongs(starred, { column: "measureCount", ascending: false })[0].title).toBe("zeta");
   });
 });
 
