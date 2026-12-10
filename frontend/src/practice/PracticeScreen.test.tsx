@@ -90,6 +90,39 @@ describe("PracticeScreen", () => {
     expect(await screen.findByLabelText("Instrument")).toBeTruthy();
   });
 
+  it("switches hands and follow mode during a song, going on from the bar being played", async () => {
+    const fake = backend()
+      .answer("library.musicXml", () => ({ xml: "<score-partwise/>" }))
+      .answer("library.open", () => ({
+        id: "moon", title: "Moon", file: "", measureCount: 3, timeSignature: "4/4", key: "C major", tempo: 60, warnings: [], barStarts: ["0", "1", "2"],
+        parts: [{ id: "P1", name: "Piano", staffCount: 2, noteCount: 9, lowest: "C3", highest: "C5" }],
+      }))
+      .answer("session.start", () => ({ seed: 0, tempo: 60, notices: [], sectionStart: "0", passLength: "3", barStarts: ["0", "1", "2"] }))
+      .answer("session.stop", () => null);
+    const song: SessionStartParams = { input: "virtual:keyboard", exercise: "song", songId: "moon", part: "P1", hands: "right", mode: "wait", fromBar: 1, toBar: 3, playback: "jdk:Gervill" };
+    render(
+      <BackendContext.Provider value={fake.client}>
+        <PracticeScreen params={song} onChangeSettings={vi.fn()} />
+      </BackendContext.Provider>,
+    );
+    await waitFor(() => expect(fake.callsOf("session.start")).toHaveLength(1));
+    act(() => fake.emit("session.target", { start: "5/4", notes: [{ pitch: "E4", midi: 64, hand: "RIGHT" }] }));
+
+    fireEvent.change(await screen.findByLabelText("Hands"), { target: { value: "both" } });
+    await waitFor(() => expect(fake.callsOf("session.stop")).toHaveLength(1));
+    act(() => fake.emit("session.summary", { accuracyPercent: 100, timed: false, completedTargets: 1, correctNotes: 0, elapsedMs: 0, wrongKeys: 0, perfect: 0, good: 0, ok: 0, missed: 0, passes: [] }));
+
+    await waitFor(() => expect(fake.callsOf("session.start")).toHaveLength(2));
+    expect(fake.callsOf("session.start")[1]).toMatchObject({ hands: "both", mode: "wait", from: "1" });
+    expect(screen.queryByLabelText("Accuracy")).toBeNull();
+    expect((screen.getByLabelText("Hands") as HTMLSelectElement).value).toBe("both");
+
+    fireEvent.change(screen.getByLabelText("Follow"), { target: { value: "tempo" } });
+    await waitFor(() => expect(fake.callsOf("session.stop")).toHaveLength(2));
+    act(() => fake.emit("session.summary", { accuracyPercent: 100, timed: false, completedTargets: 0, correctNotes: 0, elapsedMs: 0, wrongKeys: 0, perfect: 0, good: 0, ok: 0, missed: 0, passes: [] }));
+    await waitFor(() => expect(fake.callsOf("session.start")[2]).toMatchObject({ hands: "both", mode: "tempo", from: "1" }));
+  });
+
   it("names chords", async () => {
     const fake = backend();
     show(fake);

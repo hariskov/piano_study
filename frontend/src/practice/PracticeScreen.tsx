@@ -1,6 +1,6 @@
 import { useSpaceKey } from "../app/spaceKey";
 import { Icon } from "../icons/Icon";
-import { useEffect, useMemo, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useBackend } from "../app/backendContext";
 import type { AdjustParams, ApiEvents, PastSession, SessionStartParams, TargetEvent } from "../api/protocol";
 import { PianoKeyboard } from "../keyboard/PianoKeyboard";
@@ -18,6 +18,8 @@ import { staffMusicXml, type StaffItem } from "../sheet/staffMusicXml";
 import { targetLabel } from "./chordLabel";
 import { initialPractice, practiceReducer, type PlayedTarget, type PracticeAction } from "./practiceState";
 import { ResultsView } from "./ResultsView";
+import { SongPlayControls } from "./SongPlayControls";
+import { switchedParams, type SongChange } from "./songSwitch";
 import type { Setup } from "./setupForm";
 
 interface Props {
@@ -40,6 +42,7 @@ const EVENTS: readonly (keyof ApiEvents)[] = [
 ];
 
 const STAFF_HISTORY = 7;
+const SWITCH_WAIT_MS = 2000;
 
 type Hideable = "keyboard" | "sheet";
 
@@ -52,8 +55,13 @@ function staffItems(history: readonly PlayedTarget[], target: TargetEvent | unde
   return pressed.size > 0 ? [...played, { target: { start: "", notes: [] }, state: "played", pressed }] : played;
 }
 
-export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings }: Props) {
+export function PracticeScreen({ params: given, setup, onSetupChange, onChangeSettings }: Props) {
   const client = useBackend();
+  // A change of hands or follow mode during a song goes on in a new session; new params from outside start afresh.
+  const [switched, setSwitched] = useState<{ from: SessionStartParams; to: SessionStartParams }>();
+  const params = switched?.from === given ? switched.to : given;
+  const switching = useRef(false);
+  const [twoHands, setTwoHands] = useState(false);
   const [run, setRun] = useState(0);
   const [practice, dispatch] = useReducer(
     (state: typeof initialPractice, action: PracticeAction | "reset") =>
@@ -92,8 +100,12 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
         (result) => setSheet(result.xml),
         () => setSheet(undefined),
       );
+      void client.request("library.open", { id: params.songId }).then(
+        (song) => setTwoHands((song?.parts.find((part) => part.id === params.part) ?? song?.parts[0])?.staffCount === 2),
+        () => setTwoHands(false),
+      );
     }
-  }, [client, params.exercise, params.songId]);
+  }, [client, params.exercise, params.songId, params.part]);
 
   useEffect(() => {
     void client.request("settings.get", {}).then((settings) => {
@@ -111,8 +123,13 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
   useEffect(() => {
     dispatch("reset");
     setProblem(undefined);
+    switching.current = false;
     const unsubscribes = EVENTS.map((event) =>
-      client.on(event, (eventParams) => dispatch({ event, params: eventParams } as PracticeAction)),
+      client.on(event, (eventParams) => {
+        if (!switching.current) {
+          dispatch({ event, params: eventParams } as PracticeAction);
+        }
+      }),
     );
     let finished = false;
     const stopOnSummary = client.on("session.summary", () => (finished = true));
@@ -222,6 +239,24 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
     setTempo(bpm);
     void client.request("session.changeTempo", { bpm }).catch(() => undefined);
   };
+  // The stopped session's summary must not show as results: the song goes on from the same bar.
+  const switchSong = async (change: SongChange) => {
+    const position = target ? scorePosition(target.start, section.start, section.passLength) : undefined;
+    const next = switchedParams(params, change, position, bars ?? []);
+    switching.current = true;
+    const stopped = new Promise<void>((resolve) => {
+      const done = () => {
+        stopSummary();
+        clearTimeout(timer);
+        resolve();
+      };
+      const stopSummary = client.on("session.summary", done);
+      const timer = setTimeout(done, SWITCH_WAIT_MS);
+    });
+    await client.request("session.stop", {}).catch(() => undefined);
+    await stopped;
+    setSwitched({ from: given, to: next });
+  };
   const changeInstrument = (instrument: number) => {
     setKeySound(instrument);
     void client.request("session.changeInstrument", { instrument }).catch(() => undefined);
@@ -255,6 +290,15 @@ export function PracticeScreen({ params, setup, onSetupChange, onChangeSettings 
               <Icon name="speaker" />
               <InstrumentSelect label="Instrument" value={keySound} onChange={changeInstrument} />
             </label>
+          )}
+          {params.exercise === "song" && (
+            <SongPlayControls
+              hands={params.hands ?? "right"}
+              mode={params.mode ?? "wait"}
+              twoHands={twoHands}
+              canListen={params.playback !== undefined}
+              onChange={(change) => void switchSong(change)}
+            />
           )}
           <button type="button" className="toggle" aria-pressed={showNotes} onClick={() => toggle("sheet")}>
             <Icon name="sheet" />
