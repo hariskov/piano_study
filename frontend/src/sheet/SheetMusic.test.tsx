@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { SheetMusic } from "./SheetMusic";
 import { osmdInstances } from "../testing/osmdMock";
 import { STAFF_COLOURS } from "./staffMusicXml";
@@ -123,5 +123,34 @@ describe("SheetMusic", () => {
 
     expect(await screen.findByText(/couldn't be drawn/)).toBeTruthy();
     vi.unstubAllGlobals();
+  });
+  it("tells which note was clicked, from its start to the end of its shortest note", async () => {
+    const onPick = vi.fn();
+    render(<SheetMusic xml="<score-partwise/>" onPick={onPick} />);
+    await waitFor(() => expect(osmdInstances.at(-1)?.rendered).toBe(true));
+    const osmd = osmdInstances.at(-1)!;
+    const note = (length: number, rest = false) => ({ sourceNote: { Length: { RealValue: length }, isRest: () => rest } });
+    osmd.GraphicSheet.nearest = {
+      getAbsoluteTimestamp: () => ({ RealValue: 0.5 }),
+      graphicalVoiceEntries: [{ notes: [note(0.5), note(0.0625, true)] }, { notes: [note(0.25)] }],
+    };
+
+    fireEvent.click(screen.getByLabelText("Sheet music").lastElementChild!, { clientX: 10, clientY: 20 });
+
+    expect(onPick).toHaveBeenCalledWith({ start: 0.5, end: 0.75 });
+  });
+
+  it("marks out the chosen stretch", async () => {
+    const { rerender } = render(<SheetMusic xml="<score-partwise/>" stretch={{ from: 0.25, to: 0.75 }} />);
+    await waitFor(() => expect(osmdInstances.at(-1)?.rendered).toBe(true));
+    const osmd = osmdInstances.at(-1)!;
+    const head = document.createElement("div");
+    osmd.cursor.under = [{ sourceNote: { halfTone: 48, isRest: () => false }, getNoteheadSVGs: () => [head] }];
+
+    rerender(<SheetMusic xml="<score-partwise/>" stretch={{ from: 0.25, to: 0.5 }} />);
+
+    await waitFor(() => expect(head.style.fill).not.toBe(""));
+    rerender(<SheetMusic xml="<score-partwise/>" />);
+    await waitFor(() => expect(head.style.fill).toBe(""));
   });
 });

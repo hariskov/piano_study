@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
 import { SheetFeedback, type NoteCursor, type SheetMark } from "./sheetFeedback";
-import { sheetPosition, type SheetBar } from "./barPosition";
+import { sheetPosition, songPosition, type SheetBar } from "./barPosition";
+import { paintStretch, type PickedNote } from "./sectionPick";
 import { ownHead } from "./ownHead";
 import { sheetScrollTop } from "./sheetScroll";
 import { ledgerLines, staffStepsBetween } from "./staffSteps";
@@ -15,6 +16,33 @@ interface Props {
   wrong?: ReadonlySet<number>;
   // Where the song's bars start, in whole notes, so the cursor can follow it bar by bar.
   bars?: readonly number[];
+  // Clicking a note picks it, in the song's whole notes; the stretch is marked out on the sheet.
+  onPick?: (note: PickedNote) => void;
+  stretch?: { from: number; to: number };
+}
+
+const STRETCH_COLOUR = "#1e6fd9";
+
+interface StaffEntry {
+  getAbsoluteTimestamp(): { RealValue: number };
+  graphicalVoiceEntries: { notes: { sourceNote: { Length: { RealValue: number }; isRest(): boolean } }[] }[];
+}
+
+interface ClickableSheet {
+  domToSvg(point: { x: number; y: number }): { x: number; y: number };
+  svgToOsmd(point: { x: number; y: number }): { x: number; y: number };
+  GetNearestStaffEntry(point: { x: number; y: number }): StaffEntry | undefined;
+}
+
+function noteAt(osmd: OpenSheetMusicDisplay, x: number, y: number): PickedNote | undefined {
+  const sheet = osmd.GraphicSheet as unknown as ClickableSheet | undefined;
+  const entry = sheet?.GetNearestStaffEntry(sheet.svgToOsmd(sheet.domToSvg({ x, y })));
+  if (!entry) {
+    return undefined;
+  }
+  const lengths = entry.graphicalVoiceEntries.flatMap((voice) => voice.notes).filter((note) => !note.sourceNote.isRest()).map((note) => note.sourceNote.Length.RealValue);
+  const start = entry.getAbsoluteTimestamp().RealValue;
+  return { start, end: start + (lengths.length > 0 ? Math.min(...lengths) : 0) };
 }
 
 const NO_KEYS: ReadonlySet<number> = new Set();
@@ -121,7 +149,7 @@ function noteCursor(osmd: OpenSheetMusicDisplay): NoteCursor {
   };
 }
 
-export function SheetMusic({ xml, position, mark, held = NO_KEYS, wrong = NO_KEYS, bars = NO_BARS }: Props) {
+export function SheetMusic({ xml, position, mark, held = NO_KEYS, wrong = NO_KEYS, bars = NO_BARS, onPick, stretch }: Props) {
   const sheet = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const [display, setDisplay] = useState<OpenSheetMusicDisplay>();
@@ -235,10 +263,29 @@ export function SheetMusic({ xml, position, mark, held = NO_KEYS, wrong = NO_KEY
     }
   }, [osmd, position, sheetMark, held, wrong, bars]);
 
+  useEffect(() => {
+    if (!osmd || !stretch) {
+      return;
+    }
+    const shown = sheetBars(osmd);
+    return paintStretch(noteCursor(osmd), sheetPosition(stretch.from, bars, shown), sheetPosition(stretch.to, bars, shown), STRETCH_COLOUR);
+  }, [osmd, stretch, bars]);
+
+  const pick =
+    onPick &&
+    ((event: React.MouseEvent) => {
+      const note = osmd && noteAt(osmd, event.clientX, event.clientY);
+      if (note) {
+        const shown = sheetBars(osmd);
+        const start = songPosition(note.start, bars, shown);
+        onPick({ start, end: start + (note.end - note.start) });
+      }
+    });
+
   return (
-    <div ref={sheet} className="card sheet-music" aria-label="Sheet music">
+    <div ref={sheet} className={onPick ? "card sheet-music pickable" : "card sheet-music"} aria-label="Sheet music">
       {problem && <p className="problem">{problem}</p>}
-      <div ref={container} />
+      <div ref={container} onClick={pick} />
     </div>
   );
 }

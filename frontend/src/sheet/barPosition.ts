@@ -18,3 +18,16 @@ export function sheetPosition(position: number, songBars: readonly number[], she
   }
   return sheet.start + Math.min(position - songBars[bar], sheet.length);
 }
+
+// The other way round: where a place picked on the sheet is in the song.
+export function songPosition(position: number, songBars: readonly number[], sheetBars: readonly SheetBar[]): number {
+  let bar = -1;
+  while (bar + 1 < sheetBars.length && sheetBars[bar + 1].start <= position + EPSILON) {
+    bar++;
+  }
+  const song = songBars[bar];
+  if (song === undefined) {
+    return position;
+  }
+  return song + (position - sheetBars[bar].start);
+}
