@@ -14,6 +14,14 @@ interface MidiOptions {
   triplets: boolean;
   splitPoint: string;
   pickup?: string;
+  key?: string;
+}
+
+const MAJOR_KEYS = ["C", "G", "D", "A", "E", "B", "F#", "C#", "F", "Bb", "Eb", "Ab", "Db", "Gb", "Cb"];
+const MINOR_KEYS = ["A", "E", "B", "F#", "C#", "G#", "D#", "A#", "D", "G", "C", "F", "Bb", "Eb", "Ab"];
+
+function keyName(tonic: string): string {
+  return tonic.replace("#", "♯").replace("b", "♭");
 }
 
 const DEFAULT_OPTIONS: MidiOptions = { grid: 16, triplets: false, splitPoint: "C4" };
@@ -43,6 +51,7 @@ export function MidiImport({ path, onImported, onCancel }: Props) {
   const client = useBackend();
   const [options, setOptions] = useState(DEFAULT_OPTIONS);
   const [preview, setPreview] = useState<MidiPreview>();
+  const [title, setTitle] = useState<string>();
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -76,7 +85,12 @@ export function MidiImport({ path, onImported, onCancel }: Props) {
   const importFile = async () => {
     setBusy(true);
     setProblem(undefined);
-    const params: ImportParams = { path, ...options, ...(excluded.size > 0 && { exclude: [...excluded] }) };
+    const params: ImportParams = {
+      path,
+      ...options,
+      ...(excluded.size > 0 && { exclude: [...excluded] }),
+      ...(title !== undefined && { title }),
+    };
     try {
       onImported(await client.request("library.import", params));
     } catch (error) {
@@ -93,6 +107,26 @@ export function MidiImport({ path, onImported, onCancel }: Props) {
         <code>{path}</code>
       </p>
       <div className="midi-options">
+        <label className="field inline">
+          <span>Title</span>
+          <input aria-label="Title" value={title ?? preview?.title ?? ""} onChange={(event) => setTitle(event.target.value)} />
+        </label>
+        <label className="field inline">
+          <span>Key</span>
+          <select aria-label="Key" value={options.key ?? ""} onChange={(event) => change({ key: event.target.value || undefined })}>
+            <option value="">As in the file</option>
+            {MAJOR_KEYS.map((tonic) => (
+              <option key={tonic} value={tonic}>
+                {keyName(tonic)} major
+              </option>
+            ))}
+            {MINOR_KEYS.map((tonic) => (
+              <option key={`${tonic}m`} value={`${tonic}m`}>
+                {keyName(tonic)} minor
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="field inline">
           <span>Snap notes to</span>
           <select aria-label="Grid" value={options.grid} onChange={(event) => change({ grid: Number(event.target.value) })}>

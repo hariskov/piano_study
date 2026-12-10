@@ -48,6 +48,8 @@ export interface ImportParams {
   splitPoint?: string;
   exclude?: string[];
   pickup?: string;
+  title?: string;
+  key?: string;
 }
 
 export interface ImportPart {

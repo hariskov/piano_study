@@ -137,6 +137,33 @@ class MidiToScoreTest {
     }
 
     @Test
+    void doesNotTakeTheNameOfAFirstTrackWithNotesForTheTitle() {
+        RawMidi named = midi(List.of(note(0, 0, 60, 0, PPQ), note(1, 1, 48, 0, PPQ)),
+                Map.of(0, "Electric Piano", 1, "Grand Piano"), Map.of());
+
+        assertThat(converter.convert(named, MidiImportOptions.defaults(), "Handel - Passacaglia").score().title())
+                .isEqualTo("Handel - Passacaglia");
+    }
+
+    @Test
+    void usesTheChosenTitle() {
+        RawMidi named = midi(List.of(note(1, 0, 60, 0, PPQ)), Map.of(0, "Sonatina"), Map.of());
+
+        assertThat(converter.convert(named, MidiImportOptions.defaults().withTitle("My song"), "file").score().title())
+                .isEqualTo("My song");
+    }
+
+    @Test
+    void usesTheChosenKeyInsteadOfTheFilesOrTheEstimate() {
+        RawMidi raw = midi(List.of(note(1, 0, 69, 0, PPQ), note(1, 0, 72, PPQ, 2L * PPQ)));
+
+        MidiConversion result = converter.convert(raw, MidiImportOptions.defaults().withKey(KeySignature.minor("G")), "song");
+
+        assertThat(result.score().keyAt(Fraction.ZERO)).isEqualTo(KeySignature.minor("G"));
+        assertThat(result.warnings()).noneMatch(warning -> warning.contains("estimated"));
+    }
+
+    @Test
     void ignoresNamesLilyPondLeavesInsteadOfTitlesAndPartNames() {
         RawMidi lily = midi(List.of(note(1, 0, 76, 0, PPQ), note(2, 1, 60, 0, PPQ), note(3, 2, 62, 0, PPQ)),
                 Map.of(0, "Track 0", 1, "\\new", 2, ":uniqueContext0", 3, "Track 3"),
