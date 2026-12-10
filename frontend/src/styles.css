@@ -895,6 +895,18 @@ button:disabled {
   white-space: normal;
 }
 
+.key-change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.key-change p {
+  margin: 0;
+}
+
 .song-heading {
   display: flex;
   align-items: center;

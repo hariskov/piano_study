@@ -1,5 +1,6 @@
 package bg.petarh.piano.library.songs;
 
+import bg.petarh.piano.model.key.KeySignature;
 import bg.petarh.piano.model.score.Score;
 import bg.petarh.piano.musicxml.ImportResult;
 import bg.petarh.piano.musicxml.MusicXmlEditor;
@@ -137,6 +138,18 @@ public final class SongLibrary {
             }
         }
         return Optional.empty();
+    }
+
+    public synchronized Optional<SongEntry> changeKey(String id, KeySignature key) {
+        Optional<SongEntry> found = readIndex().stream().filter(song -> song.id().equals(id)).findFirst();
+        found.ifPresent(entry -> {
+            try {
+                Files.write(songFile(entry), editor.changeKey(Files.readAllBytes(songFile(entry)), key));
+            } catch (IOException e) {
+                throw new UncheckedIOException("Could not change the key of " + entry.fileName(), e);
+            }
+        });
+        return found;
     }
 
     public synchronized Optional<SongEntry> rename(String id, String title) {

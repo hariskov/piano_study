@@ -1,6 +1,7 @@
 import { Icon } from "../icons/Icon";
 import { useEffect, useState } from "react";
 import { useBackend } from "../app/backendContext";
+import { KEY_CHOICES } from "./keys";
 import type { ImportParams, MidiPreview, SongSummary } from "../api/protocol";
 
 interface Props {
@@ -15,13 +16,6 @@ interface MidiOptions {
   splitPoint: string;
   pickup?: string;
   key?: string;
-}
-
-const MAJOR_KEYS = ["C", "G", "D", "A", "E", "B", "F#", "C#", "F", "Bb", "Eb", "Ab", "Db", "Gb", "Cb"];
-const MINOR_KEYS = ["A", "E", "B", "F#", "C#", "G#", "D#", "A#", "D", "G", "C", "F", "Bb", "Eb", "Ab"];
-
-function keyName(tonic: string): string {
-  return tonic.replace("#", "♯").replace("b", "♭");
 }
 
 const DEFAULT_OPTIONS: MidiOptions = { grid: 16, triplets: false, splitPoint: "C4" };
@@ -115,14 +109,9 @@ export function MidiImport({ path, onImported, onCancel }: Props) {
           <span>Key</span>
           <select aria-label="Key" value={options.key ?? ""} onChange={(event) => change({ key: event.target.value || undefined })}>
             <option value="">As in the file</option>
-            {MAJOR_KEYS.map((tonic) => (
-              <option key={tonic} value={tonic}>
-                {keyName(tonic)} major
-              </option>
-            ))}
-            {MINOR_KEYS.map((tonic) => (
-              <option key={`${tonic}m`} value={`${tonic}m`}>
-                {keyName(tonic)} minor
+            {KEY_CHOICES.map((choice) => (
+              <option key={choice.value} value={choice.value}>
+                {choice.label}
               </option>
             ))}
           </select>

@@ -58,6 +58,9 @@ public final class LibraryMethods {
     public record Favourite(String id, boolean favourite) {
     }
 
+    public record ChangeKey(String id, String key) {
+    }
+
     public record PartSummary(String id, String name, int staffCount, int noteCount, @MayBeAbsent String lowest,
                               @MayBeAbsent String highest) {
 
@@ -116,6 +119,11 @@ public final class LibraryMethods {
                         .orElseThrow(() -> notFound(params.id())))));
         server.register("library.favourite", Favourite.class, SongSummary.class, params -> SongSummary.of(
                 library.favourite(required(params.id()), params.favourite()).orElseThrow(() -> notFound(params.id()))));
+        server.register("library.changeKey", ChangeKey.class, SongSummary.class, params -> {
+            KeySignature key = KeySignature.parse(required(params.key()));
+            return SongSummary.of(fileErrors(required(params.id()), () -> library.changeKey(params.id(), key)
+                    .orElseThrow(() -> notFound(params.id()))));
+        });
         server.register("library.delete", SongId.class, Void.class, params -> {
             if (!library.delete(required(params.id()))) {
                 throw notFound(params.id());

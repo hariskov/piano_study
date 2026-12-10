@@ -5,6 +5,7 @@ import { SheetMusic } from "../sheet/SheetMusic";
 import type { PastSession, SongDetails, SongSummary } from "../api/protocol";
 import { isMidiFile, MidiImport } from "./MidiImport";
 import { isPdfFile, PdfImport } from "./PdfImport";
+import { KEY_CHOICES, keyChoice, keyShift } from "./keys";
 import { addedOn, sortSongs, type SongColumn, type SongOrder } from "./songTable";
 
 const COLUMNS: { column: SongColumn; label: string }[] = [
@@ -219,7 +220,7 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
           <SongView
             key={details.id}
             song={details}
-            onRenamed={() => void refresh().then(() => open(details.id))}
+            onChanged={() => void refresh().then(() => open(details.id))}
             onDelete={() => void remove(details)}
             onPractise={() => onPractise(details)}
           />
@@ -233,14 +234,15 @@ export function LibraryScreen({ chooseFile, onPractise }: Props) {
 
 interface SongViewProps {
   song: SongDetails;
-  onRenamed: () => void;
+  onChanged: () => void;
   onDelete: () => void;
   onPractise: () => void;
 }
 
-function SongView({ song, onRenamed, onDelete, onPractise }: SongViewProps) {
+function SongView({ song, onChanged, onDelete, onPractise }: SongViewProps) {
   const client = useBackend();
   const [newTitle, setNewTitle] = useState<string>();
+  const [newKey, setNewKey] = useState<string>();
   const [xml, setXml] = useState<string>();
   const [problem, setProblem] = useState<string>();
   const [sessions, setSessions] = useState<PastSession[]>([]);
@@ -254,7 +256,16 @@ function SongView({ song, onRenamed, onDelete, onPractise }: SongViewProps) {
     try {
       await client.request("library.rename", { id: song.id, title });
       setNewTitle(undefined);
-      onRenamed();
+      onChanged();
+    } catch (error) {
+      setProblem((error as Error).message);
+    }
+  };
+  const changeKey = async (key: string) => {
+    try {
+      await client.request("library.changeKey", { id: song.id, key });
+      setNewKey(undefined);
+      onChanged();
     } catch (error) {
       setProblem((error as Error).message);
     }
@@ -312,6 +323,14 @@ function SongView({ song, onRenamed, onDelete, onPractise }: SongViewProps) {
           <dd>{song.tempo} BPM</dd>
         </div>
       </dl>
+      {newKey === undefined ? (
+        <button type="button" onClick={() => setNewKey(keyChoice(song.key)?.value ?? "C")}>
+          <Icon name="wand" />
+          Change key
+        </button>
+      ) : (
+        <KeyChange from={song.key} value={newKey} onChoose={setNewKey} onChange={() => void changeKey(newKey)} onCancel={() => setNewKey(undefined)} />
+      )}
       <table className="parts">
         <thead>
           <tr>
@@ -410,5 +429,49 @@ function SessionHistory({ sessions, measureCount }: { sessions: readonly PastSes
         ))}
       </tbody>
     </table>
+  );
+}
+
+interface KeyChangeProps {
+  from: string;
+  value: string;
+  onChoose: (key: string) => void;
+  onChange: () => void;
+  onCancel: () => void;
+}
+
+function KeyChange({ from, value, onChoose, onChange, onCancel }: KeyChangeProps) {
+  const fromFifths = keyChoice(from)?.fifths ?? 0;
+  const chosen = KEY_CHOICES.find((choice) => choice.value === value);
+  const shift = chosen ? keyShift(fromFifths, chosen.fifths) : 0;
+  const unchanged = chosen?.label === keyChoice(from)?.label;
+  return (
+    <div className="key-change">
+      <label className="field inline">
+        <span>New key</span>
+        <select aria-label="New key" value={value} onChange={(event) => onChoose(event.target.value)}>
+          {KEY_CHOICES.map((choice) => (
+            <option key={choice.value} value={choice.value}>
+              {choice.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="muted">
+        {unchanged
+          ? "That is the song's key now."
+          : shift === 0
+            ? "Same notes: only the key's name changes."
+            : `Every note moves ${shift > 0 ? "up" : "down"} ${Math.abs(shift)} ${Math.abs(shift) === 1 ? "semitone" : "semitones"}.`}
+      </p>
+      <button type="button" className="primary" disabled={unchanged} onClick={onChange}>
+        <Icon name="ok" />
+        Change
+      </button>
+      <button type="button" onClick={onCancel}>
+        <Icon name="cancel" />
+        Cancel
+      </button>
+    </div>
   );
 }
