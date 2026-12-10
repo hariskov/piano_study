@@ -126,7 +126,7 @@ final class PracticePlan {
         whole.addAll(loop.accompaniment());
         this.songNotes = List.copyOf(whole);
         this.loop = loop;
-        this.sectionStart = song.measureStarts().get(section.firstBar() - 1);
+        this.sectionStart = section.start();
         this.song = song;
         this.partId = partId;
         this.section = section;
@@ -151,9 +151,9 @@ final class PracticePlan {
         OutOfRange outOfRange = "skip".equalsIgnoreCase(params.outOfRange()) ? OutOfRange.SKIP : OutOfRange.SHIFT_OCTAVE;
         SongSelection selection = SongSelection.of(song, partId, hands(or(params.hands(), "right")), keyboard, outOfRange,
                 or(params.playOtherHand(), true));
-        SongSection section = new SongSection(or(params.fromBar(), 1), or(params.toBar(), song.measureCount()));
+        SongSection section = section(params, song);
         SectionLoop loop = section.loop(song, selection, or(params.repeats(), 1));
-        Fraction sectionStart = song.measureStarts().get(section.firstBar() - 1);
+        Fraction sectionStart = section.start();
         SessionTiming timing = new SessionTiming(loop.tempoMap().scaledBy(percent / 100.0),
                 song.timeSignatureAt(sectionStart), or(params.countIn(), DEFAULT_COUNT_IN_BARS));
         List<String> notices = new ArrayList<>();
@@ -165,6 +165,30 @@ final class PracticePlan {
             notices.add(count(selection.skipped()) + " outside your keyboard " + was(selection.skipped()) + " skipped");
         }
         return new PracticePlan(params, settings, timing, mode, song, partId, section, loop, notices);
+    }
+
+    private static SongSection section(SessionStartParams params, Score song) {
+        if (params.from() != null || params.to() != null) {
+            Fraction from = params.from() != null ? wholeNotes("from", params.from()) : Fraction.ZERO;
+            Fraction to = params.to() != null ? wholeNotes("to", params.to()) : song.length();
+            return SongSection.between(song, from, to);
+        }
+        return SongSection.bars(song, or(params.fromBar(), 1), or(params.toBar(), song.measureCount()));
+    }
+
+    // A position in whole notes from the start of the song, as "13/4" or "3".
+    private static Fraction wholeNotes(String name, String text) {
+        String[] parts = text.strip().split("/");
+        try {
+            long numerator = Long.parseLong(parts[0].strip());
+            long denominator = parts.length == 2 ? Long.parseLong(parts[1].strip()) : 1;
+            if (parts.length <= 2) {
+                return Fraction.of(numerator, denominator);
+            }
+        } catch (NumberFormatException | ArithmeticException e) {
+            // Reported below.
+        }
+        throw new IllegalArgumentException(name + " must be a position in whole notes such as \"13/4\": " + text);
     }
 
     private static String count(int notes) {
@@ -195,7 +219,7 @@ final class PracticePlan {
         return new SessionRecord(finishedAt, started.exercise(), isSong ? started.songId() : null, partId,
                 or(started.hands(), "right"), mode.name().toLowerCase(Locale.ROOT).replace('_', '-'),
                 timing.tempo().bpm(), isSong ? or(started.tempoPercent(), FULL_TEMPO_PERCENT) : null,
-                isSong ? section.firstBar() : null, isSong ? section.lastBar() : null, summary.accuracyPercent(),
+                isSong ? section.firstBar(song) : null, isSong ? section.lastBar(song) : null, summary.accuracyPercent(),
                 summary.timed(), summary.completedTargets(), summary.wrongKeys(), summary.perfect(), summary.good(),
                 summary.ok(), summary.missed(), elapsedMs, passes, isSong ? mistakesByBar : Map.of());
     }

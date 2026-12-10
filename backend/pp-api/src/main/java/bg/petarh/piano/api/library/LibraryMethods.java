@@ -74,7 +74,7 @@ public final class LibraryMethods {
 
     public record SongDetails(String id, String title, @MayBeAbsent String composer, String file,
                               @MayBeAbsent String midiFile, int measureCount, String timeSignature, String key,
-                              int tempo, List<PartSummary> parts, List<String> warnings) {
+                              int tempo, List<PartSummary> parts, List<String> warnings, List<String> barStarts) {
     }
 
     public record MusicXml(String xml) {
@@ -228,7 +228,8 @@ public final class LibraryMethods {
                 library.xmlPath(entry).toString(), library.midiPath(entry).map(Path::toString).orElse(null),
                 score.measureCount(), score.timeSignatureAt(Fraction.ZERO).toString(),
                 score.keyAt(Fraction.ZERO).toString(), score.tempoMap().tempoAt(Fraction.ZERO).bpm(),
-                score.parts().stream().map(PartSummary::of).toList(), entry.warnings());
+                score.parts().stream().map(PartSummary::of).toList(), entry.warnings(),
+                score.measureStarts().stream().map(Fraction::toString).toList());
     }
 
     private static MusicXml musicXml(SongLibrary library, String id) {

@@ -274,6 +274,21 @@ class SongSessionTest {
     }
 
     @Test
+    void playsFromAnyPointToAnother() {
+        JsonNode started = call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"song\",\"songId\":\""
+                + songId + "\",\"from\":\"1/4\",\"to\":\"3/4\",\"keyboard\":\"61\",\"countIn\":0}").get("result");
+
+        assertThat(started.get("sectionStart").asString()).isEqualTo("1/4");
+        assertThat(started.get("passLength").asString()).isEqualTo("1/2");
+        assertThat(await("session.target", 1).at("/params/notes/0/pitch").asString()).isEqualTo("G5");
+        assertThat(call("session.stop", "{}").has("result")).isTrue();
+        assertThat(call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"song\",\"songId\":\""
+                + songId + "\",\"from\":\"1/2\",\"to\":\"1/4\"}").at("/error/code").asInt()).isEqualTo(-32602);
+        assertThat(call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"song\",\"songId\":\""
+                + songId + "\",\"from\":\"half\",\"to\":\"1/4\"}").at("/error/code").asInt()).isEqualTo(-32602);
+    }
+
+    @Test
     void savesEachFinishedSessionWithItsMistakesPerBar() {
         call("session.start", "{\"input\":\"virtual:keyboard\",\"exercise\":\"song\",\"songId\":\"" + songId
                 + "\",\"keyboard\":\"61\",\"tempoPercent\":80,\"countIn\":0}");

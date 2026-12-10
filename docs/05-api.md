@@ -46,7 +46,7 @@ Params: `{"path":"/home/me/song.mid"}` plus, for MIDI files, optional `grid` (4,
 Converts a MIDI file with the same params as `library.import` (`path`, `grid`, `triplets`, `splitPoint`, `exclude`, `pickup`, `title`, `key`) without saving anything, for the import screen. Result: `{"title","measureCount","timeSignature":"4/4","key":"C major","tempo":120,"parts":[{"id":"P1","name":"Piano","instrument":"Acoustic Grand Piano","staffCount":2,"noteCount":120,"lowest":"A2","highest":"E5"}],"warnings"}`. The conversion is repeatable (MID-7), so these part ids are the ones `exclude` takes. `instrument` is the General MIDI instrument of the part's program change (Acoustic Grand Piano without one). Percussion is never a part. Other file types give -32602; unreadable files -32003.
 
 ### `library.open`
-Params `{"id":"simple-melody"}`. Result: `{"id","title","composer","file","midiFile","measureCount","timeSignature":"4/4","key":"C major","tempo":120,"parts":[{"id","name","staffCount","noteCount","lowest","highest"}],"warnings"}`. `file` and `midiFile` are full paths. -32004 if there is no such song.
+Params `{"id":"simple-melody"}`. Result: `{"id","title","composer","file","midiFile","measureCount","timeSignature":"4/4","key":"C major","tempo":120,"parts":[{"id","name","staffCount","noteCount","lowest","highest"}],"warnings","barStarts":["0","3/4"]}`. `file` and `midiFile` are full paths; `barStarts` are where the bars start, in whole notes, as `session.start` gives them. -32004 if there is no such song.
 
 ### `library.musicXml`
 
@@ -125,6 +125,7 @@ Starts a random-notes or chord session. Only one session runs at a time. Leaving
 | `playTargets` | false | Guess the note: each new target is played on the `playback` output (channel 2) and its name is for the UI to keep hidden; it is played again after a wrong key and on `session.replay`. Needs `playback`, else -32602 |
 | `playbackVolume` | 57 | songs: loudness of the playback, 1–100 (velocity 127 × volume / 100); anything else gives -32602 |
 | `fromBar`, `toBar` | the whole song | songs: the section to play, bars counted from 1 (a pickup is bar 1) |
+| `from`, `to` | — | songs: instead of bars, the section from one position to another, in whole notes from the start of the song (`"13/4"`): the notes that start in it, cut at `to`. `from` must be before `to` and both inside the song, else -32602. `sectionStart` in the result is `from` |
 | `repeats` | 1 | songs: play the section this many times in a row (1–99) |
 
 Result: `{"seed":42,"tempo":90,"songTempo":100,"notices":[]}`. For songs, `songTempo` is the song's starting tempo, `sectionStart` is where the chosen section starts in the song and `passLength` how long one pass is (both in whole notes, like target starts: a target at `start` is at `sectionStart + start mod passLength` in the score), and `barStarts` where each bar of the song starts (in whole notes), so the UI can show "84 BPM · 84%" and follow the song bar by bar on its sheet music, and `notices` says how many notes were moved or skipped. Songs use their own time signature for the count-in and metronome, ignore `tempo`, `key`, `range`, `noteValue`, `time`, `notes` and the random/chord fields, and don't change the saved tempo for the mode. `session.adjust` is refused for songs.
