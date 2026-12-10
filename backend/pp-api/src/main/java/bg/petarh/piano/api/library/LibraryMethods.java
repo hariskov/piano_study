@@ -11,6 +11,7 @@ import bg.petarh.piano.importmidi.MidiToScore;
 import bg.petarh.piano.library.songs.LoadedSong;
 import bg.petarh.piano.library.songs.SongEntry;
 import bg.petarh.piano.library.songs.SongLibrary;
+import bg.petarh.piano.model.key.KeySignature;
 import bg.petarh.piano.model.pitch.Pitch;
 import bg.petarh.piano.model.score.Part;
 import bg.petarh.piano.model.score.Score;
@@ -45,7 +46,7 @@ public final class LibraryMethods {
     }
 
     public record ImportParams(String path, Integer grid, Boolean triplets, String splitPoint, List<String> exclude,
-                               String pickup) {
+                               String pickup, String title, String key) {
     }
 
     public record SongId(String id) {
@@ -174,6 +175,12 @@ public final class LibraryMethods {
         }
         if (params.pickup() != null) {
             options = options.withPickup(wholeNotes(params.pickup()));
+        }
+        if (params.title() != null) {
+            options = options.withTitle(params.title());
+        }
+        if (params.key() != null) {
+            options = options.withKey(KeySignature.parse(params.key()));
         }
         return options;
     }

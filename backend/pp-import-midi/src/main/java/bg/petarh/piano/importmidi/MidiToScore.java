@@ -74,7 +74,10 @@ public final class MidiToScore {
                     .map(note -> quantiser.place(note.pitch(), note.startTick(), note.endTick())).toList();
             drafts.add(new Draft(name(raw, part.getKey()), program(raw, part.getKey()), isPiano(raw, part.getKey()), spans, List.of()));
         }
-        if (keys.isEmpty() && !drafts.isEmpty()) {
+        if (options.key().isPresent()) {
+            keys.clear();
+            keys.put(Fraction.ZERO, options.key().get());
+        } else if (keys.isEmpty() && !drafts.isEmpty()) {
             KeySignature estimated = KeyEstimator.estimate(drafts.stream().flatMap(draft -> draft.spans().stream()).toList());
             keys.put(Fraction.ZERO, estimated);
             warnings.add("The file has no key signature; the key was estimated as " + estimated);
@@ -103,7 +106,7 @@ public final class MidiToScore {
         Fraction lastStart = measureStarts.getLast();
         boolean onlyUpbeat = options.pickup().isPositive() && measureStarts.size() == 1;
         Fraction length = onlyUpbeat ? options.pickup() : lastStart.plus(measureLength(lastStart, times));
-        Score.Builder score = Score.builder(raw.trackName(0).filter(MidiToScore::isMeaningful).orElse(fileTitle));
+        Score.Builder score = Score.builder(options.title().orElseGet(() -> title(raw, fileTitle)));
         if (options.pickup().isPositive()) {
             score.measureStarts(measureStarts);
         }
@@ -189,6 +192,12 @@ public final class MidiToScore {
             warnings.add("A tempo of " + bpm + " BPM was changed to " + clamped + " BPM, the closest that can be played");
         }
         return Tempo.of(clamped);
+    }
+
+    // A first track with notes is named after its instrument, not the song; only a conductor track carries a title.
+    private static String title(RawMidi raw, String fileTitle) {
+        boolean conductor = raw.notes().stream().noneMatch(note -> note.track() == 0);
+        return raw.trackName(0).filter(name -> conductor && isMeaningful(name)).orElse(fileTitle);
     }
 
     private static boolean isMeaningful(String trackName) {

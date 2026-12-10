@@ -116,6 +116,20 @@ class LibraryApiTest {
     }
 
     @Test
+    void importsWithTheChosenTitleAndKey() throws IOException {
+        Path midi = Files.write(folder.resolve("tune.mid"), midiFile());
+
+        JsonNode song = call("library.import", "{\"path\":\"" + midi + "\",\"title\":\"Passacaglia\",\"key\":\"Gm\"}")
+                .get("result");
+
+        assertThat(song.get("title").asString()).isEqualTo("Passacaglia");
+        assertThat(call("library.open", "{\"id\":\"" + song.get("id").asString() + "\"}").at("/result/key").asString())
+                .isEqualTo("G minor");
+        assertThat(call("library.preview", "{\"path\":\"" + midi + "\",\"key\":\"H\"}").at("/error/code").asInt())
+                .isEqualTo(-32602);
+    }
+
+    @Test
     void importsOnlyThePartsNotLeftOut() throws IOException {
         Path midi = Files.write(folder.resolve("tune.mid"), midiFile());
 

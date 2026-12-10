@@ -200,6 +200,26 @@ describe("LibraryScreen", () => {
     await waitFor(() => expect(fake.callsOf("library.import")[0]).toEqual(expect.objectContaining({ pickup: "1/4" })));
   });
 
+  it("imports with the chosen title and key", async () => {
+    const fake = midiBackend();
+    show(fake, vi.fn(async () => "/home/me/Sonatina.mid"));
+    await screen.findByText(/No songs yet/);
+    fireEvent.click(screen.getByRole("button", { name: "Import…" }));
+    await screen.findByRole("row", { name: /Flute/ });
+
+    const title = screen.getByLabelText("Title") as HTMLInputElement;
+    expect(title.value).toBe("Sonatina");
+    fireEvent.change(title, { target: { value: "Little sonata" } });
+    fireEvent.change(screen.getByLabelText("Key"), { target: { value: "Gm" } });
+    await waitFor(() => expect(fake.callsOf("library.preview").at(-1)).toEqual(expect.objectContaining({ key: "Gm" })));
+    expect(fake.callsOf("library.preview").at(-1)).not.toHaveProperty("title");
+    fireEvent.click(screen.getByRole("button", { name: "Import 2 parts" }));
+
+    await waitFor(() =>
+      expect(fake.callsOf("library.import")[0]).toEqual(expect.objectContaining({ title: "Little sonata", key: "Gm" })),
+    );
+  });
+
   it("cancels a MIDI import", async () => {
     const fake = midiBackend();
     show(fake, vi.fn(async () => "/home/me/Sonatina.mid"));
