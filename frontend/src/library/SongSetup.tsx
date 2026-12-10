@@ -265,8 +265,18 @@ export function SongSetup({ song, onStart, onBack }: Props) {
           </fieldset>
         </div>
       </div>
+      <div className="actions">
+        <button type="button" onClick={onBack}>
+          <Icon name="back" />
+          Back
+        </button>
+        <button type="button" className="primary big" onClick={() => start()}>
+          <Icon name="play" />
+          Start
+        </button>
+      </div>
       <div className="stretch-picker">
-        <button type="button" className="toggle" aria-pressed={picking} onClick={togglePicking}>
+        <button type="button" className="pick-toggle" aria-pressed={picking} onClick={togglePicking}>
           <Icon name="sheet" />
           Pick a part
         </button>
@@ -291,16 +301,6 @@ export function SongSetup({ song, onStart, onBack }: Props) {
           onPick={picking ? (note) => setStretch((current) => pickNote(current, note)) : undefined}
         />
       )}
-      <div className="actions">
-        <button type="button" onClick={onBack}>
-          <Icon name="back" />
-          Back
-        </button>
-        <button type="button" className="primary big" onClick={() => start()}>
-          <Icon name="play" />
-          Start
-        </button>
-      </div>
     </section>
   );
 }

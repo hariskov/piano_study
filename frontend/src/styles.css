@@ -837,11 +837,15 @@ button:disabled {
   text-align: right;
 }
 
+.song-table .song-name {
+  overflow-wrap: anywhere;
+}
+
 .song-table td.muted {
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 22rem;
+  max-width: 14rem;
 }
 
 .song-table tbody tr {
@@ -1222,6 +1226,11 @@ label:has(> input[type="radio"]) > .icon {
 
 .stretch-picker p {
   margin: 0;
+}
+
+.pick-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 
 .sheet-music.pickable {
