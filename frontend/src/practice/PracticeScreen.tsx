@@ -27,6 +27,7 @@ interface Props {
   setup?: Setup;
   onSetupChange?: (setup: Setup) => void;
   onChangeSettings: () => void;
+  active?: boolean;
 }
 
 const VIRTUAL_KEYBOARD = "virtual:keyboard";
@@ -55,7 +56,7 @@ function staffItems(history: readonly PlayedTarget[], target: TargetEvent | unde
   return pressed.size > 0 ? [...played, { target: { start: "", notes: [] }, state: "played", pressed }] : played;
 }
 
-export function PracticeScreen({ params: given, setup, onSetupChange, onChangeSettings }: Props) {
+export function PracticeScreen({ params: given, setup, onSetupChange, onChangeSettings, active = true }: Props) {
   const client = useBackend();
   // A change of hands or follow mode during a song goes on in a new session; new params from outside start afresh.
   const [switched, setSwitched] = useState<{ from: SessionStartParams; to: SessionStartParams }>();
@@ -155,14 +156,21 @@ export function PracticeScreen({ params: given, setup, onSetupChange, onChangeSe
     };
   }, [client, params, run]);
 
+  // The session waits in the background while another screen is open; a count-in still running is paused once it ends.
+  useEffect(() => {
+    if (!active && practice.state === "RUNNING") {
+      void client.request("session.pause", {}).catch(() => undefined);
+    }
+  }, [client, active, practice.state]);
+
   useSpaceKey(() => {
-    if (!practice.summary) {
+    if (active && !practice.summary) {
       void client.request(practice.state === "PAUSED" ? "session.resume" : "session.pause", {}).catch(() => undefined);
     }
   });
 
   useEffect(() => {
-    if (!virtual) {
+    if (!virtual || !active) {
       return;
     }
     const isTyping = (event: KeyboardEvent) => event.target instanceof HTMLInputElement;
@@ -184,7 +192,7 @@ export function PracticeScreen({ params: given, setup, onSetupChange, onChangeSe
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
     };
-  }, [client, virtual]);
+  }, [client, virtual, active]);
 
   const lastPlayed = practice.history.at(-1);
   const sheetMark = useMemo<SheetMark | undefined>(

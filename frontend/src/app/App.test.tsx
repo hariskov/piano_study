@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { App } from "./App";
 import type { BackendBridge } from "../api/backend";
+import { FakeBackend } from "../testing/fakeBackend";
 
 function shellBridge() {
   let exit: (code: number | null) => void = () => {};
@@ -13,6 +14,21 @@ function shellBridge() {
   };
   vi.stubGlobal("backend", bridge);
   return { exit: (code: number | null) => exit(code) };
+}
+
+function fakeBridge(): FakeBackend {
+  const fake = new FakeBackend()
+    .answer("devices.list", () => ({ inputs: [{ id: "virtual:keyboard", name: "Keyboard", description: "" }], outputs: [] }))
+    .answer("settings.get", () => ({ keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: false, hidden: [] }))
+    .answer("session.start", () => ({ seed: 1, tempo: 80, notices: [] }))
+    .answer("session.pause", () => null);
+  vi.stubGlobal("backend", {
+    send: (line: string) => fake.send(line),
+    onLine: (listener: (line: string) => void) => fake.onLine(listener),
+    onExit: () => {},
+    chooseSongFile: async () => undefined,
+  } satisfies BackendBridge);
+  return fake;
 }
 
 describe("App", () => {
@@ -53,5 +69,24 @@ describe("App", () => {
     for (const name of ["Home", "Practice", "Library", "Devices"]) {
       expect(screen.getByRole("button", { name }).querySelector("svg.icon")).not.toBeNull();
     }
+  });
+
+  it("goes back to the session being played, paused where it was, from the Now playing button", async () => {
+    const fake = fakeBridge();
+    window.history.replaceState(null, "", "/#practice");
+    render(<App />);
+    expect(screen.queryByRole("button", { name: "Now playing" })).toBeNull();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Start" }));
+    await waitFor(() => expect(fake.callsOf("session.start")).toHaveLength(1));
+    act(() => fake.emit("session.target", { start: "0", notes: [{ pitch: "E4", midi: 64, hand: "RIGHT" }] }));
+    act(() => fake.emit("session.state", { state: "RUNNING" }));
+    fireEvent.click(screen.getByRole("button", { name: "Devices" }));
+    await waitFor(() => expect(fake.callsOf("session.pause")).toHaveLength(1));
+    fireEvent.click(screen.getByRole("button", { name: "Now playing" }));
+
+    expect(screen.getByLabelText("Now playing").textContent).toContain("E4");
+    expect(fake.callsOf("session.start")).toHaveLength(1);
+    expect(fake.callsOf("session.stop")).toHaveLength(0);
   });
 });

@@ -11,10 +11,11 @@ import type { Setup } from "../practice/setupForm";
 import { BackendContext } from "./backendContext";
 import { HomeScreen } from "./HomeScreen";
 
-export type Screen = "home" | "library" | "devices" | "practice";
+export type Screen = "home" | "playing" | "library" | "devices" | "practice";
 
 const NAVIGATION: readonly { screen: Screen; label: string; icon: IconName }[] = [
   { screen: "home", label: "Home", icon: "home" },
+  { screen: "playing", label: "Now playing", icon: "play" },
   { screen: "practice", label: "Practice", icon: "practice" },
   { screen: "library", label: "Library", icon: "songs" },
   { screen: "devices", label: "Devices", icon: "devices" },
@@ -28,12 +29,17 @@ export function App() {
   const [restarted, setRestarted] = useState(() => new URLSearchParams(window.location.search).has("restarted"));
   useEffect(() => client?.onDisconnect(setStopped), [client]);
   const [screen, setScreen] = useState<Screen>(screenFromHash);
-  const [started, setStarted] = useState<SessionStartParams>();
+  // The session stays open, paused, while other screens are used, until another one starts or its settings are changed.
+  const [started, setStarted] = useState<{ params: SessionStartParams; song?: SongDetails }>();
   const [lastSetup, setLastSetup] = useState<Setup>();
   const [songToPractise, setSongToPractise] = useState<SongDetails>();
   const open = (next: Screen) => {
     window.location.hash = next;
     setScreen(next);
+  };
+  const start = (params: SessionStartParams, song?: SongDetails) => {
+    setStarted({ params, song });
+    open("playing");
   };
 
   if (client === undefined) {
@@ -52,13 +58,12 @@ export function App() {
         <header className="topbar">
           <span className="brand">Piano Player</span>
           <nav>
-            {NAVIGATION.map((item) => (
+            {NAVIGATION.filter((item) => item.screen !== "playing" || started).map((item) => (
               <button
                 key={item.screen}
                 type="button"
                 className={item.screen === screen ? "nav active" : "nav"}
                 onClick={() => {
-                  setStarted(undefined);
                   setSongToPractise(undefined);
                   open(item.screen);
                 }}
@@ -91,22 +96,29 @@ export function App() {
             <LibraryScreen
               chooseFile={() => window.backend?.chooseSongFile() ?? Promise.resolve(undefined)}
               onPractise={(song) => {
-                setStarted(undefined);
                 setSongToPractise(song);
                 open("practice");
               }}
             />
           )}
-          {screen === "practice" &&
-            (started ? (
+          {started && (
+            <div className="playing" hidden={screen !== "playing"}>
               <PracticeScreen
-                params={started}
-                setup={started.exercise === "song" ? undefined : lastSetup}
+                params={started.params}
+                setup={started.params.exercise === "song" ? undefined : lastSetup}
                 onSetupChange={setLastSetup}
-                onChangeSettings={() => setStarted(undefined)}
+                active={screen === "playing"}
+                onChangeSettings={() => {
+                  setSongToPractise(started.song);
+                  setStarted(undefined);
+                  open("practice");
+                }}
               />
-            ) : songToPractise ? (
-              <SongSetup song={songToPractise} onStart={setStarted} onBack={() => {
+            </div>
+          )}
+          {screen === "practice" &&
+            (songToPractise ? (
+              <SongSetup song={songToPractise} onStart={(params) => start(params, songToPractise)} onBack={() => {
                 setSongToPractise(undefined);
                 open("library");
               }} />
@@ -115,7 +127,7 @@ export function App() {
                 previous={lastSetup}
                 onStart={(params, setup) => {
                   setLastSetup(setup);
-                  setStarted(params);
+                  start(params);
                 }}
                 onChooseDevice={() => open("devices")}
               />
@@ -128,5 +140,5 @@ export function App() {
 
 function screenFromHash(): Screen {
   const hash = window.location.hash.slice(1);
-  return NAVIGATION.find((item) => item.screen === hash)?.screen ?? "home";
+  return NAVIGATION.find((item) => item.screen === hash && item.screen !== "playing")?.screen ?? "home";
 }
