@@ -291,6 +291,7 @@ A style can instead be practised as a **left-hand pattern** on its chords, the p
 5. **Session setup**: part, hands, follow mode, tempo, accompaniment, section/loop (section 3.1).
 6. **Practice**: the note display, the on-screen keyboard, feedback, and controls (play/pause, restart, tempo, loop).
 7. **Results**.
+8. **Now playing**: while a session is open, a menu button leads back to it. Opening another screen (for example to change a device or look up a song) pauses the session instead of ending it; it stays open, paused where it was, until another session starts or its settings are changed. A count-in still running pauses as soon as it ends.
 
 ### 5.2 Note display
 

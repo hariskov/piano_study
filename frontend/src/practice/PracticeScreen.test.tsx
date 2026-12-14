@@ -53,6 +53,28 @@ describe("PracticeScreen", () => {
     expect(fake.callsOf("session.resume")).toHaveLength(1);
   });
 
+  it("pauses when another screen is opened and leaves the space bar to it", async () => {
+    const fake = backend().answer("session.pause", () => null).answer("session.resume", () => null);
+    const { rerender } = show(fake);
+    await waitFor(() => expect(fake.callsOf("session.start")).toHaveLength(1));
+    act(() => fake.emit("session.state", { state: "COUNT_IN" }));
+
+    rerender(
+      <BackendContext.Provider value={fake.client}>
+        <PracticeScreen params={PARAMS} setup={SETUP} active={false} onChangeSettings={vi.fn()} />
+      </BackendContext.Provider>,
+    );
+    act(() => fake.emit("session.state", { state: "RUNNING" }));
+    await waitFor(() => expect(fake.callsOf("session.pause")).toHaveLength(1));
+    act(() => fake.emit("session.state", { state: "PAUSED" }));
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    fireEvent.keyDown(window, { key: "a" });
+
+    expect(fake.callsOf("session.resume")).toHaveLength(0);
+    expect(fake.callsOf("keyboard.press")).toHaveLength(0);
+    expect(fake.callsOf("session.stop")).toHaveLength(0);
+  });
+
   it("switches the instrument while playing", async () => {
     const fake = backend()
       .answer("settings.get", () => ({ output: "jdk:Piano", keyboards: {}, tempos: {}, latencyOffsetMs: 0, instrument: 0, keySound: true, hidden: [] }))

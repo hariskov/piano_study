@@ -1,0 +1,4 @@
+import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+export function SongPlayControls({ hands, mode, twoHands, canListen, onChange }) {
+    return (_jsxs(_Fragment, { children: [twoHands && (_jsxs("select", { "aria-label": "Hands", value: hands, onChange: (event) => onChange({ hands: event.target.value }), children: [_jsx("option", { value: "right", children: "Right hand" }), _jsx("option", { value: "left", children: "Left hand" }), _jsx("option", { value: "both", children: "Both hands" })] })), _jsxs("select", { "aria-label": "Follow", value: mode, onChange: (event) => onChange({ mode: event.target.value }), children: [_jsx("option", { value: "wait", children: "Wait for me" }), _jsx("option", { value: "tempo", children: "Keep tempo" }), canListen && _jsx("option", { value: "listen", children: "Listen" }), canListen && _jsx("option", { value: "play-along", children: "Play along" })] })] }));
+}

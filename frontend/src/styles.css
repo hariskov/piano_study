@@ -675,17 +675,22 @@ button:disabled {
 
 /* With a song's sheet music the screen fits the window: the sheet takes the room left over and scrolls,
    so the note lanes and the keyboard never drop below the window. */
-.app:has(.practice > .sheet-music) {
+/* The session open on Now playing stays in the page, hidden, while other screens are used. */
+.playing:not([hidden]) {
+  display: contents;
+}
+
+.app:has(.playing:not([hidden]) > .practice > .sheet-music) {
   height: 100vh;
 }
 
-.app:has(.practice > .sheet-music) > main {
+.app:has(.playing:not([hidden]) > .practice > .sheet-music) > main {
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
-.app main > .practice:has(> .sheet-music) {
+.app main > .playing > .practice:has(> .sheet-music) {
   flex: 1;
   min-height: 0;
   display: flex;
